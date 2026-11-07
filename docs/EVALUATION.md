@@ -1,0 +1,30 @@
+# Validation protocol — no live reviews executed
+
+**Pilot set:** [benchmarks/cases.json](../benchmarks/cases.json), a purposive subset of 10 from ReviewBench's public 25-PR test selection. These ten are **not random or representative**. The fixture metadata was pinned on 2026-11-07.
+
+## Fair baseline protocol
+1. Clone or materialize each PR's exact **base_sha** and **head_sha** in a disposable isolated review workspace. The current live PR head can differ; never silently substitute.
+2. Give every reviewer the same PR title/body, diff, approved task details when available, and relevant repository context. Do not provide golden findings, benchmark rationale or scoring labels as inputs.
+3. Record exact Codex, CodeRabbit and Claude configurations, versions, prompt/rules, context limits, runtime and cost. Distinguish Claude's local review from its managed Code Review service.
+4. Before any paid calls, installs, external code execution, uploads or PR writes, obtain appropriate approval. Reading external source and running its install/tests are separate permissions. Default to no execution.
+5. Capture raw outputs (separate, private and redact secrets), then convert findings into a common record. Store run failures as failures, not zero-finding success.
+6. Blindly match observations against the benchmark labels and have a human adjudicate ambiguity; unverified reviewer claims are not automatically true.
+7. Score precision, recall, F1, high-severity misses, false positives/PR, noise burden, coverage of explicit task requirements, verified evidence count, triage time, latency, and per-run cost.
+8. Add separate negative/clean-change controls; this test subset mostly consists of cases with known issues, increasing the risk of overestimating usefulness.
+9. Test fix-recheck only on controlled fixtures with reviewable, owner-approved patches.
+
+## Metrics and caveats
+- Precision = true-positive findings / all adjudicated findings; recall = matched reference issues / reference issues.
+- F1 = 2 × precision × recall / (precision + recall), undefined when denominator is zero.
+- Always report the scoring methodology; reference finding matching can vary by benchmark.
+- Verification status: `unverified` (plausible assertion), `static_evidence` (supported by inspected code), `reproduced` (validated under authorized sandbox). Never claim reproduced merely for having generated a proposed test.
+- Need blinding and independent developer feedback before any product marketing claim.
+- A one-time leaderboard or vendor-reported benchmark is **secondary evidence**, not a direct test of this new product.
+
+## Run record
+See [result schema](../benchmarks/evaluation/result.schema.json) and [results policy](../benchmarks/results/README.md). All reviewers currently have status **NOT_RUN**.
+
+## Primary references
+- https://github.com/review-bench/ReviewBench/tree/main/corpus/test
+- https://github.com/review-bench/ReviewBench/blob/main/docs/METHODOLOGY.md
+- [Notion validation protocol](https://app.notion.com/p/4114f681d488812493a0c93a83150487)

@@ -1,0 +1,38 @@
+# Market research — index and preliminary findings
+
+Research date: **2026-11-07**. Vendor features and prices may change. This file summarizes hypotheses; [Notion research](https://app.notion.com/p/4114f681d4888170856ec07c7524e88c) contains the broader sourced comparison.
+
+## Competitors and source links
+| Tool | Relevance | Source |
+| --- | --- | --- |
+| CodeRabbit | Mature PR/CLI reviewer, fixes, rules, integrations | https://www.coderabbit.ai/pricing |
+| Qodo | Code review and team governance | https://www.qodo.ai/pricing/ |
+| Cursor Bugbot | AI PR bug detection in Cursor workflows | https://cursor.com/docs/bugbot |
+| Greptile | Deep codebase-context reviews | https://www.greptile.com/blog/greptile-v4 |
+| GitHub Copilot code review | Native GitHub review | https://docs.github.com/en/copilot/how-tos/use-copilot-agents/use-code-review |
+| OpenAI Codex | Local and GitHub reviews | https://learn.chatgpt.com/docs/code-review |
+| Claude Code Review | Managed code review with specialist agents | https://support.claude.com/en/articles/14233555-set-up-code-review-for-claude-code |
+| Graphite | Stacked PR workflows and AI review | https://graphite.com/pricing |
+| PR-Agent | Open-source, configurable PR reviewer | https://github.com/The-PR-Agent/pr-agent |
+| SonarQube | Static analysis and quality gates | https://docs.sonarsource.com/sonarqube-server/2026.1/project-administration/ai-features/enable-ai-codefix |
+
+**Names:** Qoder is primarily an AI coding environment, different from Qodo. The CodeMonkey name appears on multiple tools; do not treat it as a direct CodeRabbit competitor without an exact product URL. "Codex Rabbit" may mean CodeRabbit, but is not verified as a distinct vendor.
+
+## Observed competitive saturation
+The following are **not** unique: a diff review, inline comments, custom rules, repository context, BYOK, an automated PR bot, multi-agent review or generic suggested fixes. Claim no moat for them without evidence.
+
+## Candidate gaps to test
+- **Task-intent verification:** show how a change diverges from the requested acceptance criteria or approved scope.
+- **Inspectably supported findings:** reference a code path, a reproduced test, or explicitly mark the issue unverified.
+- **Fix-recheck:** independently evaluate whether a supposed fix resolves the original issue without regressions.
+- **Transparent data and review cost:** explicit context and per-run budget caps.
+
+**No evidence yet that our proposed implementation does these better than incumbents.**
+
+## Independent benchmarks
+- GitHub ReviewBench: https://github.com/review-bench/ReviewBench
+- ReviewBench method: https://github.com/review-bench/ReviewBench/blob/main/docs/METHODOLOGY.md
+- Public test set: https://github.com/review-bench/ReviewBench/tree/main/corpus/test
+- Vendor-run Entelligence comparison: https://www.entelligence.ai/code-review-benchmark-2026
+
+Do not mix published benchmark numbers from different scoring systems. Do not use ReviewBench golden findings as model input. Additional blind human reviews and clean-change controls are necessary.

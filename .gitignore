@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+.env
+.env.*
+!.env.example
+.DS_Store
+coverage/
+htmlcov/
+benchmarks/results/*.json
+benchmarks/results/*.jsonl
+benchmarks/results/*.md
+!benchmarks/results/README.md

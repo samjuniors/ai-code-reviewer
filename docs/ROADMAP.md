@@ -1,0 +1,40 @@
+# Roadmap — gates before implementation
+
+This is a proposal, **not** a scheduled delivery plan. No release has been produced.
+
+## R0 — research foundation (current)
+- [x] Source-backed competitor landscape in Notion.
+- [x] Ten curated ReviewBench PR cases with exact base/head commits.
+- [x] Fixture metadata validator and CI specification.
+- [ ] Run CI on GitHub and confirm green.
+- [ ] Validate a set of clean-change controls to measure false alarms.
+
+## R1 — external reviewer baselines
+- [ ] Ensure an isolated, approved development environment and vendor access.
+- [ ] Confirm tool versions, per-review billing and a spending cap.
+- [ ] Run CodeRabbit, Codex and Claude against identical pinned snapshots.
+- [ ] Store raw logs outside git when sensitive; track redacted result records and scorecard.
+- [ ] Blind-judge outputs against reference findings; manually review disputed labels.
+- [ ] Evaluate precision, recall, high-severity miss rate, false positives/PR, triage time, wall time and cost.
+- [ ] Record feasibility and go/no-go.
+
+## R2 — product scope, only after evidence
+- [ ] Interview at least ten potential users and recruit five willing pilot users.
+- [ ] Decide a single measurable wedge and production runtime choices.
+- [ ] Write a short PRD, threat model, data/privacy policy and acceptance tests.
+- [ ] Set release/versioning policy and choose license.
+
+## R3 — minimal reviewer proof of concept, conditional
+- [ ] Local CLI to review a local diff with user-supplied task context.
+- [ ] One model adapter, bounded cost/time; explicit repository data disclosure.
+- [ ] Structured, low-noise findings with uncertainty/evidence sources.
+- [ ] Offline deterministic validators; no implicit execution of untrusted code.
+- [ ] Benchmark against **the same** scenarios and baselines.
+
+## R4 — integrations, conditional
+- [ ] GitHub Action with least-privilege permissions.
+- [ ] Optional Orbit handoff adapter and agent-specific wrappers.
+- [ ] Human-approved fix-recheck, GitHub App, hosted reviews if justified.
+
+### Validation gate
+Require demonstrated meaningful improvement in review usefulness or task-intent coverage without unacceptable false positives, privacy risk or cost. If this fails, revisit the hypothesis rather than claim superiority.
