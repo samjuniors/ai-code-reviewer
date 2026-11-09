@@ -21,3 +21,7 @@
 - No claims of review performance without actual baseline runs.
 - No unapproved code/security installations, outbound code transfers or payments.
 - Reporting preserves exact SHA and source links; a drifted live PR must not change the fixture.
+
+## 2026-11-09 Development handoff
+
+Work started in independent branch `dev/v0.1.0-local-reviewer`. The new local static reviewer is not an AI reviewer yet. Core modules are `reviewer/gitdiff.py`, `rules.py`, `policy.py`, `engine.py`, and `cli.py`. Follow `docs/DEVELOPMENT.md`. No Orbit Core runtime was invoked; the Orbit planning protocol is a process boundary only. Next action: confirm GitHub CI or diagnose no-step runner failure, complete reviewer source QA, then propose an opt-in LLM adapter with mock-provider tests. Preserve the frozen benchmark cases, privacy controls, and no-untrusted-code-execution rule. Do not merge or release without explicit review.
