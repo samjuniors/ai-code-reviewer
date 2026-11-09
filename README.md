@@ -69,7 +69,7 @@ python -m reviewer ai-review-local --repo /path/to/repo --base HEAD~1 --head HEA
 | Same-snapshot CodeRabbit/Codex/Claude runs | **NOT RUN** |
 | Local read-only static reviewer | **Development branch; 13 local prototype tests in initial workspace PASS** |
 | Independent-review experiment interface | **Implemented with mock-provider tests only; 14 new experiment tests passed locally** |
-| Optional local Ollama adapter | **Code + simulated transport tests; real Ollama run NOT VERIFIED** |
+| Optional local Ollama adapter | **Code, fake-server loopback tests; actual Ollama model NOT VERIFIED** |
 | Hosted AI provider integration | **NOT IMPLEMENTED** |
 | Live reviewer accuracy | **NOT MEASURED** |
 | Performance or cost claims | **NONE** |
