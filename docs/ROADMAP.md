@@ -54,7 +54,7 @@ This is a proposal, **not** a scheduled delivery plan. No release has been produ
 Require demonstrated meaningful improvement in review usefulness or task-intent coverage without unacceptable false positives, privacy risk or cost. If this fails, revisit the hypothesis rather than claim superiority.
 
 ## Interoperability checkpoint — 2026-11-09
-- [ ] Run newly added MCP protocol/permission tests and full suite on a clean checkout (not yet verified).
+- [ ] Run 21 newly added MCP protocol/configuration/permission tests and full suite on a clean checkout (not yet verified).
 - [ ] Verify shared stdio MCP in actual Codex, Claude Code and Antigravity releases.
 - [ ] Verify Orbit Core and independent reviewer coexist in one authorized host; confirm `orbit_state_written=false` before owner-reviewed evidence submission.
 - [ ] Resolve existing GitHub Actions no-step job failures and gate all merges.
