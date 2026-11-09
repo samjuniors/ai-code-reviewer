@@ -72,3 +72,16 @@ Require demonstrated meaningful improvement in review usefulness or task-intent 
 - [ ] Run full real-repo suite, debug no-step GitHub Actions and verify Codex/Claude/Antigravity/Orbit host integrations.
 - [ ] Reproduce benchmark runs and compare CodeRabbit, Codex/Claude and our reviewer on identical source snapshots and evaluation method.
 - [ ] Protect privacy, limit costs, enable approved fix actions and verify official PR integrations before marketing claims.
+
+## Pre-push and PR integration checkpoint — v0.3 draft
+
+- [x] Read-only Git pre-push update parser with explicit new-branch comparison base and conservative fail-closed gate; no hook installed.
+- [x] Static GitHub PR summary/annotation renderer with output escaping and bounded reporting.
+- [x] Least-privilege `pull_request` workflow and Git hook **examples**; not enabled in the repository.
+- [ ] Run the new pre-push/PR suite in a full clean checkout and fix any discovered failures.
+- [ ] Verify GitHub workflow against disposable PRs, including forks, SHA pinning, malicious filenames and disabled-token permissions.
+- [ ] Resolve no-step private Actions failure (issue #1); actual root cause unknown.
+- [ ] Build opt-in GitHub App PR comments and duplicate-finding suppression; host authorization and secrets policy needed.
+- [ ] Prove higher usefulness/accuracy against CodeRabbit via controlled benchmarks before public performance claims.
+
+See [integration guide](PUSH_AND_PR.md).
