@@ -37,7 +37,9 @@ This is a proposal, **not** a scheduled delivery plan. No release has been produ
 
 ## R4 — integrations, conditional
 - [ ] GitHub Action with least-privilege permissions.
-- [ ] Optional Orbit handoff adapter and agent-specific wrappers.
+- [x] Read-only standalone MCP adapter and optional Orbit REVIEW evidence packet implemented on independent interoperability branch; no Orbit state mutation.
+- [x] Codex, Claude Code and Antigravity config examples and portable skill; real-host compatibility still unverified.
+- [ ] Execute native host handshake and tool calls with Codex, Claude Code, Antigravity and Orbit; validate permissions and correct task-ledger readback.
 - [ ] Human-approved fix-recheck, GitHub App, hosted reviews if justified.
 
 ## Development checkpoint — 2026-11-09
@@ -50,3 +52,10 @@ This is a proposal, **not** a scheduled delivery plan. No release has been produ
 
 ### Validation gate
 Require demonstrated meaningful improvement in review usefulness or task-intent coverage without unacceptable false positives, privacy risk or cost. If this fails, revisit the hypothesis rather than claim superiority.
+
+## Interoperability checkpoint — 2026-11-09
+- [ ] Run newly added MCP protocol/permission tests and full suite on a clean checkout (not yet verified).
+- [ ] Verify shared stdio MCP in actual Codex, Claude Code and Antigravity releases.
+- [ ] Verify Orbit Core and independent reviewer coexist in one authorized host; confirm `orbit_state_written=false` before owner-reviewed evidence submission.
+- [ ] Resolve existing GitHub Actions no-step job failures and gate all merges.
+- The reviewer remains standalone. Do not duplicate its source in Orbit Core or install the EGM plugin as a prerequisite.
