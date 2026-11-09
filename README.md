@@ -17,6 +17,8 @@ Competing tools already offer strong review functionality. We will benchmark aga
 - [Experiment protocol](docs/EVALUATION.md)
 - [Orbit planning handoff](docs/ORBIT_HANDOFF.md)
 - [Local reviewer development guide](docs/DEVELOPMENT.md)
+- [Codex, Claude Code, Antigravity and optional Orbit integration](integrations/README.md)
+- [Portable AI code-review skill](skills/ai-code-review/SKILL.md)
 - [EGM-inspired independent review experiment](docs/EGM_EXPERIMENT.md)
 - [Ten pinned public PR fixtures](benchmarks/cases.json)
 - [Reviewer-output schema](benchmarks/evaluation/result.schema.json)
@@ -60,6 +62,14 @@ python -m reviewer ai-review-local --repo /path/to/repo --base HEAD~1 --head HEA
 
 `--mode paired` sends the same pinned diff to **two separate stateless local model requests**, not two proven native subagents. The command always requires `--confirm-share-with-local-model` and sends code only to fixed loopback `127.0.0.1:11434` (no redirects or proxy). Check whether the selected Ollama model **itself** uses remote/cloud infrastructure; localhost is not a guarantee of private inference. The adapter has **mock transport tests only** so far. It does not run repository code, post PR comments, merge, or edit files. Its outputs are hypotheses, not verified bugs. Read [EGM experiment and safety gates](docs/EGM_EXPERIMENT.md).
 
+## Coding-agent integration (new experimental branch)
+
+The same standalone reviewer now has a **read-only stdio MCP adapter** (`python -m reviewer.mcp_server`) for Codex, Claude Code, Antigravity and other compatible MCP clients. It exposes three project-scoped tools: `code_review_static`, `code_review_plan_ai`, and `code_review_orbit_gate`. Orbit is **optional**; the last tool only prepares evidence and never writes to Orbit's ledger or approves code.
+
+The review server is restricted to `AICODE_REVIEW_ROOT` (defaults to its startup directory) and refuses outside paths. It **does not expose model-upload or command-execution tools**. A user-approved, separate local Ollama CLI remains available.
+
+Install and configure only after reviewing the source: [Host setup and limitations](integrations/README.md). No native coding-agent or Orbit host connection has yet been verified.
+
 ## Project status
 
 | Item | Status |
@@ -72,6 +82,7 @@ python -m reviewer ai-review-local --repo /path/to/repo --base HEAD~1 --head HEA
 | Optional local Ollama adapter | **Code, fake-server loopback tests; actual Ollama model NOT VERIFIED** |
 | Hosted AI provider integration | **NOT IMPLEMENTED** |
 | Live reviewer accuracy | **NOT MEASURED** |
+| Cross-agent MCP + optional Orbit evidence tool | **Development branch only; 16 protocol/safety tests added, host acceptance NOT RUN** |
 | Performance or cost claims | **NONE** |
 
 ## Safety principles
