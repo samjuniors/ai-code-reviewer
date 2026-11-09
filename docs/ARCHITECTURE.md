@@ -32,3 +32,7 @@ Each finding should identify path, line/range, severity, reasoning, evidence sou
 
 ## Non-goals for the current local prototype
 No central database, background daemon, browser UI, vendor API keys, installer, hosted dashboard, multi-agent swarm or auto-fix. Optional Orbit coordination must not be confused with the standalone review system.
+
+## Optional cross-agent boundary (development branch)
+
+The independent `reviewer/mcp_server.py` exposes a legacy-handshake MCP stdio server (newline-delimited JSON-RPC) with static review, offline AI experiment planning and a conservative Orbit evidence packet. It imports only the existing local reviewer modules and Python standard library; no network or model client is started. Its startup `AICODE_REVIEW_ROOT` fixes the filesystem access scope and rejects traversal/symlink escapes; it never writes an Orbit task or approves a PR. Any coding agent that implements compatible local stdio MCP may connect. Host-specific example configs and a portable reviewer skill are under `integrations/` and `skills/`. Native interoperability tests are pending; specifications and example files are not proof of live-host compatibility.
