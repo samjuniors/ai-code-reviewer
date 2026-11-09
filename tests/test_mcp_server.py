@@ -63,6 +63,7 @@ class MCPInteropTests(unittest.TestCase):
         tools = self.call("tools/list")["result"]["tools"]
         self.assertEqual({x["name"] for x in tools}, {
             "code_review_static", "code_review_plan_ai", "code_review_orbit_gate",
+            "code_review_fix_plan", "code_review_fix_recheck", "code_review_ci_triage",
         })
         self.assertTrue(all(x["annotations"]["readOnlyHint"] for x in tools))
         self.assertTrue(all(not x["annotations"]["openWorldHint"] for x in tools))
@@ -94,6 +95,46 @@ class MCPInteropTests(unittest.TestCase):
         self.assertFalse(out["orbit_state_written"])
         self.assertFalse(out["merge_authorized"])
         self.assertFalse(out["acceptance_criteria_verified"])
+
+    def test_fix_plan_from_static_result_is_read_only(self):
+        report = self.tool("code_review_static")["structuredContent"]
+        out = self.call("tools/call", {
+            "name": "code_review_fix_plan",
+            "arguments": {"review_report": report},
+        })["result"]
+        self.assertFalse(out["isError"])
+        self.assertEqual(out["structuredContent"]["state"], "READY_FOR_AUTHORIZED_AGENT")
+        self.assertFalse(out["structuredContent"]["writes_authorized"])
+        self.assertFalse(out["structuredContent"]["fix_applied"])
+
+    def test_fix_recheck_does_not_certify(self):
+        report = self.tool("code_review_static")["structuredContent"]
+        out = self.call("tools/call", {
+            "name": "code_review_fix_recheck",
+            "arguments": {"repo": "project", "review_report": report, "new_head": "HEAD"},
+        })["result"]
+        self.assertFalse(out["isError"])
+        self.assertEqual(out["structuredContent"]["state"], "NEEDS_FIX")
+        self.assertFalse(out["structuredContent"]["fix_verified"])
+
+    def test_fix_recheck_rejects_outside_repository(self):
+        report = self.tool("code_review_static")["structuredContent"]
+        out = self.call("tools/call", {
+            "name": "code_review_fix_recheck",
+            "arguments": {"repo": "../../", "review_report": report, "new_head": "HEAD"},
+        })["result"]
+        self.assertTrue(out["isError"])
+        self.assertEqual(out["structuredContent"]["error_code"], "OUTSIDE_ALLOWED_ROOT")
+
+    def test_ci_triage_no_runner_steps(self):
+        out = self.call("tools/call", {
+            "name": "code_review_ci_triage",
+            "arguments": {"ci_record": {"status": "completed", "conclusion": "failure", "steps": None}},
+        })["result"]
+        self.assertFalse(out["isError"])
+        self.assertEqual(out["structuredContent"]["category"], "NO_JOB_STEP_EVIDENCE")
+        self.assertFalse(out["structuredContent"]["repair_candidate"])
+        self.assertFalse(out["structuredContent"]["repair_authorized"])
 
     def test_unknown_tool_fails_closed(self):
         out = self.tool("run_shell")
