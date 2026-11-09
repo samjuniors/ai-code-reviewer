@@ -6,7 +6,8 @@ import sys
 from pathlib import Path
 from typing import Any
 from .engine import review
-from .experiment import ExperimentBlocked, prepare_packet
+from .experiment import ExperimentBlocked, prepare_packet, run_experiment
+from .ollama import LocalOllamaBackend, OllamaError
 from .gitdiff import GitReviewError, MAX_DIFF_BYTES
 from .policy import PolicyError, load_policy
 
@@ -52,16 +53,36 @@ def main(argv: list[str] | None = None) -> int:
     plan.add_argument("--policy", type=Path, help="explicit task acceptance criteria JSON")
     plan.add_argument("--mode", choices=("single", "paired"), default="paired")
     plan.add_argument("--max-input-chars", type=int, default=16_000)
+    live = sub.add_parser("ai-review-local", help="send diff to your explicitly approved local Ollama model")
+    live.add_argument("--repo", type=Path, default=Path("."))
+    live.add_argument("--base", default="HEAD~1")
+    live.add_argument("--head", default="HEAD")
+    live.add_argument("--policy", type=Path)
+    live.add_argument("--model", required=True, help="installed Ollama model; cloud-routed models are not private")
+    live.add_argument("--mode", choices=("single", "paired"), default="single")
+    live.add_argument("--max-input-chars", type=int, default=16_000)
+    live.add_argument("--max-output-chars", type=int, default=12_000)
+    live.add_argument("--timeout", type=int, default=45)
+    live.add_argument("--confirm-share-with-local-model", action="store_true",
+                      help="explicitly approve sending selected code to locally configured Ollama")
     args = parser.parse_args(argv)
     try:
         policy = load_policy(args.policy) if args.policy else None
-        if args.command == "plan-ai":
+        if args.command in ("plan-ai", "ai-review-local"):
+            if args.command == "ai-review-local" and not args.confirm_share_with_local_model:
+                raise ExperimentBlocked("local_code_share_not_authorized")
             packet = prepare_packet(args.repo, args.base, args.head, policy,
                                     max_chars=args.max_input_chars)
-            print(json.dumps(packet.metadata(args.mode), indent=2, ensure_ascii=False))
-            return 0
+            if args.command == "plan-ai":
+                print(json.dumps(packet.metadata(args.mode), indent=2, ensure_ascii=False))
+                return 0
+            backend = LocalOllamaBackend(args.model, timeout=args.timeout)
+            result = run_experiment(packet, backend, mode=args.mode,
+                                    max_output_chars=args.max_output_chars)
+            print(json.dumps(result, indent=2, ensure_ascii=False))
+            return 0 if result["status"] == "COMPLETED" else 4
         report = review(args.repo, args.base, args.head, policy, args.max_diff_bytes)
-    except (GitReviewError, PolicyError, ExperimentBlocked) as exc:
+    except (GitReviewError, PolicyError, ExperimentBlocked, OllamaError) as exc:
         print(f"review error: {exc}", file=sys.stderr)
         return 2
     print(json.dumps(report, indent=2, ensure_ascii=False)
