@@ -82,7 +82,7 @@ Install and configure only after reviewing the source: [Host setup and limitatio
 | Optional local Ollama adapter | **Code, fake-server loopback tests; actual Ollama model NOT VERIFIED** |
 | Hosted AI provider integration | **NOT IMPLEMENTED** |
 | Live reviewer accuracy | **NOT MEASURED** |
-| Cross-agent MCP + optional Orbit evidence tool | **Development branch only; 16 protocol/safety tests added, host acceptance NOT RUN** |
+| Cross-agent MCP + optional Orbit evidence tool | **Development branch only; 21 protocol/configuration/safety tests added, host acceptance NOT RUN** |
 | Performance or cost claims | **NONE** |
 
 ## Safety principles
