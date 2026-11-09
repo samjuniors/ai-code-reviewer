@@ -70,6 +70,23 @@ The review server requires an explicitly configured `AICODE_REVIEW_ROOT` and ref
 
 Install and configure only after reviewing the source: [Host setup and limitations](integrations/README.md). No native coding-agent or Orbit host connection has yet been verified.
 
+## v0.2 development slice — review before commit, repair and CI diagnosis
+
+The new [repair and CI design](docs/REPAIR_AND_CI.md) adds:
+- `review-worktree` (staged, unstaged, combined tracked changes; untracked files are listed as **not reviewed**);
+- `fix-plan` (bounded, unapproved coding-agent repair tasks);
+- `fix-recheck` (known static-rule presence in a later descendant commit, **not** proof of a verified repair);
+- `ci-triage` (read-only CI evidence classifier, including failure before job steps).
+
+They are also available as four additional **read-only MCP tools**; the coding agent must use its own approved editing/test tools to repair a bug. No autonomous code repair or CI workflow rerun is built. See [market validation gates](docs/MARKET_VALIDATION.md) before any superiority or commercial claim.
+
+```sh
+ai-code-reviewer review-worktree --repo /path/to/project --scope all
+ai-code-reviewer ci-triage --input /private/ci-record.json
+ai-code-reviewer fix-plan --review /private/review.json
+ai-code-reviewer fix-recheck --repo /path/to/project --review /private/review.json --new-head FIX_SHA
+```
+
 ## Project status
 
 | Item | Status |
@@ -82,7 +99,9 @@ Install and configure only after reviewing the source: [Host setup and limitatio
 | Optional local Ollama adapter | **Code, fake-server loopback tests; actual Ollama model NOT VERIFIED** |
 | Hosted AI provider integration | **NOT IMPLEMENTED** |
 | Live reviewer accuracy | **NOT MEASURED** |
-| Cross-agent MCP + optional Orbit evidence tool | **Development branch only; 21 protocol/configuration/safety tests added, host acceptance NOT RUN** |
+| Cross-agent MCP + optional Orbit evidence tool | **Development branch only; host acceptance NOT RUN** |
+| CI triage and fix task/recheck | **Read-only development prototype; no code edits, agent execution or CI rerun** |
+| Staged/unstaged review | **Tracked changes only; untracked files explicitly excluded** |
 | Performance or cost claims | **NONE** |
 
 ## Safety principles
