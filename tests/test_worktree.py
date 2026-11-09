@@ -1,0 +1,54 @@
+"""Disposable Git worktree fixtures; no external code or model execution."""
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+from reviewer.worktree import review_worktree
+
+
+class WorktreeTests(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.repo = Path(temp.name)
+        self.git("init", "-q")
+        self.git("config", "user.email", "fixture@example.org")
+        self.git("config", "user.name", "Fixture")
+        (self.repo / "app.py").write_text("x=1\n")
+        self.git("add", ".")
+        self.git("commit", "-qm", "base")
+        (self.repo / "app.py").write_text("x=1\nrun('x', shell=True)\n")
+        self.git("add", "app.py")
+        (self.repo / "app.py").write_text(
+            "x=1\nrun('x', shell=True)\nrequests.get('u', verify=False)\n")
+        (self.repo / "new_secret.py").write_text("TOKEN='AKIA1234567890ABCDEF'\n")
+
+    def git(self, *args):
+        return subprocess.run(["git", "-C", str(self.repo), *args],
+                              check=True, capture_output=True).stdout
+
+    def test_staged_scope(self):
+        r = review_worktree(self.repo, "staged")
+        self.assertEqual({f["rule_id"] for f in r["findings"]}, {"PY001"})
+        self.assertEqual(r["untracked_paths_not_reviewed"], ["new_secret.py"])
+
+    def test_unstaged_scope(self):
+        r = review_worktree(self.repo, "unstaged")
+        self.assertEqual({f["rule_id"] for f in r["findings"]}, {"PY002"})
+
+    def test_combined_scope(self):
+        r = review_worktree(self.repo, "all")
+        self.assertEqual({f["rule_id"] for f in r["findings"]}, {"PY001", "PY002"})
+
+    def test_read_only(self):
+        before = self.git("status", "--porcelain")
+        review_worktree(self.repo, "all")
+        self.assertEqual(self.git("status", "--porcelain"), before)
+
+    def test_bad_scope_blocked(self):
+        with self.assertRaises(Exception):
+            review_worktree(self.repo, "remote")
+
+
+if __name__ == "__main__":
+    unittest.main()
