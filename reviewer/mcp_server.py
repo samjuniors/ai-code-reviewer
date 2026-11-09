@@ -20,6 +20,8 @@ from .engine import review
 from .experiment import ExperimentBlocked, prepare_packet
 from .gitdiff import GitReviewError
 from .policy import PolicyError, load_policy
+from .ci_recovery import diagnose_ci
+from .fix_cycle import FixCycleError, plan_repairs, recheck_fixes
 
 MAX_REQUEST_BYTES = 32_768
 MAX_RESULT_BYTES = 100_000
@@ -78,6 +80,47 @@ TOOLS = [
         },
         "annotations": {"readOnlyHint": True, "destructiveHint": False, "openWorldHint": False},
     },
+    {
+        "name": "code_review_fix_plan",
+        "description": "Read-only, bounded fix handoff plan from a static review report. No agent is spawned, no changes are made.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "review_report": {"type": "object", "description": "Earlier code_review_static result"},
+                "attempt": {"type": "integer", "minimum": 0, "maximum": 3},
+                "max_attempts": {"type": "integer", "minimum": 0, "maximum": 3},
+            },
+            "required": ["review_report"],
+            "additionalProperties": False,
+        },
+        "annotations": {"readOnlyHint": True, "destructiveHint": False, "openWorldHint": False},
+    },
+    {
+        "name": "code_review_fix_recheck",
+        "description": "Read-only recheck of known static patterns at a descendant commit; never certifies a fix.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "review_report": {"type": "object"},
+                "repo": {"type": "string"},
+                "new_head": {"type": "string"},
+            },
+            "required": ["review_report", "new_head"],
+            "additionalProperties": False,
+        },
+        "annotations": {"readOnlyHint": True, "destructiveHint": False, "openWorldHint": False},
+    },
+    {
+        "name": "code_review_ci_triage",
+        "description": "Classify caller-supplied CI status/log evidence; no GitHub API call, code change or workflow rerun.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {"ci_record": {"type": "object"}},
+            "required": ["ci_record"],
+            "additionalProperties": False,
+        },
+        "annotations": {"readOnlyHint": True, "destructiveHint": False, "openWorldHint": False},
+    },
 ]
 
 
@@ -122,6 +165,28 @@ def _request_args(args: Any, root: Path, *, tool: str) -> tuple[Path, str, str, 
 def _tool_call(name: Any, args: Any, root: Path) -> dict[str, Any]:
     if name not in {t["name"] for t in TOOLS}:
         raise InputError("UNKNOWN_TOOL")
+    if name in ("code_review_fix_plan", "code_review_fix_recheck", "code_review_ci_triage"):
+        if not isinstance(args, dict):
+            raise InputError("INVALID_ARGUMENTS")
+        allowed = {
+            "code_review_fix_plan": {"review_report", "attempt", "max_attempts"},
+            "code_review_fix_recheck": {"review_report", "repo", "new_head"},
+            "code_review_ci_triage": {"ci_record"},
+        }[name]
+        if set(args) - allowed:
+            raise InputError("UNKNOWN_ARGUMENTS")
+        if name == "code_review_ci_triage":
+            return diagnose_ci(args.get("ci_record"))
+        if name == "code_review_fix_plan":
+            return plan_repairs(args.get("review_report"), attempt=args.get("attempt", 0),
+                                max_attempts=args.get("max_attempts", 2))
+        new_head = args.get("new_head")
+        if not isinstance(new_head, str) or not new_head or len(new_head) > 256 or new_head.startswith("-"):
+            raise InputError("INVALID_GIT_REFS")
+        target = _path(root, args.get("repo"))
+        if not target.is_dir():
+            raise InputError("REPO_NOT_FOUND")
+        return recheck_fixes(target, args.get("review_report"), new_head)
     repo, base, head, policy = _request_args(args, root, tool=name)
     if name == "code_review_static":
         cap = args.get("max_diff_bytes", 120_000)
@@ -207,7 +272,7 @@ def dispatch(message: Any, root: Path) -> dict[str, Any] | None:
         try:
             data = _tool_call(params.get("name"), params.get("arguments", {}), root)
             result = _text_result(data)
-        except (InputError, PolicyError, GitReviewError, ExperimentBlocked) as exc:
+        except (InputError, PolicyError, GitReviewError, ExperimentBlocked, FixCycleError, ValueError) as exc:
             # Do not propagate detailed Git errors, model source, stderr or file contents.
             kind = exc.args[0] if isinstance(exc, InputError) and exc.args else type(exc).__name__
             result = _text_result({"status": "BLOCKED", "error_code": kind}, is_error=True)
