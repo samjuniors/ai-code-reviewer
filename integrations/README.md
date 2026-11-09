@@ -41,13 +41,17 @@ All tool paths and optional policy files must resolve inside that directory.
 A symlink escaping the root is rejected. Start a **separate server for each
 project** rather than allowing access to your whole home folder.
 
-The server exposes three read-only tools:
+The server exposes seven read-only tools:
 
 | Tool | Result |
 | --- | --- |
 | `code_review_static` | Deterministic local static findings for a committed Git diff |
 | `code_review_plan_ai` | Metadata-only plan; no model call or code upload |
 | `code_review_orbit_gate` | Evidence packet for Orbit, never approval or ledger writes |
+| `code_review_worktree` | Inspect staged/unstaged/combined tracked changes before commit |
+| `code_review_fix_plan` | Prepare scoped fix tasks and bounded retry gate |
+| `code_review_fix_recheck` | Recheck known static patterns at a descendant fix commit |
+| `code_review_ci_triage` | Diagnose caller-supplied CI evidence; no provider API call or rerun |
 
 None of the tools runs repository code, makes model/API calls, installs tools,
 changes files or marks Orbit task reviews accepted. Zero static findings is
@@ -133,7 +137,16 @@ loopback API is **not proof** the model has no cloud connection.
 There is no approved hosted-model adapter, automatic agent spawning,
 unattended model-call permission or benchmark result here.
 
-## 7. Portability and acceptance
+## 7. Coding-agent repair and CI workflow
+
+Use [the repair/CI guide](../docs/REPAIR_AND_CI.md). A host agent may request
+`code_review_worktree` while coding, `code_review_fix_plan` after static
+findings, and `code_review_fix_recheck` after the agent's separately approved
+patch and tests. For CI errors, call `code_review_ci_triage` with supplied
+provider evidence. The reviewer never runs tests or edits files. A zero-warning
+report or a disappeared pattern is **not** an approval to push or merge.
+
+## 8. Portability and acceptance
 
 Any host with a trusted terminal can run the standalone CLI; an MCP-capable
 host can use the same stdio server. This is a **design compatibility claim**,
