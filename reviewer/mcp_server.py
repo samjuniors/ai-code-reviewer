@@ -22,6 +22,7 @@ from .gitdiff import GitReviewError
 from .policy import PolicyError, load_policy
 
 MAX_REQUEST_BYTES = 32_768
+MAX_RESULT_BYTES = 100_000
 PROTOCOL_VERSIONS = ("2025-11-25", "2025-06-18")
 
 COMMON_PROPERTIES = {
@@ -163,8 +164,11 @@ def _json_rpc_error(identifier: Any, code: int, message: str) -> dict[str, Any]:
 
 
 def _text_result(value: dict[str, Any], *, is_error: bool = False) -> dict[str, Any]:
+    serialized = json.dumps(value, ensure_ascii=True, separators=(",", ":"))
+    if len(serialized.encode("utf-8")) > MAX_RESULT_BYTES:
+        raise InputError("RESULT_TOO_LARGE")
     return {
-        "content": [{"type": "text", "text": json.dumps(value, ensure_ascii=False, separators=(",", ":"))}],
+        "content": [{"type": "text", "text": serialized}],
         "structuredContent": value,
         "isError": is_error,
     }
@@ -234,7 +238,7 @@ def serve(inp: BinaryIO | None = None, out: TextIO | None = None, *,
             except (ValueError, UnicodeDecodeError):
                 response = _json_rpc_error(None, -32700, "Parse error")
         if response is not None:
-            destination.write(json.dumps(response, ensure_ascii=False, separators=(",", ":")) + "\n")
+            destination.write(json.dumps(response, ensure_ascii=True, separators=(",", ":")) + "\n")
             destination.flush()
 
 
