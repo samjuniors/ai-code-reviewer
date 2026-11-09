@@ -12,7 +12,7 @@ printf 'refs/heads/demo LOCAL_SHA refs/heads/demo REMOTE_SHA\n' |
   python -m reviewer pre-push-check --repo /trusted/project --fail-on high
 ```
 
-The four-field values must be **real full-length Git commit IDs**; the above tokens are explanatory placeholders. Return code 0 means no *configured high-severity static rule* triggered; return code 3 blocks, including unknown input or missing remote commits. This is **not** a clean-code certification.
+The four-field values must be **real full-length Git commit IDs**; the above tokens are explanatory placeholders. Return code 0 means no *configured high-severity static rule* triggered; return code 3 blocks on static findings or unresolved Git refs; malformed input returns exit code 2 and also aborts the hook. This is **not** a clean-code certification.
 
 The [optional sample](../integrations/git-hooks/pre-push.example) may be copied by the owner into a project's `.git/hooks/pre-push` after review and permission. It is NOT installed by this repository.
 
