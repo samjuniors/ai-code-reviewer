@@ -22,6 +22,7 @@ from .gitdiff import GitReviewError
 from .policy import PolicyError, load_policy
 from .ci_recovery import diagnose_ci
 from .fix_cycle import FixCycleError, plan_repairs, recheck_fixes
+from .worktree import review_worktree
 
 MAX_REQUEST_BYTES = 32_768
 MAX_RESULT_BYTES = 100_000
@@ -77,6 +78,21 @@ TOOLS = [
                 "task_id": {"type": "string", "maxLength": 128},
             },
             "required": ["base", "head"], "additionalProperties": False,
+        },
+        "annotations": {"readOnlyHint": True, "destructiveHint": False, "openWorldHint": False},
+    },
+    {
+        "name": "code_review_worktree",
+        "description": "Read-only static review of staged, unstaged or combined tracked changes. Reports untracked filenames but does NOT inspect their contents.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "repo": {"type": "string"},
+                "scope": {"type": "string", "enum": ["staged", "unstaged", "all"]},
+                "policy": {"type": "string"},
+                "max_diff_bytes": {"type": "integer", "minimum": 1, "maximum": 200000},
+            },
+            "additionalProperties": False,
         },
         "annotations": {"readOnlyHint": True, "destructiveHint": False, "openWorldHint": False},
     },
@@ -165,6 +181,22 @@ def _request_args(args: Any, root: Path, *, tool: str) -> tuple[Path, str, str, 
 def _tool_call(name: Any, args: Any, root: Path) -> dict[str, Any]:
     if name not in {t["name"] for t in TOOLS}:
         raise InputError("UNKNOWN_TOOL")
+    if name == "code_review_worktree":
+        if not isinstance(args, dict) or set(args) - {"repo", "scope", "policy", "max_diff_bytes"}:
+            raise InputError("INVALID_ARGUMENTS")
+        cap = args.get("max_diff_bytes", 120_000)
+        if type(cap) is not int or not 1 <= cap <= 200_000:
+            raise InputError("INVALID_DIFF_LIMIT")
+        scope = args.get("scope", "staged")
+        if scope not in ("staged", "unstaged", "all"):
+            raise InputError("INVALID_WORKTREE_SCOPE")
+        target = _path(root, args.get("repo"))
+        if not target.is_dir():
+            raise InputError("REPO_NOT_FOUND")
+        p = _path(root, args["policy"]) if args.get("policy") is not None else None
+        if p is not None and not p.is_file():
+            raise InputError("POLICY_NOT_FOUND")
+        return review_worktree(target, scope, load_policy(p) if p else None, max_bytes=cap)
     if name in ("code_review_fix_plan", "code_review_fix_recheck", "code_review_ci_triage"):
         if not isinstance(args, dict):
             raise InputError("INVALID_ARGUMENTS")
