@@ -11,7 +11,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: static-review-pr-${ github.event.pull_request.number }
+  group: static-review-pr-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 
 jobs:
@@ -22,14 +22,14 @@ jobs:
       - name: Checkout trusted base implementation
         uses: actions/checkout@v4
         with:
-          ref: ${ github.event.pull_request.base.sha }
+          ref: ${{ github.event.pull_request.base.sha }}
           path: trusted
           fetch-depth: 1
           persist-credentials: false
       - name: Checkout untrusted PR as DATA ONLY
         uses: actions/checkout@v4
         with:
-          ref: ${ github.event.pull_request.head.sha }
+          ref: ${{ github.event.pull_request.head.sha }}
           path: candidate
           fetch-depth: 1
           persist-credentials: false
@@ -40,8 +40,8 @@ jobs:
       - name: Run local static PR review without executing PR code
         shell: bash
         env:
-          EXPECTED_BASE_SHA: ${ github.event.pull_request.base.sha }
-          EXPECTED_HEAD_SHA: ${ github.event.pull_request.head.sha }
+          EXPECTED_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          EXPECTED_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           set -euo pipefail
           test "$(git -C trusted rev-parse HEAD)" = "$EXPECTED_BASE_SHA"
