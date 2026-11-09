@@ -12,6 +12,7 @@ from .gitdiff import GitReviewError, MAX_DIFF_BYTES
 from .policy import PolicyError, load_policy
 from .ci_recovery import diagnose_ci_file
 from .fix_cycle import FixCycleError, plan_repairs, recheck_fixes
+from .worktree import review_worktree
 
 def markdown(report: dict[str, Any]) -> str:
     lines = ["# Local review (static checks only)", "",
@@ -89,6 +90,12 @@ def main(argv: list[str] | None = None) -> int:
     recheck.add_argument("--review", type=Path, required=True)
     recheck.add_argument("--repo", type=Path, default=Path("."))
     recheck.add_argument("--new-head", default="HEAD")
+    dirty = sub.add_parser("review-worktree", help="static review before commit (tracked files only)")
+    dirty.add_argument("--repo", type=Path, default=Path("."))
+    dirty.add_argument("--scope", choices=("staged", "unstaged", "all"), default="staged")
+    dirty.add_argument("--policy", type=Path)
+    dirty.add_argument("--max-diff-bytes", type=int, default=250_000)
+    dirty.add_argument("--fail-on", choices=("none", "high", "medium"), default="none")
     args = parser.parse_args(argv)
     try:
         if args.command == "ci-triage":
@@ -102,6 +109,11 @@ def main(argv: list[str] | None = None) -> int:
             print(json.dumps(recheck_fixes(args.repo, _read_review_file(args.review), args.new_head), indent=2))
             return 0
         policy = load_policy(args.policy) if args.policy else None
+        if args.command == "review-worktree":
+            report = review_worktree(args.repo, args.scope, policy, args.max_diff_bytes)
+            print(json.dumps(report, indent=2, ensure_ascii=False))
+            fail = {"none": set(), "high": {"high"}, "medium": {"high", "medium"}}[args.fail_on]
+            return 3 if any(f["severity"] in fail for f in report["findings"]) else 0
         if args.command in ("plan-ai", "ai-review-local"):
             if args.command == "ai-review-local" and not args.confirm_share_with_local_model:
                 raise ExperimentBlocked("local_code_share_not_authorized")
