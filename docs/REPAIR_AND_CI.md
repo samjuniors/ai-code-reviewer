@@ -1,0 +1,117 @@
+# v0.2 development — review, repair and CI recovery
+
+**Status:** Read-only orchestration primitives are implemented. This is **not**
+a self-driving, verified fixer. Coding agents perform actual edits and
+authorized test commands in their own host environments.
+
+## User workflow: agent-first and Orbit-optional
+
+```text
+User task / acceptance criteria
+   |
+Coding agent implements a change
+   |
+code_review_worktree (staged/unstaged/all) or code_review_static (commit range)
+   |
+No findings -> explicit unverified warning; user decides about broader tests
+Findings -> code_review_fix_plan -> human/host authorization -> coding agent edits
+   |
+Host runs approved tests and CI -> code_review_ci_triage if failed
+   |
+Fix committed -> code_review_fix_recheck -> human inspection and real tests
+   |
+Orbit review/checkpoint (optional) OR standalone agent/human approval
+   |
+Push/PR (user/host approval; automated PR bot not yet implemented)
+```
+
+The reviewer never gives its own agents permission to write, install,
+execute code, commit, push, post PR comments, approve or merge. Standalone agents
+can implement a bounded repair under their **existing** host permission model.
+
+## CLI examples
+
+The reviewer package requires Python 3.11+ and Git. It must be installed
+or importable in the terminal being used.
+
+```sh
+# Before commit: reviews TRACKED staged changes; lists untracked files as exclusions
+ai-code-reviewer review-worktree --repo /path/to/project --scope staged
+# During coding: reviews unstaged tracked edits (untracked contents remain excluded)
+ai-code-reviewer review-worktree --repo /path/to/project --scope all
+
+# Once a commit range exists, save the JSON report outside tracked source
+ai-code-reviewer review --repo /path/to/project --base BASE --head HEAD --format json > /private/review.json
+
+# Produce static, unapproved fix tasks
+ai-code-reviewer fix-plan --review /private/review.json --attempt 0
+# A separate authorized coding agent applies a patch; a real test job must be run.
+ai-code-reviewer fix-recheck --repo /path/to/project --review /private/review.json --new-head FIX_COMMIT
+
+# CI: save the provider metadata and optional redacted log excerpt as a bounded JSON record
+ai-code-reviewer ci-triage --input /private/ci-record.json
+```
+
+The CI record accepts `conclusion`, `status`, `steps`,
+`log_excerpt`, `provider`, and `run_id`. `steps` may be
+`null`, or a list containing `name`, `conclusion`, `status`
+and `log_excerpt`. The tool never includes original logs in results.
+
+## MCP tool names (all read-only)
+
+- `code_review_static`: immutable committed diff static checks.
+- `code_review_worktree`: staged/unstaged/all tracked working changes.
+- `code_review_plan_ai`: metadata for single/paired experiments; no model call.
+- `code_review_orbit_gate`: conservative Orbit evidence, not approval.
+- `code_review_fix_plan`: deterministic fix tasks and bounded retry budget.
+- `code_review_fix_recheck`: inspect known patterns in later descendant commit.
+- `code_review_ci_triage`: classify caller-supplied CI evidence; no API call or rerun.
+
+MCP clients must scope `AICODE_REVIEW_ROOT` to an explicit project.
+File path traversal outside that root is rejected. The reviewer does not
+contain a shell-execution or model-upload MCP tool.
+
+## Fix-gate semantics
+
+- `READY_FOR_AUTHORIZED_AGENT`: a bounded task may be presented to a coding
+  agent, but host/owner permission must exist separately.
+- `ESCALATE_TO_HUMAN`: retries exhausted.
+- `STILL_DETECTED`: the known rule's pattern still occurs in the targeted
+  post-fix file.
+- `NOT_DETECTED_NEEDS_TESTS`: the pattern is absent, but the fix is **not**
+  proven correct. Missing/renamed files and unsupported rule IDs are
+  `NEEDS_HUMAN_VERIFICATION`.
+- `NEEDS_VERIFICATION`: tests, scope check and human review remain necessary.
+- `NO_JOB_STEP_EVIDENCE`: GitHub/CI reports failure but no failed job
+  step or log has been supplied. Do not edit app code based on this metadata.
+
+## Known GitHub CI blocker
+
+Our private repository's GitHub Actions run reports failure before any
+test steps. Root cause remains unknown. Check the
+[Actions issue #1](https://github.com/samjuniors/-ai-code-reviewer/issues/1)
+and [official GitHub workflow troubleshooting](https://docs.github.com/en/actions/how-tos/troubleshoot-workflows).
+For private repositories, runner minutes and account budget can matter;
+there is **no evidence yet** that billing or runner allocation caused this
+specific run. Confirm the actual GitHub run summary before changing CI YAML.
+
+## Constraints and future work
+
+- Static checks currently recognize only a few Python/security patterns.
+  They may miss bugs or flag benign code. They cannot replace semantic AI review.
+- The fix planner accepts only known static rule IDs. It does not turn
+  arbitrary untrusted model recommendations into executable instructions.
+- Uncommitted reviews intentionally **exclude untracked file contents**;
+  inspect or stage those files before assuming review coverage.
+- This version does not automatically run authorized tests, fix code, install
+  hooks, fetch GitHub logs, post PR comments, use GitHub App permissions,
+  or prove fixes with a reproducer.
+- Need verified host integration, sandboxed agent execution with explicit
+  approvals, tests, PR/GitHub provider integration and real benchmarks.
+
+## Acceptance
+
+Do not merge this branch into main until full clean-checkout tests and
+CI/host checks pass, including no-step CI classification and denied-permission
+behaviors. No standalone commercial launch until measurable performance,
+privacy and customer support gates are met.
