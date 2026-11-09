@@ -13,6 +13,8 @@ from .policy import PolicyError, load_policy
 from .ci_recovery import diagnose_ci_file
 from .fix_cycle import FixCycleError, plan_repairs, recheck_fixes
 from .worktree import review_worktree
+from .prepush import PushGuardError, check_push, MAX_INPUT_CHARS
+from .pr_checks import summarize, annotations, append_summary
 
 def markdown(report: dict[str, Any]) -> str:
     lines = ["# Local review (static checks only)", "",
@@ -96,8 +98,36 @@ def main(argv: list[str] | None = None) -> int:
     dirty.add_argument("--policy", type=Path)
     dirty.add_argument("--max-diff-bytes", type=int, default=250_000)
     dirty.add_argument("--fail-on", choices=("none", "high", "medium"), default="none")
+    prepush = sub.add_parser("pre-push-check", help="opt-in Git pre-push stdin gate; no remote call")
+    prepush.add_argument("--repo", type=Path, default=Path("."))
+    prepush.add_argument("--new-branch-base", help="required explicit full SHA for newly created remote branches")
+    prepush.add_argument("--fail-on", choices=("none", "high", "medium"), default="high")
+    pr = sub.add_parser("pr-check", help="read-only committed diff check with safe PR summary")
+    pr.add_argument("--repo", type=Path, default=Path("."))
+    pr.add_argument("--base", required=True)
+    pr.add_argument("--head", required=True)
+    pr.add_argument("--fail-on", choices=("none", "high", "medium"), default="high")
+    pr.add_argument("--summary-file", type=Path, help="trusted existing absolute Actions summary file")
+    pr.add_argument("--emit-annotations", action="store_true")
     args = parser.parse_args(argv)
     try:
+        if args.command == "pre-push-check":
+            incoming = sys.stdin.read(MAX_INPUT_CHARS + 1)
+            result = check_push(args.repo, incoming, new_branch_base=args.new_branch_base,
+                                fail_on=args.fail_on)
+            print(json.dumps(result, indent=2, ensure_ascii=False))
+            return 3 if result["status"] == "BLOCKED" else 0
+        if args.command == "pr-check":
+            report = review(args.repo, args.base, args.head, max_bytes=200_000)
+            summary = summarize(report)
+            if args.summary_file is not None:
+                append_summary(args.summary_file, summary)
+            print(summary)
+            if args.emit_annotations:
+                for item in annotations(report):
+                    print(item)
+            levels = {"none": set(), "high": {"high"}, "medium": {"high", "medium"}}
+            return 3 if any(x["severity"] in levels[args.fail_on] for x in report["findings"]) else 0
         if args.command == "ci-triage":
             print(json.dumps(diagnose_ci_file(args.input), indent=2))
             return 0
