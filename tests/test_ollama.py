@@ -7,6 +7,7 @@ import unittest
 from pathlib import Path
 from contextlib import redirect_stdout, redirect_stderr
 from io import StringIO
+from unittest.mock import patch
 from reviewer.ollama import LocalOllamaBackend, OllamaError, ENDPOINT
 from reviewer.experiment import prepare_packet, run_experiment
 from reviewer.cli import main
@@ -49,6 +50,37 @@ class LocalAdapterTests(unittest.TestCase):
         with self.assertRaises(OllamaError) as ctx:
             backend.new_session("contextual").complete(system="x",prompt="x",max_output_chars=1000)
         self.assertNotIn("sk-",str(ctx.exception))
+
+    def test_cli_consent_runs_only_mocked_local_model(self):
+        with tempfile.TemporaryDirectory() as root:
+            repo = Path(root)
+            def git(*args):
+                subprocess.run(["git", "-C", str(repo), *args],
+                               check=True, capture_output=True)
+            git("init", "-q")
+            git("config", "user.email", "test@example.test")
+            git("config", "user.name", "Test")
+            (repo / "app.py").write_text("x=1\n")
+            git("add", ".")
+            git("commit", "-qm", "base")
+            (repo / "app.py").write_text("x=1\ny=2\n")
+            git("add", ".")
+            git("commit", "-qm", "head")
+            received = []
+            def fake_transport(payload, timeout):
+                received.append(payload)
+                return {"done":True,"response":'{"findings":[{"path":"app.py","line":2,"severity":"low","category":"other","summary":"Review this line","rationale":"May need tests"}]}' }
+            factory = lambda model, timeout: LocalOllamaBackend(model, timeout=timeout, transport=fake_transport)
+            stdout = StringIO()
+            with patch("reviewer.cli.LocalOllamaBackend", factory):
+                with redirect_stdout(stdout):
+                    code = main(["ai-review-local", "--repo", str(repo), "--model", "gemma4",
+                                 "--confirm-share-with-local-model"])
+            self.assertEqual(code, 0)
+            self.assertEqual(len(received), 1)
+            report = json.loads(stdout.getvalue())
+            self.assertEqual(report["status"], "COMPLETED")
+            self.assertEqual(report["findings"][0]["verification_status"], "unverified")
 
     def test_cli_no_consent_no_model_call(self):
         stderr=StringIO()
