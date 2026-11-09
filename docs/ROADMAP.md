@@ -26,10 +26,11 @@ This is a proposal, **not** a scheduled delivery plan. No release has been produ
 
 ## R3 — minimal reviewer proof of concept (development approved; release not approved)
 - [x] Local CLI reviews committed diffs with explicit JSON task-scope policy (no semantic task verification).
-- [ ] One model adapter, bounded cost/time; explicit repository data disclosure.
+- [x] Provider-neutral mock-tested experimental review interface with opt-in external-code-upload gate and input/output limits.
+- [ ] Actual model adapter with verified destination/privacy handling, cost/time/token limits and explicit code upload consent.
 - [x] Initial static severity findings with evidence pointers and verification-status labels.
 - [x] Offline deterministic checks and disposable-Git tests; no implicit execution of untrusted code.
-- [ ] Independent semantic correctness and task-acceptance verification.
+- [ ] Actual independent semantic correctness and task-acceptance verification (model backend **not connected**).
 - [ ] Benchmark against **the same** scenarios and baselines.
 
 ## R4 — integrations, conditional
@@ -41,7 +42,8 @@ This is a proposal, **not** a scheduled delivery plan. No release has been produ
 - Development branch `dev/v0.1.0-local-reviewer`; no merge or release.
 - Initial local review engine and 13 prototype tests developed. Actual GitHub branch CI remains to be observed.
 - Initial Actions failure before job steps is tracked in issue #1; do not claim a green CI gate.
-- Next: mock-tested, **opt-in** AI provider integration with explicit data-transmission permission and cost limits. Baseline comparisons remain not run.
+- 2026-11-09: EGM-inspired contextual/independent reviewer protocol and offline `plan-ai` CLI added. 14 new experiment tests passed locally, not yet hosted CI.
+- Next: provider adapter, explicit data-transmission permission and actual cost limits; then repeatable benchmark. Baseline comparisons remain not run.
 
 ### Validation gate
 Require demonstrated meaningful improvement in review usefulness or task-intent coverage without unacceptable false positives, privacy risk or cost. If this fails, revisit the hypothesis rather than claim superiority.
