@@ -38,7 +38,7 @@ The local `review` command remains a separate deterministic static reviewer. A f
 
 The new `tests/test_experiment.py` uses disposable Git repos and fake local provider sessions. It checks session uniqueness, consent blocking, source and criteria non-disclosure in plan output, malformed-result handling, fabricated path rejection, credential detection/redaction, bounded inputs/outputs and read-only Git behavior.
 
-**21 new experiment and local-adapter tests passed locally** with stubs. They do not validate real model accuracy or native subagent isolation. GitHub-hosted Actions CI has previously failed before job steps appeared; [issue #1](https://github.com/samjuniors/-ai-code-reviewer/issues/1) remains open, and no green remote CI is claimed.
+**23 new experiment and local-adapter tests passed locally** with stubs. They do not validate real model accuracy or native subagent isolation. GitHub-hosted Actions CI has previously failed before job steps appeared; [issue #1](https://github.com/samjuniors/-ai-code-reviewer/issues/1) remains open, and no green remote CI is claimed.
 
 ## Remaining development and experiment gates
 
