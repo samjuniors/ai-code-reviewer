@@ -115,3 +115,7 @@ Do not merge this branch into main until full clean-checkout tests and
 CI/host checks pass, including no-step CI classification and denied-permission
 behaviors. No standalone commercial launch until measurable performance,
 privacy and customer support gates are met.
+
+## Optional pre-push and PR static gate (v0.3 draft)
+
+After testing and human authorization, developers may use `pre-push-check` through the optional hook sample to block pushes with known high-severity static patterns. A first push to a new ref requires an explicit trusted base SHA; force pushes/unknown remote objects block for manual review. The PR workflow example uses read-only token permissions and trusted-base code only, producing sanitized GitHub summaries and warnings; it has not been deployed. See [PUSH_AND_PR.md](PUSH_AND_PR.md). Neither gate performs automatic bug fixes, model-based review, tests or GitHub PR comment posting.
