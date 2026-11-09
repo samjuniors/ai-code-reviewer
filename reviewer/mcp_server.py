@@ -1,0 +1,252 @@
+"""Local read-only MCP stdio adapter for multiple coding agents.
+
+Implements the legacy MCP initialize/tools/list/tools/call flow over JSON-RPC
+newline-delimited stdio. No external MCP SDK, network calls or file writes.
+Modern MCP clients can fall back to initialize when server/discover is absent.
+
+Security boundary: the allowed project root is fixed at process startup.
+This server does not expose the local-model command or an arbitrary shell tool.
+"""
+from __future__ import annotations
+
+import json
+import os
+import sys
+from pathlib import Path
+from typing import Any, BinaryIO, TextIO
+
+from . import __version__
+from .engine import review
+from .experiment import ExperimentBlocked, prepare_packet
+from .gitdiff import GitReviewError
+from .policy import PolicyError, load_policy
+
+MAX_REQUEST_BYTES = 32_768
+PROTOCOL_VERSIONS = ("2025-11-25", "2025-06-18")
+
+COMMON_PROPERTIES = {
+    "base": {"type": "string", "description": "Base Git commit or ref"},
+    "head": {"type": "string", "description": "Head Git commit or ref"},
+    "repo": {"type": "string", "description": "Repository path within the configured allowed root; default is root"},
+    "policy": {"type": "string", "description": "Optional task policy JSON path within the allowed root"},
+}
+TOOLS = [
+    {
+        "name": "code_review_static",
+        "description": (
+            "Read-only, local static heuristics over two Git commits. Never runs repository "
+            "code or calls an LLM. A clear result does NOT establish correctness."
+        ),
+        "inputSchema": {
+            "type": "object", "properties": {
+                **COMMON_PROPERTIES,
+                "max_diff_bytes": {"type": "integer", "minimum": 1, "maximum": 200000},
+            },
+            "required": ["base", "head"], "additionalProperties": False,
+        },
+        "annotations": {"readOnlyHint": True, "destructiveHint": False, "openWorldHint": False},
+    },
+    {
+        "name": "code_review_plan_ai",
+        "description": (
+            "Prepare a metadata-only plan for contextual versus independent review. "
+            "No source or task text in the output; NO model call, code upload or agent spawning."
+        ),
+        "inputSchema": {
+            "type": "object", "properties": {
+                **COMMON_PROPERTIES,
+                "mode": {"type": "string", "enum": ["single", "paired"]},
+                "max_input_chars": {"type": "integer", "minimum": 100, "maximum": 60000},
+            },
+            "required": ["base", "head"], "additionalProperties": False,
+        },
+        "annotations": {"readOnlyHint": True, "destructiveHint": False, "openWorldHint": False},
+    },
+    {
+        "name": "code_review_orbit_gate",
+        "description": (
+            "Return a conservative, read-only REVIEW evidence packet for an Orbit task. "
+            "Does NOT update Orbit ledgers, approve work, or certify a clean diff."
+        ),
+        "inputSchema": {
+            "type": "object", "properties": {
+                **COMMON_PROPERTIES,
+                "task_id": {"type": "string", "maxLength": 128},
+            },
+            "required": ["base", "head"], "additionalProperties": False,
+        },
+        "annotations": {"readOnlyHint": True, "destructiveHint": False, "openWorldHint": False},
+    },
+]
+
+
+class InputError(Exception):
+    """Untrusted MCP request fails validation."""
+
+
+def _path(root: Path, candidate: str | None) -> Path:
+    if candidate is None:
+        return root
+    if not isinstance(candidate, str) or not candidate or len(candidate) > 2048:
+        raise InputError("INVALID_PATH")
+    resolved = (root / candidate).resolve(strict=False)
+    if not resolved.is_relative_to(root):
+        raise InputError("OUTSIDE_ALLOWED_ROOT")
+    return resolved
+
+
+def _request_args(args: Any, root: Path, *, tool: str) -> tuple[Path, str, str, Any]:
+    if not isinstance(args, dict):
+        raise InputError("INVALID_ARGUMENTS")
+    allowed = {
+        "code_review_static": {"base", "head", "repo", "policy", "max_diff_bytes"},
+        "code_review_plan_ai": {"base", "head", "repo", "policy", "mode", "max_input_chars"},
+        "code_review_orbit_gate": {"base", "head", "repo", "policy", "task_id"},
+    }[tool]
+    if set(args) - allowed:
+        raise InputError("UNKNOWN_ARGUMENTS")
+    base, head = args.get("base"), args.get("head")
+    if any(not isinstance(s, str) or not s or len(s) > 256 or s.startswith("-") for s in (base, head)):
+        raise InputError("INVALID_GIT_REFS")
+    repo = _path(root, args.get("repo"))
+    if not repo.is_dir():
+        raise InputError("REPO_NOT_FOUND")
+    policy_path = _path(root, args["policy"]) if args.get("policy") is not None else None
+    if policy_path is not None and not policy_path.is_file():
+        raise InputError("POLICY_NOT_FOUND")
+    policy = load_policy(policy_path) if policy_path else None
+    return repo, base, head, policy
+
+
+def _tool_call(name: Any, args: Any, root: Path) -> dict[str, Any]:
+    if name not in {t["name"] for t in TOOLS}:
+        raise InputError("UNKNOWN_TOOL")
+    repo, base, head, policy = _request_args(args, root, tool=name)
+    if name == "code_review_static":
+        cap = args.get("max_diff_bytes", 120_000)
+        if type(cap) is not int or not 1 <= cap <= 200_000:
+            raise InputError("INVALID_DIFF_LIMIT")
+        return review(repo, base, head, policy, max_bytes=cap)
+    if name == "code_review_plan_ai":
+        mode = args.get("mode", "paired")
+        cap = args.get("max_input_chars", 16_000)
+        if mode not in ("single", "paired") or type(cap) is not int or not 100 <= cap <= 60_000:
+            raise InputError("INVALID_PLAN_OPTIONS")
+        return prepare_packet(repo, base, head, policy, max_chars=cap).metadata(mode)
+    task_id = args.get("task_id")
+    if task_id is not None and (not isinstance(task_id, str) or len(task_id) > 128):
+        raise InputError("INVALID_TASK_ID")
+    result = review(repo, base, head, policy, max_bytes=120_000)
+    findings = result["findings"]
+    return {
+        "schema_version": "orbit-review-evidence-v1",
+        "status": "NEEDS_HUMAN_REVIEW" if findings else "NO_STATIC_FINDINGS_UNVERIFIED",
+        "stage": "REVIEW",
+        "task_id": task_id,
+        "base_sha": result["base_sha"],
+        "head_sha": result["head_sha"],
+        "diff_sha256": result["diff_sha256"],
+        "changed_paths": result["changed_paths"],
+        "findings": findings,
+        "findings_count": len(findings),
+        "reviewer_mode": "local_static_only",
+        "acceptance_criteria_verified": False,
+        "review_accepted": False,
+        "merge_authorized": False,
+        "orbit_state_written": False,
+        "next_action": "Human review and independent tests remain required; record evidence through authorized Orbit tools.",
+    }
+
+
+def _json_rpc_error(identifier: Any, code: int, message: str) -> dict[str, Any]:
+    return {"jsonrpc": "2.0", "id": identifier, "error": {"code": code, "message": message}}
+
+
+def _text_result(value: dict[str, Any], *, is_error: bool = False) -> dict[str, Any]:
+    return {
+        "content": [{"type": "text", "text": json.dumps(value, ensure_ascii=False, separators=(",", ":"))}],
+        "structuredContent": value,
+        "isError": is_error,
+    }
+
+
+def dispatch(message: Any, root: Path) -> dict[str, Any] | None:
+    """Return JSON-RPC response, or None for a notification."""
+    if not isinstance(message, dict) or message.get("jsonrpc") != "2.0":
+        return _json_rpc_error(None, -32600, "Invalid Request")
+    identifier = message.get("id")
+    if "id" not in message:
+        return None
+    if type(identifier) not in (str, int):
+        return _json_rpc_error(None, -32600, "Invalid Request")
+    method = message.get("method")
+    params = message.get("params", {})
+    if not isinstance(method, str) or not isinstance(params, dict):
+        return _json_rpc_error(identifier, -32602, "Invalid params")
+    if method == "initialize":
+        requested = params.get("protocolVersion")
+        version = requested if requested in PROTOCOL_VERSIONS else PROTOCOL_VERSIONS[0]
+        result = {
+            "protocolVersion": version,
+            "capabilities": {"tools": {"listChanged": False}},
+            "serverInfo": {"name": "samjuniors-ai-code-reviewer", "version": __version__},
+            "instructions": (
+                "Read-only and project-root scoped. Static findings are hypotheses, never an Orbit "
+                "approval. Does not expose model calls, code execution, network or write actions."
+            ),
+        }
+    elif method == "ping":
+        result = {}
+    elif method == "tools/list":
+        result = {"tools": TOOLS}
+    elif method == "tools/call":
+        try:
+            data = _tool_call(params.get("name"), params.get("arguments", {}), root)
+            result = _text_result(data)
+        except (InputError, PolicyError, GitReviewError, ExperimentBlocked) as exc:
+            # Do not propagate detailed Git errors, model source, stderr or file contents.
+            kind = exc.args[0] if isinstance(exc, InputError) and exc.args else type(exc).__name__
+            result = _text_result({"status": "BLOCKED", "error_code": kind}, is_error=True)
+        except Exception:
+            result = _text_result({"status": "BLOCKED", "error_code": "INTERNAL_ERROR"}, is_error=True)
+    else:
+        return _json_rpc_error(identifier, -32601, "Method not found")
+    return {"jsonrpc": "2.0", "id": identifier, "result": result}
+
+
+def serve(inp: BinaryIO | None = None, out: TextIO | None = None, *,
+          allowed_root: Path | None = None) -> None:
+    source = inp if inp is not None else sys.stdin.buffer
+    destination = out if out is not None else sys.stdout
+    root = Path(allowed_root or os.getenv("AICODE_REVIEW_ROOT", os.getcwd())).expanduser().resolve()
+    if not root.is_dir():
+        raise ValueError("Configured review root is not a directory")
+    while True:
+        line = source.readline(MAX_REQUEST_BYTES + 1)
+        if not line:
+            break
+        if len(line) > MAX_REQUEST_BYTES:
+            response = _json_rpc_error(None, -32600, "Request too large")
+        else:
+            try:
+                request = json.loads(line)
+                response = dispatch(request, root)
+            except (ValueError, UnicodeDecodeError):
+                response = _json_rpc_error(None, -32700, "Parse error")
+        if response is not None:
+            destination.write(json.dumps(response, ensure_ascii=False, separators=(",", ":")) + "\n")
+            destination.flush()
+
+
+def main() -> int:
+    try:
+        serve()
+        return 0
+    except (OSError, ValueError):
+        # No tracebacks or paths on stdout: MCP transport must stay machine-readable.
+        print("AI Code Reviewer MCP startup blocked: invalid review root", file=sys.stderr)
+        return 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
