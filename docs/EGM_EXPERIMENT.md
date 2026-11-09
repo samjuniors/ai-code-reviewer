@@ -1,6 +1,6 @@
 # EGM-inspired independent review experiment — design and safety gate
 
-**Status:** Experimental protocol and offline mock tests implemented on `dev/v0.1.0-local-reviewer`. No production AI provider, live native subagent, model bill, benchmark score, automatic code fix, or GitHub merge is part of this work.
+**Status:** Experimental protocol and offline mock tests implemented on `dev/v0.1.0-local-reviewer`. An optional fixed-loopback Ollama adapter is now implemented, but **no real model has been invoked**. There is no hosted AI provider, live native subagent, model bill, benchmark score, automatic code fix, or GitHub merge.
 
 ## Why two reviews?
 
@@ -18,7 +18,7 @@ This does **not** install EGM, copy its code or make Orbit a dependency. The out
 
 `prepare_packet` reads a bounded exact base/head Git diff, records added-line positions, rejects oversized inputs and recognizable credential patterns, and includes explicit criteria from an optional task-policy file. This is a best-effort preflight, **not comprehensive secret detection**.
 
-`run_experiment` refuses an external backend unless its caller supplies `allow_external_code=True`. No live external provider or automatic upload command is shipped. The `plan-ai` CLI prints only metadata, never diffs or acceptance-criteria text, and calls no model.
+`run_experiment` refuses an external backend unless its caller supplies `allow_external_code=True`. An explicit-consent local Ollama CLI exists; no hosted external provider or automatic cloud upload command is shipped. The `plan-ai` CLI prints only metadata, never diffs or acceptance-criteria text, and calls no model.
 
 Model responses must be a JSON object with a findings array of at most ten entries. Each finding is required to cite an added line in a changed path, with a recognized severity and category. Invalid locations are rejected and counted, not silently trusted. Recognized key patterns in text are redacted, but undiscovered secrets may remain. Every output remains `verification_status=unverified`. Missing sessions, malformed outputs and model exceptions produce FAILED/PARTIAL, not false clean passes.
 
@@ -38,7 +38,7 @@ The local `review` command remains a separate deterministic static reviewer. A f
 
 The new `tests/test_experiment.py` uses disposable Git repos and fake local provider sessions. It checks session uniqueness, consent blocking, source and criteria non-disclosure in plan output, malformed-result handling, fabricated path rejection, credential detection/redaction, bounded inputs/outputs and read-only Git behavior.
 
-**14 new experiment tests passed locally** with stubs. They do not validate real model accuracy or native subagent isolation. GitHub-hosted Actions CI has previously failed before job steps appeared; [issue #1](https://github.com/samjuniors/-ai-code-reviewer/issues/1) remains open, and no green remote CI is claimed.
+**21 new experiment and local-adapter tests passed locally** with stubs. They do not validate real model accuracy or native subagent isolation. GitHub-hosted Actions CI has previously failed before job steps appeared; [issue #1](https://github.com/samjuniors/-ai-code-reviewer/issues/1) remains open, and no green remote CI is claimed.
 
 ## Remaining development and experiment gates
 
@@ -56,3 +56,11 @@ The new `tests/test_experiment.py` uses disposable Git repos and fake local prov
 - [EGM test evidence](https://github.com/google/elephant-goldfish-model/blob/main/TESTING.md)
 - [ReviewBench fixtures](https://github.com/review-bench/ReviewBench/tree/main/corpus/test)
 - [Notion research](https://app.notion.com/p/4114f681d4888170856ec07c7524e88c)
+
+## Optional local Ollama command (code only, live validation pending)
+
+```bash
+python -m reviewer ai-review-local --repo /path/to/project --base BASE_SHA --head HEAD_SHA --model gemma4 --mode single --confirm-share-with-local-model
+```
+
+The command uses JSON output and returns exit code 4 for failed/partial model runs; code still stays unchanged. `--mode paired` sends two independent requests, not native subagents. All local-model findings remain UNVERIFIED; no automatic approval, PR posting, fix or merge.
