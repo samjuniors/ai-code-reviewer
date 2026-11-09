@@ -64,6 +64,7 @@ class MCPInteropTests(unittest.TestCase):
         self.assertEqual({x["name"] for x in tools}, {
             "code_review_static", "code_review_plan_ai", "code_review_orbit_gate",
             "code_review_fix_plan", "code_review_fix_recheck", "code_review_ci_triage",
+            "code_review_worktree",
         })
         self.assertTrue(all(x["annotations"]["readOnlyHint"] for x in tools))
         self.assertTrue(all(not x["annotations"]["openWorldHint"] for x in tools))
@@ -95,6 +96,18 @@ class MCPInteropTests(unittest.TestCase):
         self.assertFalse(out["orbit_state_written"])
         self.assertFalse(out["merge_authorized"])
         self.assertFalse(out["acceptance_criteria_verified"])
+
+    def test_worktree_review_has_no_commit_or_write_side_effect(self):
+        (self.project / "app.py").write_text("x=1\nimport subprocess\nsubprocess.run('x', shell=True)\nrequests.get('u', verify=False)\n")
+        before = self.git("status", "--porcelain")
+        out = self.call("tools/call", {
+            "name": "code_review_worktree",
+            "arguments": {"repo": "project", "scope": "unstaged"},
+        })["result"]
+        self.assertFalse(out["isError"])
+        self.assertEqual(out["structuredContent"]["scope"], "unstaged")
+        self.assertIn("PY002", {x["rule_id"] for x in out["structuredContent"]["findings"]})
+        self.assertEqual(self.git("status", "--porcelain"), before)
 
     def test_fix_plan_from_static_result_is_read_only(self):
         report = self.tool("code_review_static")["structuredContent"]
