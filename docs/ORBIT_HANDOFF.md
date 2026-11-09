@@ -33,3 +33,9 @@ The standalone reviewer branch now contains `reviewer/experiment.py`, `tests/tes
 ## Optional local Ollama provider checkpoint
 
 `reviewer/ollama.py` implements an opt-in fixed-loopback Ollama adapter. The new `ai-review-local` command refuses to send code unless `--confirm-share-with-local-model` is specified; it has bounded source/output, timeout, no proxy or redirect following and returns only hypotheses. Twenty-three new offline tests passed on fake local transports, a temporary local HTTP test server and disposable Git fixtures. Real Ollama and native Orbit execution have NOT been tested; even a localhost endpoint does not guarantee a non-cloud model. Before any real model tests, confirm local model availability, permission, absence of confidential data and CI status. Do not merge/release the branch based on mocked results.
+
+## 2026-11-09 Optional MCP interoperability implementation
+
+A new stacked development branch `dev/v0.1.0-agent-interop` implements a standalone `reviewer/mcp_server.py` with three read-only tools: `code_review_static`, `code_review_plan_ai`, and `code_review_orbit_gate`. The last returns the `orbit-review-evidence-v1` contract with `orbit_state_written=false`, `review_accepted=false`, and `merge_authorized=false`. It does NOT call Orbit tools or modify `.orbit`/SQLite. Portable skill and host-specific Codex, Claude Code, Antigravity integration examples are in `skills/ai-code-review` and `integrations/`. The MCP tools are restricted to `AICODE_REVIEW_ROOT` and do not expose AI model calls. See `integrations/orbit/ORBIT_REVIEW.md`.
+
+This is code and documentation in a draft interoperability branch. Native Orbit subagent/tool invocation, the full new test suite, private GitHub Actions, and all real coding host environments remain **UNVERIFIED**. Preserve the separation between the independent reviewer and Orbit orchestration; do not mark REVIEW_ACCEPTED from an MCP static result.
