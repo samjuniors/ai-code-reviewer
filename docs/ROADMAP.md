@@ -40,7 +40,10 @@ This is a proposal, **not** a scheduled delivery plan. No release has been produ
 - [x] Read-only standalone MCP adapter and optional Orbit REVIEW evidence packet implemented on independent interoperability branch; no Orbit state mutation.
 - [x] Codex, Claude Code and Antigravity config examples and portable skill; real-host compatibility still unverified.
 - [ ] Execute native host handshake and tool calls with Codex, Claude Code, Antigravity and Orbit; validate permissions and correct task-ledger readback.
-- [ ] Human-approved fix-recheck, GitHub App, hosted reviews if justified.
+- [x] Read-only fix-task proposals, static post-fix recheck and CI evidence triage developed (v0.2 draft); actual host fix/test execution not implemented.
+- [x] Staged/unstaged tracked-file inspection developed; untracked file content not included.
+- [ ] Full autonomous repair with human-approved scope, real tests, independently verified resolution and bounded retries.
+- [ ] Git provider bot/PR comments, pre-push opt-in hooks, checks and hosted reviews after integration QA.
 
 ## Development checkpoint — 2026-11-09
 - Development branch `dev/v0.1.0-local-reviewer`; no merge or release.
@@ -59,3 +62,13 @@ Require demonstrated meaningful improvement in review usefulness or task-intent 
 - [ ] Verify Orbit Core and independent reviewer coexist in one authorized host; confirm `orbit_state_written=false` before owner-reviewed evidence submission.
 - [ ] Resolve existing GitHub Actions no-step job failures and gate all merges.
 - The reviewer remains standalone. Do not duplicate its source in Orbit Core or install the EGM plugin as a prerequisite.
+
+## Commercial quality gate — v0.2 draft (2026-11-09)
+
+- CodeRabbit already has before-commit review, auto-fix workflows and PR checks. Feature parity alone is **not differentiation**.
+- Current work targets reproducible, safe fix verification and failure-aware CI triage. They remain hypotheses, not a benchmark victory.
+- GitHub ReviewBench now provides 219 public PRs / 19 languages and standard evaluation methodology. Current ten pinned pilot cases remain NOT RUN.
+- See [market readiness](MARKET_VALIDATION.md) and [repair/CI workflow](REPAIR_AND_CI.md).
+- [ ] Run full real-repo suite, debug no-step GitHub Actions and verify Codex/Claude/Antigravity/Orbit host integrations.
+- [ ] Reproduce benchmark runs and compare CodeRabbit, Codex/Claude and our reviewer on identical source snapshots and evaluation method.
+- [ ] Protect privacy, limit costs, enable approved fix actions and verify official PR integrations before marketing claims.
