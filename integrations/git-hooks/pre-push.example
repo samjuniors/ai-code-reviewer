@@ -1,0 +1,15 @@
+#!/bin/sh
+# OPTIONAL example only. Copy to your chosen repository's .git/hooks/pre-push
+# only after reviewing and explicitly approving installation. Never auto-installed.
+# Requires the 'ai-code-reviewer' Python package in the hook's Python environment.
+# Git passes planned ref updates through standard input.
+# A new remote branch requires AICODE_PUSH_BASE=<full approved commit SHA>.
+# The tool checks commits only; it does not execute project code or contact a remote.
+# The check aborts pushes with high-severity static findings by default.
+# Git's --no-verify may bypass local hooks; server-side policy is separate.
+set -eu
+if [ -n "${AICODE_PUSH_BASE:-}" ]; then
+    exec python -m reviewer pre-push-check --repo . --fail-on high --new-branch-base "$AICODE_PUSH_BASE"
+else
+    exec python -m reviewer pre-push-check --repo . --fail-on high
+fi
