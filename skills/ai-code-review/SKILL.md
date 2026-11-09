@@ -74,3 +74,7 @@ unverified areas, and recommended independent tests. Keep resolution and
 approval under human control.
 
 Source: https://github.com/samjuniors/-ai-code-reviewer
+
+## Optional before-push and PR checks
+
+The standalone CLI provides `pre-push-check` (reads Git hook ref-update stdin) and `pr-check` (read-only static summary and safe warnings). Review the [opt-in setup](../../docs/PUSH_AND_PR.md) before recommending installation. Do **not** auto-install hooks, change Git settings or activate GitHub workflows. A first remote branch requires an explicitly supplied pinned base SHA; never silently substitute `HEAD~1`. A zero-warning check remains unverified, and all pushes, merges and actual fixes remain subject to host/owner authorization.
