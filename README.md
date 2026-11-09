@@ -1,6 +1,6 @@
 # Independent AI Code Reviewer (working title)
 
-**Status: research and validation setup only.** This repository does not yet ship an AI reviewer, run model requests, or claim that it beats existing tools. The GitHub repository currently has a leading hyphen in its slug; this display title is intentionally neutral until the owner renames it.
+**Status: v0.1 development prototype.** A read-only local static review engine is implemented on the development branch. It does not call AI models, produce semantic reviews, or claim superiority over existing tools. The GitHub repository currently has a leading hyphen in its slug; this display title is intentionally neutral until the owner renames it.
 
 ## Why this exists
 
@@ -16,6 +16,7 @@ Competing tools already offer strong review functionality. We will benchmark aga
 - [Validation and development roadmap](docs/ROADMAP.md)
 - [Experiment protocol](docs/EVALUATION.md)
 - [Orbit planning handoff](docs/ORBIT_HANDOFF.md)
+- [Local reviewer development guide](docs/DEVELOPMENT.md)
 - [Ten pinned public PR fixtures](benchmarks/cases.json)
 - [Reviewer-output schema](benchmarks/evaluation/result.schema.json)
 - [Result-storage policy](benchmarks/results/README.md)
@@ -29,7 +30,16 @@ python tools/validate_fixtures.py
 python -m unittest discover -s tests -v
 ```
 
-These checks **do not download or execute third-party code**. They only validate curated metadata and its format. GitHub Actions repeats the same checks.
+The validators and tests do not download or execute external repository code. Tests create disposable local Git projects. GitHub Actions is configured to repeat them, but the initial runner failed before showing any steps; a green CI run has not yet been verified.
+
+## Local prototype (Python 3.11+ and Git)
+
+```bash
+python -m reviewer review --repo /path/to/repo --base HEAD~1 --head HEAD --format json
+python -m reviewer review --repo /path/to/repo --base main --head feature --policy task-policy.example.json
+```
+
+The reviewer checks added lines for a small number of risky patterns (possible credentials, Python `shell=True`, Python `verify=False`) and optionally checks explicit changed-file scope. It emits structured evidence pointers but **does not verify task acceptance criteria, run project code, or call a hosted AI service**. `--fail-on high` makes it possible to fail a CI check on high-severity findings. See [development status and limitations](docs/DEVELOPMENT.md).
 
 ## Project status
 
@@ -38,7 +48,8 @@ These checks **do not download or execute third-party code**. They only validate
 | Competitor research | Documented; validation hypotheses open |
 | Ten real PR snapshots | Pinned and machine-checkable |
 | Same-snapshot CodeRabbit/Codex/Claude runs | **NOT RUN** |
-| Independent reviewer implementation | **NOT STARTED** |
+| Local read-only static reviewer | **Development branch; 13 local prototype tests in initial workspace PASS** |
+| Semantic AI reviewer | **NOT STARTED** |
 | Performance or cost claims | **NONE** |
 
 ## Safety principles
