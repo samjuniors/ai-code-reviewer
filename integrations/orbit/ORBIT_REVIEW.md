@@ -49,3 +49,9 @@ Review the current task with both installed MCP servers. Use the independent
 `code_review_orbit_gate` tool for committed base/head SHAs; show its findings
 and UNVERIFIED fields. Do not change any Orbit checkpoint or approve the task
 until I separately authorize that action.
+
+## Optional fix/CI workflow (v0.2 draft)
+
+After `code_review_static`, Orbit can ask the host to invoke `code_review_fix_plan` with the exact structured static review report. This returns safe fix guidance and a bounded attempt count, **not permission to edit**. Orbit assigns the actual coding fix only through its own approved host-native specialist lifecycle. After a genuine fix commit and real approved tests, call `code_review_fix_recheck`. Never mark REVIEW_ACCEPTED from a static pattern disappearing.
+
+For CI evidence the host may call `code_review_ci_triage`, passing a restricted JSON status/steps/log record. If the job failed before any steps, report infrastructure or configuration **unverified** and investigate GitHub runner/billing/permissions through the owner's authorized provider UI; do not edit application code without evidence. All commands operate without an Orbit dependency or side effects. See `docs/REPAIR_AND_CI.md`.
