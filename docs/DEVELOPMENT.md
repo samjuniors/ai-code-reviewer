@@ -40,7 +40,7 @@ This is an offline **static reviewer plus mock-tested independent-review protoco
 
 ## Experimental checkpoint — 2026-11-09
 
-See [EGM independent review experiment](EGM_EXPERIMENT.md). Twenty-one new offline tests passed on a local replica of the relevant existing Git components and policy types, using fake reviewer sessions and fake Ollama transport. The full GitHub branch suite and external model behavior have **not** been verified. No model was contacted and no API key was used.
+See [EGM independent review experiment](EGM_EXPERIMENT.md). Twenty-three new offline tests passed on a local replica of the relevant existing Git components and policy types, using fake reviewer sessions, fake Ollama responses and a disposable local HTTP server for protocol/redirect checks. The full GitHub branch suite and external model behavior have **not** been verified. No model was contacted and no API key was used.
 
 ## CI and gates
 
