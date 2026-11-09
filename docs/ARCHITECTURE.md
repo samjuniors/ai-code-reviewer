@@ -1,8 +1,8 @@
-# Proposed architecture (design only)
+# Architecture — initial local implementation and proposed extensions
 
-No reviewer engine is implemented. Python stdlib currently validates benchmark metadata only; this **does not settle the production language/stack**.
+The `reviewer/` Python package implements only a read-only deterministic baseline. It does **not** implement LLM review, semantic acceptance-criteria checks, cross-file bug reasoning, reproduction or fix verification. The production stack is still under evaluation.
 
-## Candidate pipeline
+## Candidate pipeline (future extensions are not implemented)
 
 ```text
 CLI / GitHub Action (future)
@@ -17,18 +17,18 @@ CLI / GitHub Action (future)
    -> optional fix-recheck (human-approved)
 ```
 
-## Proposed boundaries
-- `src/cli`: local interface, safe defaults, no implicit uploads.
-- `src/context`: Git diff and task/acceptance evidence, permission-checked.
-- `src/reviewers`: model adapters, time/cost budgeting, prompts considered untrusted.
-- `src/verification`: proof artifacts; no untrusted code execution without sandbox approval.
-- `src/reporting`: structured findings and Markdown.
-- `benchmarks`: frozen inputs, evaluation scripts and *separate* outputs.
+## Implemented modules
+- `reviewer/gitdiff.py`: read-only immutable Git commit resolution, bounded diff snapshots and added-line parsing.
+- `reviewer/rules.py`: three conservative static rules; no raw matching source text in outputs.
+- `reviewer/policy.py`: optional explicit path-glob task scope; acceptance criteria are **not verified**.
+- `reviewer/engine.py`: structured findings and deterministic sorting.
+- `reviewer/cli.py`: local JSON / Markdown reporting and optional severity exit status.
+- `benchmarks`: frozen inputs and **separate**, later evaluation outputs.
 
-Directories under `src/` are prospective, not functionality shipped today.
+Proposed future modules include model adapters, reproducible evidence, redaction, task semantic analysis, safety-gated verification and authenticated GitHub integration.
 
 ## Data contract principles
 Each finding should identify path, line/range, severity, reasoning, evidence source, confidence, and a verification status (unverified/static/reproduced). A report should identify exact Git base/head, reviewer version, run status, clock time, token/cost data if available and relevant permissions. Prototype schema: [result.schema.json](../benchmarks/evaluation/result.schema.json).
 
-## Non-goals for initial research phase
+## Non-goals for the current local prototype
 No central database, background daemon, browser UI, vendor API keys, installer, hosted dashboard, multi-agent swarm or auto-fix. Optional Orbit coordination must not be confused with the standalone review system.
