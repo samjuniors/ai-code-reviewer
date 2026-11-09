@@ -11,6 +11,14 @@ commit. From the checkout, in an isolated environment you control:
 
 ```sh
 python -m pip install --no-deps -e .
+# POSIX (change to your approved project root):
+AICODE_REVIEW_ROOT=/ABS/PATH/PROJECT python -m reviewer.mcp_server
+```
+
+On Windows PowerShell, set the allowed root before launching: 
+
+```powershell
+$env:AICODE_REVIEW_ROOT = 'C:\\PATH\\TO\\PROJECT'
 python -m reviewer.mcp_server
 ```
 
