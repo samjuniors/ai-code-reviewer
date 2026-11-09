@@ -40,7 +40,7 @@ class IntegrationManifestTests(unittest.TestCase):
         self.assertTrue(skill.startswith("---\nname: ai-code-review\n"))
         self.assertIn("code_review_orbit_gate", skill)
         self.assertIn("read-only", skill)
-        self.assertIn("without Orbit", skill)
+        self.assertIn("when Orbit is not installed", skill)
 
 
 if __name__ == "__main__":
