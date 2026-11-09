@@ -1,8 +1,8 @@
-# Roadmap — gates before implementation
+# Roadmap — bounded v0.1 development and validation gates
 
 This is a proposal, **not** a scheduled delivery plan. No release has been produced.
 
-## R0 — research foundation (current)
+## R0 — research foundation (previous)
 - [x] Source-backed competitor landscape in Notion.
 - [x] Ten curated ReviewBench PR cases with exact base/head commits.
 - [x] Fixture metadata validator and CI specification.
@@ -24,17 +24,24 @@ This is a proposal, **not** a scheduled delivery plan. No release has been produ
 - [ ] Write a short PRD, threat model, data/privacy policy and acceptance tests.
 - [ ] Set release/versioning policy and choose license.
 
-## R3 — minimal reviewer proof of concept, conditional
-- [ ] Local CLI to review a local diff with user-supplied task context.
+## R3 — minimal reviewer proof of concept (development approved; release not approved)
+- [x] Local CLI reviews committed diffs with explicit JSON task-scope policy (no semantic task verification).
 - [ ] One model adapter, bounded cost/time; explicit repository data disclosure.
-- [ ] Structured, low-noise findings with uncertainty/evidence sources.
-- [ ] Offline deterministic validators; no implicit execution of untrusted code.
+- [x] Initial static severity findings with evidence pointers and verification-status labels.
+- [x] Offline deterministic checks and disposable-Git tests; no implicit execution of untrusted code.
+- [ ] Independent semantic correctness and task-acceptance verification.
 - [ ] Benchmark against **the same** scenarios and baselines.
 
 ## R4 — integrations, conditional
 - [ ] GitHub Action with least-privilege permissions.
 - [ ] Optional Orbit handoff adapter and agent-specific wrappers.
 - [ ] Human-approved fix-recheck, GitHub App, hosted reviews if justified.
+
+## Development checkpoint — 2026-11-09
+- Development branch `dev/v0.1.0-local-reviewer`; no merge or release.
+- Initial local review engine and 13 prototype tests developed. Actual GitHub branch CI remains to be observed.
+- Initial Actions failure before job steps is tracked in issue #1; do not claim a green CI gate.
+- Next: mock-tested, **opt-in** AI provider integration with explicit data-transmission permission and cost limits. Baseline comparisons remain not run.
 
 ### Validation gate
 Require demonstrated meaningful improvement in review usefulness or task-intent coverage without unacceptable false positives, privacy risk or cost. If this fails, revisit the hypothesis rather than claim superiority.
