@@ -36,3 +36,14 @@ The following are **not** unique: a diff review, inline comments, custom rules, 
 - Vendor-run Entelligence comparison: https://www.entelligence.ai/code-review-benchmark-2026
 
 Do not mix published benchmark numbers from different scoring systems. Do not use ReviewBench golden findings as model input. Additional blind human reviews and clean-change controls are necessary.
+
+
+## External reviewer architecture reference — Google Elephant-Goldfish Model (2026-11-09)
+
+**[Official Google-hosted repository](https://github.com/google/elephant-goldfish-model)** · [architecture](https://github.com/google/elephant-goldfish-model/blob/main/docs/designs/architecture.md) · [harness limits](https://github.com/google/elephant-goldfish-model/blob/main/docs/harnesses.md) · [test evidence](https://github.com/google/elephant-goldfish-model/blob/main/TESTING.md) · Apache-2.0. The repository says it is **not an officially supported Google product**.
+
+EGM is primarily a **software design/specification review plugin**, not a direct AI PR code-review competitor. It separates a deep-context **Elephant** author/resolver from fresh-context **Goldfish** reviewer subagents, using independent rubrics and human adjudication. Its skills cover brainstorm, draft, review, configurable review loop, resolution, documentation bootstrap and code-vs-specification drift reporting.
+
+**Candidate product lessons:** isolate the code reviewer from the implementation agent's persuasive prior conversation; supply the actual diff, task requirements and source references; tag evidence and uncertainty; track a missing/failed review as NOT_RUN; compare single vs multi-reviewer cost, noise and bug detection. Host instruction files may still be inherited by fresh subagents, so test actual isolation instead of claiming a blank context. EGM's design write boundaries are partly conventions rather than enforced security controls.
+
+**Decision:** researched reference only. Do not install, copy source, add as dependency, make EGM/O​rbit mandatory, or claim validation until separately reviewed and approved. The detailed evaluation and a proposed head-to-head experiment are recorded in the [Notion product research](https://app.notion.com/p/4114f681d4888170856ec07c7524e88c). No local reviewer engine changes result from this research.
