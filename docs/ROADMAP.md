@@ -27,7 +27,9 @@ This is a proposal, **not** a scheduled delivery plan. No release has been produ
 ## R3 — minimal reviewer proof of concept (development approved; release not approved)
 - [x] Local CLI reviews committed diffs with explicit JSON task-scope policy (no semantic task verification).
 - [x] Provider-neutral mock-tested experimental review interface with opt-in external-code-upload gate and input/output limits.
-- [ ] Actual model adapter with verified destination/privacy handling, cost/time/token limits and explicit code upload consent.
+- [x] Initial local Ollama loopback adapter and explicit share-with-local-model CLI gate (mock-tested, live model NOT RUN).
+- [ ] Verify local Ollama adapter against a genuine trusted local model and document data handling and host limitations.
+- [ ] Hosted model adapter with verified destination/privacy handling, cost/time/token limits and explicit code upload consent.
 - [x] Initial static severity findings with evidence pointers and verification-status labels.
 - [x] Offline deterministic checks and disposable-Git tests; no implicit execution of untrusted code.
 - [ ] Actual independent semantic correctness and task-acceptance verification (model backend **not connected**).
@@ -43,7 +45,8 @@ This is a proposal, **not** a scheduled delivery plan. No release has been produ
 - Initial local review engine and 13 prototype tests developed. Actual GitHub branch CI remains to be observed.
 - Initial Actions failure before job steps is tracked in issue #1; do not claim a green CI gate.
 - 2026-11-09: EGM-inspired contextual/independent reviewer protocol and offline `plan-ai` CLI added. 14 new experiment tests passed locally, not yet hosted CI.
-- Next: provider adapter, explicit data-transmission permission and actual cost limits; then repeatable benchmark. Baseline comparisons remain not run.
+- Optional local Ollama backend and `ai-review-local` command added; 21 new local tests passed with fake transport and Git fixtures. This does not establish native model isolation or actual AI review accuracy.
+- Next: hosted CI and real-host local model smoke test (owner consent), then optional cloud-provider adapter with actual cost controls and benchmark. Baseline comparisons remain NOT RUN.
 
 ### Validation gate
 Require demonstrated meaningful improvement in review usefulness or task-intent coverage without unacceptable false positives, privacy risk or cost. If this fails, revisit the hypothesis rather than claim superiority.
