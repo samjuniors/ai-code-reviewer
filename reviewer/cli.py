@@ -10,6 +10,8 @@ from .experiment import ExperimentBlocked, prepare_packet, run_experiment
 from .ollama import LocalOllamaBackend, OllamaError
 from .gitdiff import GitReviewError, MAX_DIFF_BYTES
 from .policy import PolicyError, load_policy
+from .ci_recovery import diagnose_ci_file
+from .fix_cycle import FixCycleError, plan_repairs, recheck_fixes
 
 def markdown(report: dict[str, Any]) -> str:
     lines = ["# Local review (static checks only)", "",
@@ -33,6 +35,18 @@ def markdown(report: dict[str, Any]) -> str:
         lines.append("")
     lines.extend(["## Limitations", *[f"- {c}" for c in report["caveats"]]])
     return "\n".join(lines)
+
+def _read_review_file(path: Path) -> dict[str, Any]:
+    try:
+        if not path.is_file() or path.stat().st_size > 65_536:
+            raise ValueError("INVALID_REVIEW_FILE")
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeError, ValueError) as exc:
+        raise ValueError("INVALID_REVIEW_FILE") from None
+    if not isinstance(data, dict):
+        raise ValueError("INVALID_REVIEW_REPORT")
+    return data
+
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
@@ -65,8 +79,28 @@ def main(argv: list[str] | None = None) -> int:
     live.add_argument("--timeout", type=int, default=45)
     live.add_argument("--confirm-share-with-local-model", action="store_true",
                       help="explicitly approve sending selected code to locally configured Ollama")
+    triage = sub.add_parser("ci-triage", help="classify a bounded local CI JSON record (never execute fixes)")
+    triage.add_argument("--input", type=Path, required=True)
+    fix = sub.add_parser("fix-plan", help="generate bounded, unapproved coding-agent repair tasks")
+    fix.add_argument("--review", type=Path, required=True)
+    fix.add_argument("--attempt", type=int, default=0)
+    fix.add_argument("--max-attempts", type=int, default=2)
+    recheck = sub.add_parser("fix-recheck", help="recheck known static patterns after a fix commit")
+    recheck.add_argument("--review", type=Path, required=True)
+    recheck.add_argument("--repo", type=Path, default=Path("."))
+    recheck.add_argument("--new-head", default="HEAD")
     args = parser.parse_args(argv)
     try:
+        if args.command == "ci-triage":
+            print(json.dumps(diagnose_ci_file(args.input), indent=2))
+            return 0
+        if args.command == "fix-plan":
+            print(json.dumps(plan_repairs(_read_review_file(args.review),
+                                          attempt=args.attempt, max_attempts=args.max_attempts), indent=2))
+            return 0
+        if args.command == "fix-recheck":
+            print(json.dumps(recheck_fixes(args.repo, _read_review_file(args.review), args.new_head), indent=2))
+            return 0
         policy = load_policy(args.policy) if args.policy else None
         if args.command in ("plan-ai", "ai-review-local"):
             if args.command == "ai-review-local" and not args.confirm_share_with_local_model:
@@ -82,6 +116,11 @@ def main(argv: list[str] | None = None) -> int:
             print(json.dumps(result, indent=2, ensure_ascii=False))
             return 0 if result["status"] == "COMPLETED" else 4
         report = review(args.repo, args.base, args.head, policy, args.max_diff_bytes)
+    except (FixCycleError, ValueError, OSError) as exc:
+        # No filenames, logs or raw source in user-facing parse error.
+        code = str(exc) if isinstance(exc, (FixCycleError, ValueError)) else "FILE_READ_FAILED"
+        print(f"review blocked: {code}", file=sys.stderr)
+        return 2
     except (GitReviewError, PolicyError, ExperimentBlocked, OllamaError) as exc:
         print(f"review error: {exc}", file=sys.stderr)
         return 2
