@@ -17,6 +17,7 @@ Competing tools already offer strong review functionality. We will benchmark aga
 - [Experiment protocol](docs/EVALUATION.md)
 - [Orbit planning handoff](docs/ORBIT_HANDOFF.md)
 - [Local reviewer development guide](docs/DEVELOPMENT.md)
+- [Opt-in pre-push and GitHub PR checks](docs/PUSH_AND_PR.md)
 - [Codex, Claude Code, Antigravity and optional Orbit integration](integrations/README.md)
 - [Portable AI code-review skill](skills/ai-code-review/SKILL.md)
 - [EGM-inspired independent review experiment](docs/EGM_EXPERIMENT.md)
@@ -86,6 +87,12 @@ ai-code-reviewer ci-triage --input /private/ci-record.json
 ai-code-reviewer fix-plan --review /private/review.json
 ai-code-reviewer fix-recheck --repo /path/to/project --review /private/review.json --new-head FIX_SHA
 ```
+
+## Opt-in Git push and pull-request gates
+
+The development branch now includes `pre-push-check` for reviewing the exact commits supplied by Git's pre-push hook, and `pr-check` for sanitized GitHub step summaries and workflow annotations. The Git hook and [read-only PR workflow example](integrations/github/pr-review.yml.example) are **examples only** and are **not installed or enabled**.
+
+See [setup, limitations, and real-host validation gates](docs/PUSH_AND_PR.md). Both modes use limited static heuristics; neither represents independently verified bugs, a full AI PR review, or a successful CI release.
 
 ## Project status
 
