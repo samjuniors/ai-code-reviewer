@@ -4,7 +4,7 @@ Implements the legacy MCP initialize/tools/list/tools/call flow over JSON-RPC
 newline-delimited stdio. No external MCP SDK, network calls or file writes.
 Modern MCP clients can fall back to initialize when server/discover is absent.
 
-Security boundary: the allowed project root is fixed at process startup.
+Security boundary: an explicit allowed project root is required and fixed at startup.
 This server does not expose the local-model command or an arbitrary shell tool.
 """
 from __future__ import annotations
@@ -222,7 +222,10 @@ def serve(inp: BinaryIO | None = None, out: TextIO | None = None, *,
           allowed_root: Path | None = None) -> None:
     source = inp if inp is not None else sys.stdin.buffer
     destination = out if out is not None else sys.stdout
-    root = Path(allowed_root or os.getenv("AICODE_REVIEW_ROOT", os.getcwd())).expanduser().resolve()
+    configured_root = allowed_root if allowed_root is not None else os.getenv("AICODE_REVIEW_ROOT")
+    if not configured_root:
+        raise ValueError("Explicit AICODE_REVIEW_ROOT is required")
+    root = Path(configured_root).expanduser().resolve()
     if not root.is_dir():
         raise ValueError("Configured review root is not a directory")
     while True:
