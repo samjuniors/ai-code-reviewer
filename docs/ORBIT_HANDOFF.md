@@ -1,7 +1,7 @@
 # Orbit planning / agent handoff
 
 **Project:** Independent AI Code Reviewer (working title).
-**Stage:** Research / competitive validation. **Authorization:** Documentation and benchmark metadata scaffolding only. No reviewer execution or implementation approved by this setup.
+**Stage:** Active pre-release development and competitive validation. **Authorization:** Owner approved starting development. Paid model calls, external source uploads, native-agent invocation, merging and releases still require appropriate consent/evidence.
 
 ## Sources of truth
 - **GitHub:** versioned source, fixture metadata, tests and CI. Repository currently `samjuniors/-ai-code-reviewer` (leading hyphen in actual name).
@@ -25,3 +25,7 @@
 ## 2026-11-09 Development handoff
 
 Work started in independent branch `dev/v0.1.0-local-reviewer`. The new local static reviewer is not an AI reviewer yet. Core modules are `reviewer/gitdiff.py`, `rules.py`, `policy.py`, `engine.py`, and `cli.py`. Follow `docs/DEVELOPMENT.md`. No Orbit Core runtime was invoked; the Orbit planning protocol is a process boundary only. Next action: confirm GitHub CI or diagnose no-step runner failure, complete reviewer source QA, then propose an opt-in LLM adapter with mock-provider tests. Preserve the frozen benchmark cases, privacy controls, and no-untrusted-code-execution rule. Do not merge or release without explicit review.
+
+## 2026-11-09 EGM-inspired experiment checkpoint
+
+The standalone reviewer branch now contains `reviewer/experiment.py`, `tests/test_experiment.py`, and CLI `plan-ai`. Contextual and independent roles get separate injected session IDs, not verified host-native Goldfish agents. The offline plan contains no diff/source text. External backends are blocked by default; no live provider exists. Inputs are bounded, obvious secrets are detected (not exhaustively), and model findings are accepted only if anchored to added diff lines and marked unverified. 14 new local mocked tests passed, but no full hosted CI pass. Next Orbit task is source QA and true native isolation verification, not adding dozens of agents. See [EGM experiment](EGM_EXPERIMENT.md). GitHub [draft PR #2](https://github.com/samjuniors/-ai-code-reviewer/pull/2) remains the implementation branch, with no merge or release. Actual Orbit Core runtime not invoked.
