@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "ai-code-reviewer": {
+      "command": "/ABSOLUTE/PATH/TO/python",
+      "args": [
+        "-m",
+        "reviewer.mcp_server"
+      ],
+      "cwd": "/ABSOLUTE/PATH/TO/YOUR/PROJECT",
+      "env": {
+        "AICODE_REVIEW_ROOT": "/ABSOLUTE/PATH/TO/YOUR/PROJECT"
+      }
+    }
+  }
+}
