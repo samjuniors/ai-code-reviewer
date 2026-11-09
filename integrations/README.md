@@ -28,7 +28,7 @@ explicit, reviewable install or an appropriate Python module path).
 ## 1. Scope repository permissions
 
 At MCP server startup the allowed project is **only** the resolved directory
-named by `AICODE_REVIEW_ROOT`; if unset it is the server's starting cwd.
+named by the required `AICODE_REVIEW_ROOT`; if unset the MCP server refuses to start.
 All tool paths and optional policy files must resolve inside that directory.
 A symlink escaping the root is rejected. Start a **separate server for each
 project** rather than allowing access to your whole home folder.
