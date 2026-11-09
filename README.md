@@ -66,7 +66,7 @@ python -m reviewer ai-review-local --repo /path/to/repo --base HEAD~1 --head HEA
 
 The same standalone reviewer now has a **read-only stdio MCP adapter** (`python -m reviewer.mcp_server`) for Codex, Claude Code, Antigravity and other compatible MCP clients. It exposes three project-scoped tools: `code_review_static`, `code_review_plan_ai`, and `code_review_orbit_gate`. Orbit is **optional**; the last tool only prepares evidence and never writes to Orbit's ledger or approves code.
 
-The review server is restricted to `AICODE_REVIEW_ROOT` (defaults to its startup directory) and refuses outside paths. It **does not expose model-upload or command-execution tools**. A user-approved, separate local Ollama CLI remains available.
+The review server requires an explicitly configured `AICODE_REVIEW_ROOT` and refuses all requests for paths outside that directory. It **does not expose model-upload or command-execution tools**. A user-approved, separate local Ollama CLI remains available.
 
 Install and configure only after reviewing the source: [Host setup and limitations](integrations/README.md). No native coding-agent or Orbit host connection has yet been verified.
 
