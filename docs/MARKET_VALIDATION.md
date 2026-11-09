@@ -70,3 +70,9 @@ not interchangeable. See [GitHub ReviewBench introduction](https://github.blog/a
 **Current status:** Standalone research/development prototype with static
 review, offline experiment scaffolding, local Ollama adapter, optional Orbit
 handoff and read-only CI/fix guidance. Not production or market ready.
+
+## v0.3 checkpoint — pre-push and PR integration samples
+
+A candidate Git hook and least-privilege GitHub Actions workflow are now authored (see [setup](PUSH_AND_PR.md)). They use static checks only; PR reports contain bounded sanitized annotations and no code model/API calls. Neither example has been installed or live-host verified. Their existence is **feature coverage only**, not an accuracy, detection quality or performance claim.
+
+The product still lacks actual autonomous repair, evidence-backed semantic review, deduplicated PR comments, commercial licensing, approved CI and comparable independent benchmark results. Do not advertise as equivalent or superior to CodeRabbit until these gates are demonstrated.
