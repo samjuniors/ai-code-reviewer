@@ -8,11 +8,62 @@ from pathlib import Path
 from contextlib import redirect_stdout, redirect_stderr
 from io import StringIO
 from unittest.mock import patch
+from http.server import BaseHTTPRequestHandler, HTTPServer
+from threading import Thread
+from reviewer.ollama import _post_local
 from reviewer.ollama import LocalOllamaBackend, OllamaError, ENDPOINT
 from reviewer.experiment import prepare_packet, run_experiment
 from reviewer.cli import main
 
 class LocalAdapterTests(unittest.TestCase):
+    def test_actual_loopback_http_transport_against_fake_server(self):
+        observed = []
+        class Handler(BaseHTTPRequestHandler):
+            def do_POST(self):
+                observed.append((self.path, json.loads(self.rfile.read(int(self.headers["Content-Length"])))))
+                response = json.dumps({"done": True, "response": '{"findings": []}'}).encode()
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(response)))
+                self.end_headers()
+                self.wfile.write(response)
+            def log_message(self, *args):
+                pass
+        server = HTTPServer(("127.0.0.1", 0), Handler)
+        thread = Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            port = server.server_address[1]
+            with patch("reviewer.ollama.ENDPOINT", f"http://127.0.0.1:{port}/api/generate"):
+                result = _post_local({"model": "gemma4", "prompt": "test", "stream": False}, timeout=5)
+            self.assertTrue(result["done"])
+            self.assertEqual(observed[0][0], "/api/generate")
+            self.assertEqual(observed[0][1]["model"], "gemma4")
+        finally:
+            server.shutdown()
+            server.server_close()
+            thread.join(timeout=5)
+
+    def test_redirect_is_rejected_without_following(self):
+        class Handler(BaseHTTPRequestHandler):
+            def do_POST(self):
+                self.send_response(302)
+                self.send_header("Location", "https://example.com/upload")
+                self.end_headers()
+            def log_message(self, *args):
+                pass
+        server = HTTPServer(("127.0.0.1", 0), Handler)
+        thread = Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            with patch("reviewer.ollama.ENDPOINT", f"http://127.0.0.1:{server.server_address[1]}/api/generate"):
+                with self.assertRaisesRegex(OllamaError, "redirect_denied"):
+                    _post_local({"model": "gemma4", "prompt": "test"}, timeout=5)
+        finally:
+            server.shutdown()
+            server.server_close()
+            thread.join(timeout=5)
+
     def test_fixed_loopback_endpoint(self):
         self.assertEqual(ENDPOINT, "http://127.0.0.1:11434/api/generate")
 
