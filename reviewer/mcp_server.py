@@ -230,6 +230,14 @@ def serve(inp: BinaryIO | None = None, out: TextIO | None = None, *,
         if not line:
             break
         if len(line) > MAX_REQUEST_BYTES:
+            # Drain the remainder of this oversized frame before reading the
+            # next message. Otherwise trailing bytes could be parsed as a
+            # second malformed request.
+            if not line.endswith(b"\n"):
+                while True:
+                    tail = source.readline(MAX_REQUEST_BYTES + 1)
+                    if not tail or tail.endswith(b"\n"):
+                        break
             response = _json_rpc_error(None, -32600, "Request too large")
         else:
             try:
