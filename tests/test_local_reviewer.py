@@ -1,0 +1,116 @@
+"""Tests against disposable Git repositories; no untrusted project code runs."""
+from __future__ import annotations
+import json
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+
+from reviewer.cli import main, markdown
+from reviewer.engine import review
+from reviewer.gitdiff import GitReviewError, parse_unified_diff
+from reviewer.model import AddedLine
+from reviewer.policy import PolicyError, TaskPolicy, check_task_scope, load_policy
+
+class ParserTests(unittest.TestCase):
+    def test_added_lines_and_exact_numbers(self):
+        sample = """diff --git a/test.py b/test.py
+--- a/test.py
++++ b/test.py
+@@ -3,2 +3,3 @@
+ a
+-old
++new
++other
+ a
+"""
+        self.assertEqual(parse_unified_diff(sample),
+                         (AddedLine("test.py", 4, "new"), AddedLine("test.py", 5, "other")))
+
+    def test_plusplus_source_is_not_header(self):
+        sample = "diff --git a/a.py b/a.py\n--- a/a.py\n+++ b/a.py\n@@ -1 +1 @@\n-old\n+++n\n"
+        self.assertEqual(parse_unified_diff(sample), (AddedLine("a.py", 1, "++n"),))
+
+    def test_multiple_hunks(self):
+        sample = "diff --git a/x.py b/x.py\n--- a/x.py\n+++ b/x.py\n@@ -1 +1 @@\n-old\n+first\n@@ -10 +10 @@\n-old\n+second\n"
+        self.assertEqual(parse_unified_diff(sample),
+                         (AddedLine("x.py", 1, "first"), AddedLine("x.py", 10, "second")))
+
+    def test_deletions_ignored(self):
+        sample = "diff --git a/a.py b/a.py\n--- a/a.py\n+++ /dev/null\n@@ -1 +0,0 @@\n-hi\n"
+        self.assertEqual(parse_unified_diff(sample), ())
+
+    def test_added_file_header_not_finding(self):
+        sample = "diff --git a/a.py b/a.py\n--- /dev/null\n+++ b/a.py\n@@ -0,0 +1 @@\n+hello\n"
+        self.assertEqual(parse_unified_diff(sample), (AddedLine("a.py", 1, "hello"),))
+
+class PolicyTests(unittest.TestCase):
+    def test_scope_rules(self):
+        p = TaskPolicy(("src/*.py", "docs/*.md"), (".github/**",), ("Authentication works",))
+        result = check_task_scope(("src/a.py", ".github/workflows/ci.yml"), p)
+        self.assertEqual({f.rule_id for f in result}, {"POL001", "POL002"})
+
+    def test_reject_unknown_keys(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "policy.json"
+            path.write_text('{"unsafe_command":"run"}')
+            with self.assertRaises(PolicyError):
+                load_policy(path)
+
+class GitIntegrationTests(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.repo = Path(temp.name)
+        self.git("init", "-q")
+        self.git("config", "user.email", "test@example.com")
+        self.git("config", "user.name", "Test")
+        (self.repo / "app.py").write_text("print('ok')\n")
+        self.git("add", ".")
+        self.git("commit", "-qm", "first")
+        (self.repo / "app.py").write_text(
+            "print('ok')\nimport subprocess\nsubprocess.run('echo hi', shell=True)\n"
+            "requests.get('https://example.com', verify=False)\n")
+        (self.repo / "settings.py").write_text("TOKEN='AKIA1234567890ABCDEF'\n")
+        self.git("add", ".")
+        self.git("commit", "-qm", "second")
+
+    def git(self, *args):
+        return subprocess.run(["git", "-C", str(self.repo), *args],
+                              check=True, capture_output=True).stdout
+
+    def test_review_contains_findings_but_no_secret(self):
+        r = review(self.repo, "HEAD~1", "HEAD")
+        self.assertEqual({f["rule_id"] for f in r["findings"]}, {"PY001", "PY002", "SEC001"})
+        self.assertEqual(len(r["changed_paths"]), 2)
+        self.assertEqual(r["mode"], "local_static_only")
+        self.assertFalse(r["acceptance_criteria_verified"])
+        self.assertNotIn("AKIA1234567890ABCDEF", json.dumps(r))
+
+    def test_empty_diff_rejected(self):
+        with self.assertRaises(GitReviewError):
+            review(self.repo, "HEAD", "HEAD")
+
+    def test_bounded_diff(self):
+        with self.assertRaises(GitReviewError):
+            review(self.repo, "HEAD~1", "HEAD", max_bytes=10)
+
+    def test_explicit_scope_and_unverified_criteria(self):
+        p = TaskPolicy(("docs/*.md",), ("settings.py",), ("API endpoint correct",))
+        r = review(self.repo, "HEAD~1", "HEAD", p)
+        self.assertIn("POL001", {f["rule_id"] for f in r["findings"]})
+        self.assertIn("POL002", {f["rule_id"] for f in r["findings"]})
+        self.assertFalse(r["acceptance_criteria_verified"])
+        self.assertIn("NOT VERIFIED", markdown(r))
+
+    def test_read_only(self):
+        before = self.git("status", "--porcelain")
+        review(self.repo, "HEAD~1", "HEAD")
+        self.assertEqual(before, self.git("status", "--porcelain"))
+
+    def test_rev_argument_rejected(self):
+        with self.assertRaises(GitReviewError):
+            review(self.repo, "--output=/tmp/hack", "HEAD")
+
+if __name__ == "__main__":
+    unittest.main()
