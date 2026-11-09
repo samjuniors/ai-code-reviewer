@@ -45,7 +45,7 @@ This is a proposal, **not** a scheduled delivery plan. No release has been produ
 - Initial local review engine and 13 prototype tests developed. Actual GitHub branch CI remains to be observed.
 - Initial Actions failure before job steps is tracked in issue #1; do not claim a green CI gate.
 - 2026-11-09: EGM-inspired contextual/independent reviewer protocol and offline `plan-ai` CLI added. 14 new experiment tests passed locally, not yet hosted CI.
-- Optional local Ollama backend and `ai-review-local` command added; 21 new local tests passed with fake transport and Git fixtures. This does not establish native model isolation or actual AI review accuracy.
+- Optional local Ollama backend and `ai-review-local` command added; 23 new local tests passed with fake transport, a disposable loopback server and Git fixtures. This does not establish native model isolation or actual AI review accuracy.
 - Next: hosted CI and real-host local model smoke test (owner consent), then optional cloud-provider adapter with actual cost controls and benchmark. Baseline comparisons remain NOT RUN.
 
 ### Validation gate
