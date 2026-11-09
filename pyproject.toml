@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "samjuniors-ai-code-reviewer"
+version = "0.1.0.dev0"
+description = "Standalone, local-first code reviewer with optional Orbit and coding-agent adapters"
+requires-python = ">=3.11"
+readme = "README.md"
+# Internal, private prototype: no public license selected.
+dependencies = []
+
+[project.scripts]
+ai-code-reviewer = "reviewer.cli:main"
+ai-code-reviewer-mcp = "reviewer.mcp_server:main"
+
+[tool.setuptools.packages.find]
+include = ["reviewer*"]
