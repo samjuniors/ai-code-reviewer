@@ -1,6 +1,6 @@
 # Independent AI Code Reviewer (working title)
 
-**Status: v0.1 development prototype.** A read-only local static review engine is implemented on the development branch. An additional opt-in, provider-neutral experiment interface has now been added; it has no live model backend. Nothing here claims semantic review accuracy or superiority over existing tools. The GitHub repository currently has a leading hyphen in its slug; this display title is intentionally neutral until the owner renames it.
+**Status: v0.1 development prototype.** A read-only local static review engine is implemented on the development branch. The reviewer now includes a provider-neutral experiment and an optional Ollama loopback adapter. That adapter has been tested with fake model responses only, not against a real installed model. Nothing here claims semantic review accuracy or superiority over existing tools. The GitHub repository currently has a leading hyphen in its slug; this display title is intentionally neutral until the owner renames it.
 
 ## Why this exists
 
@@ -48,7 +48,17 @@ The reviewer checks added lines for a small number of risky patterns (possible c
 python -m reviewer plan-ai --repo /path/to/repo --base HEAD~1 --head HEAD --mode paired --policy task-policy.example.json
 ```
 
-This generates source-free metadata for two reviewer roles (contextual and independent), without executing any AI model or transmitting code. An injected backend interface and mock-provider tests exist in `reviewer/experiment.py`, but no live provider is connected. The model-output parser validates added-line citations, rejects fabricated locations and labels findings **unverified**. See [design and safety gates](docs/EGM_EXPERIMENT.md).
+This generates source-free metadata for two reviewer roles (contextual and independent), without executing any AI model or transmitting code. An injected backend interface and mock-provider tests exist in `reviewer/experiment.py`, and an explicit-consent local Ollama adapter is included; no cloud-provider or real Ollama session has been executed. The model-output parser validates added-line citations, rejects fabricated locations and labels findings **unverified**. See [design and safety gates](docs/EGM_EXPERIMENT.md).
+
+## Optional Ollama review (requires user confirmation)
+
+With Ollama installed, running, and a trusted locally served model selected, the intended CLI is:
+
+```bash
+python -m reviewer ai-review-local --repo /path/to/repo --base HEAD~1 --head HEAD --model gemma4 --mode single --confirm-share-with-local-model
+```
+
+`--mode paired` sends the same pinned diff to **two separate stateless local model requests**, not two proven native subagents. The command always requires `--confirm-share-with-local-model` and sends code only to fixed loopback `127.0.0.1:11434` (no redirects or proxy). Check whether the selected Ollama model **itself** uses remote/cloud infrastructure; localhost is not a guarantee of private inference. The adapter has **mock transport tests only** so far. It does not run repository code, post PR comments, merge, or edit files. Its outputs are hypotheses, not verified bugs. Read [EGM experiment and safety gates](docs/EGM_EXPERIMENT.md).
 
 ## Project status
 
@@ -59,7 +69,9 @@ This generates source-free metadata for two reviewer roles (contextual and indep
 | Same-snapshot CodeRabbit/Codex/Claude runs | **NOT RUN** |
 | Local read-only static reviewer | **Development branch; 13 local prototype tests in initial workspace PASS** |
 | Independent-review experiment interface | **Implemented with mock-provider tests only; 14 new experiment tests passed locally** |
-| Live semantic AI reviewer | **NOT CONNECTED OR BENCHMARKED** |
+| Optional local Ollama adapter | **Code + simulated transport tests; real Ollama run NOT VERIFIED** |
+| Hosted AI provider integration | **NOT IMPLEMENTED** |
+| Live reviewer accuracy | **NOT MEASURED** |
 | Performance or cost claims | **NONE** |
 
 ## Safety principles
