@@ -7,6 +7,7 @@ import os
 import subprocess
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 from reviewer.mcp_server import MAX_REQUEST_BYTES, dispatch, serve
@@ -157,6 +158,12 @@ class MCPInteropTests(unittest.TestCase):
         lines = out.getvalue().splitlines()
         self.assertEqual(len(lines), 2)
         self.assertEqual([json.loads(l)["id"] for l in lines], [1, 2])
+
+    def test_mcp_requires_explicit_allowed_root(self):
+        # Never silently scope MCP access to a host's home/current directory.
+        with patch.dict(os.environ, {}, clear=True):
+            with self.assertRaises(ValueError):
+                serve(io.BytesIO(b""), io.StringIO())
 
     def test_stdio_rejects_oversized_message(self):
         source = io.BytesIO((b"x" * (MAX_REQUEST_BYTES + 1)) + b"\n")
