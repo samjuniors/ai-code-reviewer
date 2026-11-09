@@ -157,3 +157,9 @@ discovery, denied/successful calls, behavior under permission prompts,
 symlink/path escape tests and actual task-gate readback. See
 [real-host acceptance issue #3](https://github.com/samjuniors/-ai-code-reviewer/issues/3)
 and [GitHub Actions issue #1](https://github.com/samjuniors/-ai-code-reviewer/issues/1).
+
+## Optional Git pre-push and GitHub PR review (v0.3 draft)
+
+The CLI adds `pre-push-check` (reads Git's four-field ref update lines from stdin and enforces a bounded local **static** severity gate) and `pr-check` (renders sanitized, read-only PR warnings and summary). The [pre-push hook sample](git-hooks/pre-push.example) and [GitHub Actions workflow example](github/pr-review.yml.example) **do not install themselves**. For a brand-new remote branch, explicitly set an approved `AICODE_PUSH_BASE` SHA; it does not infer a comparison point.
+
+Read the [setup and security caveats](../docs/PUSH_AND_PR.md). The PR workflow should only be activated when the trusted base branch already includes the reviewed checker, and actual CI/runners work. It has no write permissions, comments, automatic fixes or model calls. These features are also standalone and do not require Orbit.
