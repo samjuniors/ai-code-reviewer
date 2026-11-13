@@ -15,11 +15,12 @@ class TaskPolicy:
     expected_paths: tuple[str, ...]
     forbidden_paths: tuple[str, ...]
     acceptance_criteria: tuple[str, ...]
+    standards: tuple[str, ...] = ()
 
 def _patterns(data: dict[str, Any], name: str) -> tuple[str, ...]:
     values = data.get(name, [])
     if not isinstance(values, list) or any(
-        not isinstance(p, str) or not p or len(p) > 512 for p in values
+        not isinstance(p, str) or not p.strip() or len(p) > 512 for p in values
     ):
         raise PolicyError(f"{name} must be an array of non-empty strings (max 512 characters each)")
     if len(values) > 100:
@@ -35,12 +36,13 @@ def load_policy(path: Path) -> TaskPolicy:
         raise PolicyError(f"cannot read task policy: {exc}") from exc
     if not isinstance(data, dict):
         raise PolicyError("task policy must be a JSON object")
-    unknown = set(data) - {"expected_paths", "forbidden_paths", "acceptance_criteria"}
+    unknown = set(data) - {"expected_paths", "forbidden_paths", "acceptance_criteria", "standards"}
     if unknown:
         raise PolicyError("unknown task-policy keys: " + ", ".join(sorted(unknown)))
     return TaskPolicy(_patterns(data, "expected_paths"),
                       _patterns(data, "forbidden_paths"),
-                      _patterns(data, "acceptance_criteria"))
+                      _patterns(data, "acceptance_criteria"),
+                      _patterns(data, "standards"))
 
 def check_task_scope(changed_paths: tuple[str, ...], policy: TaskPolicy) -> list[Finding]:
     findings: list[Finding] = []

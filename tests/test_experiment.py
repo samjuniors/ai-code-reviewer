@@ -103,6 +103,41 @@ class ExperimentTests(unittest.TestCase):
         self.assertTrue(all(len(s.calls) == 1 for s in backend.sessions))
         self.assertNotIn("Second opinion", backend.sessions[0].calls[0][1])
 
+    def test_review_bases_reference_only_supplied_standards_and_criteria(self):
+        policy_path = self.path / "review-policy.json"
+        policy_path.write_text(json.dumps({
+            "standards": ["CONTRIBUTING.md § Errors: report partial failures"],
+            "acceptance_criteria": ["y must be defined"],
+        }), encoding="utf-8")
+        from reviewer.policy import load_policy
+        packet = prepare_packet(self.path, "HEAD~1", "HEAD", load_policy(policy_path))
+        entry = json.loads(finding())["findings"][0]
+        response = {"findings": [
+            dict(entry, reference="S1"),
+            dict(entry, path=None, line=None, reference="C1"),
+            dict(entry, reference="C2"),
+            dict(entry, path=None, line=None, reference="S1"),
+        ]}
+        backend = FakeBackend({"contextual": json.dumps(response)})
+        result = run_experiment(packet, backend, mode="single")
+        self.assertEqual([(x["basis"], x["reference"]) for x in result["findings"]],
+                         [("standards", "S1"), ("specification", "C1")])
+        self.assertEqual(result["reviewers"][0]["rejected_entries"], 2)
+        self.assertEqual(result["review_bases"]["specification"], "MODEL_REVIEW_UNVERIFIED")
+        self.assertIn("S1: CONTRIBUTING.md", backend.sessions[0].calls[0][1])
+        self.assertIn("C1: y must be defined", backend.sessions[0].calls[0][1])
+        self.assertNotIn("CONTRIBUTING.md", json.dumps(packet.metadata("single")))
+
+    def test_absent_sources_cannot_yield_source_backed_findings(self):
+        packet = prepare_packet(self.path, "HEAD~1", "HEAD")
+        entry = json.loads(finding())["findings"][0]
+        backend = FakeBackend({"contextual": json.dumps({
+            "findings": [dict(entry, reference="C1"), entry],
+        })})
+        result = run_experiment(packet, backend, mode="single")
+        self.assertEqual(result["review_bases"], {"standards": "NO_SOURCE", "specification": "NO_SOURCE"})
+        self.assertEqual([x["basis"] for x in result["findings"]], ["general"])
+
     def test_single_uses_one_session(self):
         backend = FakeBackend({"contextual": '{"findings": []}'})
         result = run_experiment(self.packet(), backend, mode="single")

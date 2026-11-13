@@ -15,6 +15,7 @@ from .rules import PRIVATE_KEY, AWS_ID, SHELL_TRUE, VERIFY_FALSE
 SHA = re.compile(r"^[0-9a-f]{40}(?:[0-9a-f]{24})?$")
 ALLOWED_RULES = {"SEC001", "PY001", "PY002", "POL001", "POL002"}
 MAX_FINDINGS = 40
+BEHAVIOR_OUTCOMES = {"SYMPTOM_OBSERVED", "SYMPTOM_ABSENT", "BLOCKED", "NOT_RUN"}
 FIX_HINTS = {
     "SEC001": "Investigate potential credential disclosure; remove hard-coded secrets, revoke/rotate real exposed credentials, and add a regression check. Never echo secret values.",
     "PY001": "Check whether shell=True allows untrusted input; prefer argument-vector execution where possible. Add focused regression tests.",
@@ -113,7 +114,40 @@ def _is_descendant(repo: Path, original: str, candidate: str) -> bool:
     return result.returncode == 0
 
 
-def recheck_fixes(repo: Path, old_report: Any, new_head: str, *, max_bytes: int = 64_000) -> dict[str, Any]:
+def _behavior_checks(records: list[Any], issue_ids: set[str], original: str,
+                     candidate: str) -> dict[str, dict[str, str]]:
+    if not isinstance(records, list) or len(records) > MAX_FINDINGS:
+        raise FixCycleError("INVALID_BEHAVIOR_EVIDENCE")
+    checks = {}
+    for record in records:
+        if not isinstance(record, dict) or set(record) != {"issue_id", "check_sha256", "baseline", "candidate"}:
+            raise FixCycleError("INVALID_BEHAVIOR_RECORD")
+        issue_id, check = record["issue_id"], record["check_sha256"]
+        if not isinstance(issue_id, str) or issue_id not in issue_ids or issue_id in checks:
+            raise FixCycleError("INVALID_BEHAVIOR_ISSUE")
+        if not isinstance(check, str) or not re.fullmatch(r"[0-9a-f]{64}", check):
+            raise FixCycleError("INVALID_BEHAVIOR_CHECK_DIGEST")
+        for field, expected in (("baseline", original), ("candidate", candidate)):
+            run = record[field]
+            if not isinstance(run, dict) or set(run) != {"head_sha", "outcome"}:
+                raise FixCycleError("INVALID_BEHAVIOR_RUN")
+            if run["head_sha"] != expected:
+                raise FixCycleError("BEHAVIOR_HEAD_MISMATCH")
+            if not isinstance(run["outcome"], str) or run["outcome"] not in BEHAVIOR_OUTCOMES:
+                raise FixCycleError("INVALID_BEHAVIOR_OUTCOME")
+        changed = (original != candidate and record["baseline"]["outcome"] == "SYMPTOM_OBSERVED"
+                   and record["candidate"]["outcome"] == "SYMPTOM_ABSENT")
+        checks[issue_id] = {
+            "behavior_status": "CALLER_REPORTED_CHANGE" if changed else "INCONCLUSIVE",
+            "check_sha256": check,
+            "baseline_outcome": record["baseline"]["outcome"],
+            "candidate_outcome": record["candidate"]["outcome"],
+        }
+    return checks
+
+
+def recheck_fixes(repo: Path, old_report: Any, new_head: str, *, max_bytes: int = 64_000,
+                  behavior_evidence: list[Any] | None = None) -> dict[str, Any]:
     """Search complete files for original rule patterns in descendant commit.
 
     Not detected != fixed; user/host must perform real tests, inspect patch and approve.
@@ -129,6 +163,10 @@ def recheck_fixes(repo: Path, old_report: Any, new_head: str, *, max_bytes: int 
         raise FixCycleError("INVALID_GIT_COMMIT") from None
     if not _is_descendant(repo, original, candidate):
         raise FixCycleError("NEW_HEAD_NOT_DESCENDANT")
+    behavior = _behavior_checks(
+        [] if behavior_evidence is None else behavior_evidence,
+        {_key(item, old_head) for item in findings}, original, candidate,
+    )
     checks = []
     for item in findings:
         state = "NEEDS_HUMAN_VERIFICATION"
@@ -143,8 +181,9 @@ def recheck_fixes(repo: Path, old_report: Any, new_head: str, *, max_bytes: int 
                     state = "STILL_DETECTED"
                 else:
                     state = "NOT_DETECTED_NEEDS_TESTS"
-        checks.append({"issue_id": _key(item, old_head), "rule_id": rule,
-                       "path": path, "status": state})
+        issue_id = _key(item, old_head)
+        checks.append({"issue_id": issue_id, "rule_id": rule, "path": path, "status": state,
+                       **behavior.get(issue_id, {"behavior_status": "NOT_PROVIDED"})})
     still = sum(c["status"] == "STILL_DETECTED" for c in checks)
     return {
         "schema_version": "fix-recheck-v1",

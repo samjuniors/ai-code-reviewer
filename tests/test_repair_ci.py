@@ -1,12 +1,15 @@
 """No-network tests for CI triage, coding-agent handoff and fix recheck."""
 from __future__ import annotations
 import json
+from contextlib import redirect_stdout
+from io import StringIO
 import subprocess
 import tempfile
 import unittest
 from pathlib import Path
 
 from reviewer.ci_recovery import diagnose_ci, diagnose_ci_file
+from reviewer.cli import main
 from reviewer.fix_cycle import FixCycleError, plan_repairs, recheck_fixes
 from reviewer.engine import review
 
@@ -110,6 +113,47 @@ class RepairCycleTests(unittest.TestCase):
         self.assertEqual(r["checks"][0]["status"], "NOT_DETECTED_NEEDS_TESTS")
         self.assertEqual(r["state"], "NEEDS_VERIFICATION")
         self.assertFalse(r["tests_run"])
+
+    def test_fix_recheck_reports_matching_behavior_evidence_as_caller_reported(self):
+        issue = plan_repairs(self.report)["tasks"][0]["issue_id"]
+        (self.repo / "app.py").write_text("x=1\nrun(['date'])\n")
+        self.git("add", ".")
+        self.git("commit", "-qm", "fix")
+        candidate = self.git("rev-parse", "HEAD").decode().strip()
+        evidence = {
+            "issue_id": issue,
+            "check_sha256": "f" * 64,
+            "baseline": {"head_sha": self.report["head_sha"], "outcome": "SYMPTOM_OBSERVED"},
+            "candidate": {"head_sha": candidate, "outcome": "SYMPTOM_ABSENT"},
+        }
+        result = recheck_fixes(self.repo, self.report, "HEAD", behavior_evidence=[evidence])
+        self.assertEqual(result["checks"][0]["behavior_status"], "CALLER_REPORTED_CHANGE")
+        self.assertEqual(result["checks"][0]["check_sha256"], "f" * 64)
+        self.assertEqual(result["checks"][0]["status"], "NOT_DETECTED_NEEDS_TESTS")
+        self.assertFalse(result["fix_verified"])
+        self.assertFalse(result["tests_run"])
+        self.assertFalse(result["merge_authorized"])
+        report_file = self.repo / "review.json"
+        evidence_file = self.repo / "checks.json"
+        report_file.write_text(json.dumps(self.report), encoding="utf-8")
+        evidence_file.write_text(json.dumps({"checks": [evidence]}), encoding="utf-8")
+        output = StringIO()
+        with redirect_stdout(output):
+            code = main(["fix-recheck", "--repo", str(self.repo), "--review", str(report_file),
+                         "--behavior-evidence", str(evidence_file)])
+        self.assertEqual(code, 0)
+        self.assertEqual(json.loads(output.getvalue()), result)
+        blocked = dict(evidence, candidate={"head_sha": candidate, "outcome": "BLOCKED"})
+        result = recheck_fixes(self.repo, self.report, "HEAD", behavior_evidence=[blocked])
+        self.assertEqual(result["checks"][0]["behavior_status"], "INCONCLUSIVE")
+        with self.assertRaisesRegex(FixCycleError, "BEHAVIOR_HEAD_MISMATCH"):
+            recheck_fixes(self.repo, self.report, "HEAD", behavior_evidence=[
+                dict(evidence, candidate={"head_sha": self.report["head_sha"], "outcome": "SYMPTOM_ABSENT"})
+            ])
+        with self.assertRaisesRegex(FixCycleError, "INVALID_BEHAVIOR_ISSUE"):
+            recheck_fixes(self.repo, self.report, "HEAD", behavior_evidence=[evidence, evidence])
+        with self.assertRaisesRegex(FixCycleError, "INVALID_BEHAVIOR_RECORD"):
+            recheck_fixes(self.repo, self.report, "HEAD", behavior_evidence=[dict(evidence, command="untrusted")])
 
     def test_diverged_branch_is_rejected(self):
         self.git("checkout", "-q", "-b", "other", "HEAD~1")

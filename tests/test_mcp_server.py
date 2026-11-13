@@ -130,6 +130,26 @@ class MCPInteropTests(unittest.TestCase):
         self.assertEqual(out["structuredContent"]["state"], "NEEDS_FIX")
         self.assertFalse(out["structuredContent"]["fix_verified"])
 
+    def test_fix_recheck_accepts_caller_observations_through_mcp(self):
+        report = self.tool("code_review_static")["structuredContent"]
+        from reviewer.fix_cycle import plan_repairs
+        issue = plan_repairs(report)["tasks"][0]["issue_id"]
+        head = report["head_sha"]
+        out = self.call("tools/call", {
+            "name": "code_review_fix_recheck",
+            "arguments": {
+                "repo": "project", "review_report": report, "new_head": head,
+                "behavior_evidence": [{
+                    "issue_id": issue, "check_sha256": "a" * 64,
+                    "baseline": {"head_sha": head, "outcome": "SYMPTOM_OBSERVED"},
+                    "candidate": {"head_sha": head, "outcome": "SYMPTOM_ABSENT"},
+                }],
+            },
+        })["result"]
+        self.assertFalse(out["isError"])
+        self.assertEqual(out["structuredContent"]["checks"][0]["behavior_status"], "INCONCLUSIVE")
+        self.assertFalse(out["structuredContent"]["tests_run"])
+
     def test_fix_recheck_rejects_outside_repository(self):
         report = self.tool("code_review_static")["structuredContent"]
         out = self.call("tools/call", {

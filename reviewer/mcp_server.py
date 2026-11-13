@@ -120,6 +120,11 @@ TOOLS = [
                 "review_report": {"type": "object"},
                 "repo": {"type": "string"},
                 "new_head": {"type": "string"},
+                "behavior_evidence": {
+                    "type": "array", "maxItems": 40,
+                    "items": {"type": "object"},
+                    "description": "Optional caller-reported symptom observations for the original and candidate commits",
+                },
             },
             "required": ["review_report", "new_head"],
             "additionalProperties": False,
@@ -202,7 +207,7 @@ def _tool_call(name: Any, args: Any, root: Path) -> dict[str, Any]:
             raise InputError("INVALID_ARGUMENTS")
         allowed = {
             "code_review_fix_plan": {"review_report", "attempt", "max_attempts"},
-            "code_review_fix_recheck": {"review_report", "repo", "new_head"},
+            "code_review_fix_recheck": {"review_report", "repo", "new_head", "behavior_evidence"},
             "code_review_ci_triage": {"ci_record"},
         }[name]
         if set(args) - allowed:
@@ -218,7 +223,10 @@ def _tool_call(name: Any, args: Any, root: Path) -> dict[str, Any]:
         target = _path(root, args.get("repo"))
         if not target.is_dir():
             raise InputError("REPO_NOT_FOUND")
-        return recheck_fixes(target, args.get("review_report"), new_head)
+        if "behavior_evidence" in args and not isinstance(args["behavior_evidence"], list):
+            raise InputError("INVALID_BEHAVIOR_EVIDENCE")
+        return recheck_fixes(target, args.get("review_report"), new_head,
+                             behavior_evidence=args.get("behavior_evidence"))
     repo, base, head, policy = _request_args(args, root, tool=name)
     if name == "code_review_static":
         cap = args.get("max_diff_bytes", 120_000)

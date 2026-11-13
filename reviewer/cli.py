@@ -92,6 +92,7 @@ def main(argv: list[str] | None = None) -> int:
     recheck.add_argument("--review", type=Path, required=True)
     recheck.add_argument("--repo", type=Path, default=Path("."))
     recheck.add_argument("--new-head", default="HEAD")
+    recheck.add_argument("--behavior-evidence", type=Path, help="optional JSON object with caller-reported checks")
     dirty = sub.add_parser("review-worktree", help="static review before commit (tracked files only)")
     dirty.add_argument("--repo", type=Path, default=Path("."))
     dirty.add_argument("--scope", choices=("staged", "unstaged", "all"), default="staged")
@@ -136,7 +137,14 @@ def main(argv: list[str] | None = None) -> int:
                                           attempt=args.attempt, max_attempts=args.max_attempts), indent=2))
             return 0
         if args.command == "fix-recheck":
-            print(json.dumps(recheck_fixes(args.repo, _read_review_file(args.review), args.new_head), indent=2))
+            evidence = None
+            if args.behavior_evidence is not None:
+                record = _read_review_file(args.behavior_evidence)
+                if set(record) != {"checks"} or not isinstance(record["checks"], list):
+                    raise FixCycleError("INVALID_BEHAVIOR_EVIDENCE")
+                evidence = record["checks"]
+            print(json.dumps(recheck_fixes(args.repo, _read_review_file(args.review), args.new_head,
+                                          behavior_evidence=evidence), indent=2))
             return 0
         policy = load_policy(args.policy) if args.policy else None
         if args.command == "review-worktree":

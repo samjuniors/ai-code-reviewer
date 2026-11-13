@@ -1,5 +1,19 @@
 # Market research — index and preliminary findings
 
+## Engineering workflow reference · 2026-11-13
+
+See the [pinned mattpocock/skills snapshot](https://github.com/mattpocock/skills/commit/5863806dd4e15c63174bee4e7515a4256792ecfa) and its [MIT notice](https://github.com/mattpocock/skills/blob/5863806dd4e15c63174bee4e7515a4256792ecfa/LICENSE). The two-source review and symptom-check evidence patterns inform independently written changes. The reviewer uses its existing explicit policy, model sessions, Git comparisons and read-only recheck. The collection and its prompt or script files are not bundled. See the [Notion research record](https://app.notion.com/p/4114f681d4888170856ec07c7524e88c).
+
+The optional task policy accepts up to 20 standards and 20 criteria in the
+semantic review, with 4,000 combined characters. Each `standards` entry is a
+documented rule supplied with its source location. `acceptance_criteria`
+contains the approved behavior. The model can cite the supplied `S1` or
+`C1` IDs (one-based within each list). Its report labels the evidence basis,
+keeps general findings available and reports missing sources explicitly.
+Criterion omissions can be proposed without an added diff line. All
+semantic findings remain unverified hypotheses. Static review, optional model
+consent and standalone use remain available. See [behavior evidence](REPAIR_AND_CI.md#caller-reported-behavior-evidence) for fix rechecks.
+
 Research date: **2026-11-07**. Vendor features and prices may change. This file summarizes hypotheses; [Notion research](https://app.notion.com/p/4114f681d4888170856ec07c7524e88c) contains the broader sourced comparison.
 
 ## Competitors and source links

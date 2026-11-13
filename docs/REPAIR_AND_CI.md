@@ -95,6 +95,25 @@ For private repositories, runner minutes and account budget can matter;
 there is **no evidence yet** that billing or runner allocation caused this
 specific run. Confirm the actual GitHub run summary before changing CI YAML.
 
+## Caller-reported behavior evidence
+
+`fix-recheck --behavior-evidence PATH` accepts a local JSON object containing
+a `checks` array. The existing `code_review_fix_recheck` MCP tool accepts the
+same array as `behavior_evidence`. Each record contains:
+
+- `issue_id` from the original report's fix plan.
+- `check_sha256`, the lowercase SHA-256 digest of the symptom check the host
+  says it used at both revisions. The host can keep the command and logs local.
+- `baseline` and `candidate` objects with exact `head_sha` values and an
+  `outcome` of `SYMPTOM_OBSERVED`, `SYMPTOM_ABSENT`, `BLOCKED` or `NOT_RUN`.
+
+The recheck rejects stale revisions, duplicate or unknown issue IDs and
+unexpected fields. A symptom observed on the original revision and absent on
+a different descendant produces `CALLER_REPORTED_CHANGE`. Other supplied
+pairs are `INCONCLUSIVE`, and omitted records are `NOT_PROVIDED`. Static
+results remain independent. The reviewer executes no test, verifies no
+attestation and grants no merge approval.
+
 ## Constraints and future work
 
 - Static checks currently recognize only a few Python/security patterns.
