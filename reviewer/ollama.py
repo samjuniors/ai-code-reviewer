@@ -41,7 +41,13 @@ def _post_local(payload: dict[str, Any], timeout: int) -> dict[str, Any]:
             body = response.read(MAX_RESPONSE_BYTES + 1)
     except OllamaError:
         raise
-    except (OSError, urllib.error.URLError, ValueError) as exc:
+    except urllib.error.HTTPError as exc:
+        # Some urllib/Python paths surface a rejected 3xx as HTTPError.
+        # Never collapse this security boundary into an availability error.
+        if 300 <= exc.code < 400:
+            raise OllamaError("redirect_denied") from None
+        raise OllamaError("local_model_unavailable") from None
+    except (OSError, urllib.error.URLError, ValueError):
         raise OllamaError("local_model_unavailable") from None
     if len(body) > MAX_RESPONSE_BYTES:
         raise OllamaError("provider_response_too_large")

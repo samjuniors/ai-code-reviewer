@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import subprocess
 import tempfile
+import urllib.error
 import unittest
 from pathlib import Path
 from contextlib import redirect_stdout, redirect_stderr
@@ -63,6 +64,15 @@ class LocalAdapterTests(unittest.TestCase):
             server.shutdown()
             server.server_close()
             thread.join(timeout=5)
+
+    def test_http_error_redirect_is_still_denied(self):
+        class HTTPErrorOpener:
+            def open(self, request, timeout):
+                raise urllib.error.HTTPError(request.full_url, 302, "redirect", {}, None)
+
+        with patch("reviewer.ollama.urllib.request.build_opener", return_value=HTTPErrorOpener()):
+            with self.assertRaisesRegex(OllamaError, "redirect_denied"):
+                _post_local({"model": "gemma4", "prompt": "test"}, timeout=5)
 
     def test_fixed_loopback_endpoint(self):
         self.assertEqual(ENDPOINT, "http://127.0.0.1:11434/api/generate")
