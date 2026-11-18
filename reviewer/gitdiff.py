@@ -29,11 +29,13 @@ def _git(repo: Path, *args: str, max_bytes: int = MAX_DIFF_BYTES) -> bytes:
         with tempfile.TemporaryFile() as temp:
             p = subprocess.run(
                 ["git", "-C", str(repo), *args],
-                stdout=temp, stderr=subprocess.PIPE, timeout=40, check=False,
+                # Neither retain nor buffer untrusted Git diagnostics.
+                stdout=temp, stderr=subprocess.DEVNULL, timeout=40, check=False,
             )
             if p.returncode:
-                detail = (p.stderr or b"Git command failed").decode("utf-8", "replace")
-                raise GitReviewError(detail.strip()[:500])
+                # Git stderr may include attacker-controlled ref names, file
+                # paths, configuration values or credentials. Never surface it.
+                raise GitReviewError("GIT_COMMAND_FAILED")
             size = temp.tell()
             if size > max_bytes:
                 raise GitReviewError(f"Git output ({size} bytes) exceeds limit ({max_bytes} bytes)")

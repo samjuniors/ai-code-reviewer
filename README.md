@@ -1,122 +1,129 @@
-# Independent AI Code Reviewer (working title)
+# Samjuniors AI Code Reviewer
 
-**Status: v0.1 development prototype.** A read-only local static review engine is implemented on the development branch. The reviewer now includes a provider-neutral experiment and an optional Ollama loopback adapter. That adapter has been tested with fake model responses only, not against a real installed model. Nothing here claims semantic review accuracy or superiority over existing tools. The GitHub repository currently has a leading hyphen in its slug; this display title is intentionally neutral until the owner renames it.
+**Independent, local-first code review for coding agents. Orbit is optional.**
 
-## Why this exists
+> **Status: private development / release candidate preparation — NOT PUBLIC,
+> NOT PRODUCTION READY.** The existing CLI and MCP tools currently perform
+> narrow static checks; a separate opt-in Ollama experiment is not yet
+> validated against a real model. Do not treat no findings as approval.
 
-AI-assisted coding can produce large diffs faster than humans can verify them. We are testing the hypothesis that an **independent second opinion with inspectable evidence, task-intent checks, and explicit uncertainty** helps developers find important regressions with fewer distracting comments.
+## Why we're building it
 
-Competing tools already offer strong review functionality. We will benchmark against **CodeRabbit, Codex, and Claude** before deciding the product's exact wedge or building a hosted service.
+Rapid AI-assisted coding needs a second review that ties warnings to exact
+commits and makes uncertainty visible. The design focuses on evidence-linked
+repair plans, conservative CI diagnosis and agent-neutral use. These are
+**hypotheses to benchmark**, not claims of better detection than CodeRabbit,
+Codex, Claude or other reviewers.
 
-## What's in this repository
+## Current capabilities
 
-- [Vision and product boundaries](docs/VISION.md)
-- [Market research and source references](docs/RESEARCH.md)
-- [Proposed architecture](docs/ARCHITECTURE.md)
-- [Validation and development roadmap](docs/ROADMAP.md)
-- [Experiment protocol](docs/EVALUATION.md)
-- [Orbit planning handoff](docs/ORBIT_HANDOFF.md)
-- [Local reviewer development guide](docs/DEVELOPMENT.md)
-- [Opt-in pre-push and GitHub PR checks](docs/PUSH_AND_PR.md)
-- [Codex, Claude Code, Antigravity and optional Orbit integration](integrations/README.md)
-- [Portable AI code-review skill](skills/ai-code-review/SKILL.md)
-- [EGM-inspired independent review experiment](docs/EGM_EXPERIMENT.md)
-- [Ten pinned public PR fixtures](benchmarks/cases.json)
-- [Reviewer-output schema](benchmarks/evaluation/result.schema.json)
-- [Result-storage policy](benchmarks/results/README.md)
+| Capability | State |
+| --- | --- |
+| Read-only committed Git diff review | Implemented; small heuristic rule set |
+| Before-commit staged/unstaged tracked changes | Implemented; untracked contents excluded |
+| Possible credentials, Python `shell=True`, insecure TLS patterns | Limited static detection only |
+| Task-scoped forbidden/expected path policy | Implemented; no semantic acceptance verification |
+| Offline paired AI-review planning | Implemented; no model calls |
+| Local Ollama AI experiment | Explicit-consent, mock/loopback tested; real model unverified |
+| Read-only MCP server, 7 tools | Implemented; native Windows Codex invocation verified |
+| Optional Orbit checkpoint handoff | Synthetic Windows Codex + Orbit Core v0.31.0 verified |
+| Fix-plan, caller-reported recheck, CI diagnosis | Implemented; no autonomous edits or test execution |
+| Opt-in pre-push / PR check examples | Implemented as examples; not installed or enabled |
+| GitHub provider PR comments or autonomous repair | Not implemented |
+| Scored competitor benchmarks and public release | Not completed |
 
-Long-form research and decision memory remain in [Notion](https://app.notion.com/p/4114f681d4888170856ec07c7524e88c); the [validation study](https://app.notion.com/p/4114f681d488812493a0c93a83150487) is the experiment record. **GitHub is the source of truth for code and versioned benchmark inputs; Notion for product research and decisions.**
+## Requirements and basic use
 
-## Validate fixture metadata (Python 3.11+, standard library only)
-
-```bash
-python tools/validate_fixtures.py
-python -m unittest discover -s tests -v
-```
-
-The validators and tests do not download or execute external repository code. Tests create disposable local Git projects. GitHub Actions is configured to repeat them, but the initial runner failed before showing any steps; a green CI run has not yet been verified.
-
-## Local prototype (Python 3.11+ and Git)
-
-```bash
-python -m reviewer review --repo /path/to/repo --base HEAD~1 --head HEAD --format json
-python -m reviewer review --repo /path/to/repo --base main --head feature --policy task-policy.example.json
-```
-
-The reviewer checks added lines for a small number of risky patterns (possible credentials, Python `shell=True`, Python `verify=False`) and optionally checks explicit changed-file scope. It emits structured evidence pointers but **does not verify task acceptance criteria, run project code, or call a hosted AI service**. `--fail-on high` makes it possible to fail a CI check on high-severity findings. See [development status and limitations](docs/DEVELOPMENT.md).
-
-## Offline AI experiment planning (no network)
-
-```bash
-python -m reviewer plan-ai --repo /path/to/repo --base HEAD~1 --head HEAD --mode paired --policy task-policy.example.json
-```
-
-This generates source-free metadata for two reviewer roles (contextual and independent), without executing any AI model or transmitting code. An injected backend interface and mock-provider tests exist in `reviewer/experiment.py`, and an explicit-consent local Ollama adapter is included; no cloud-provider or real Ollama session has been executed. The model-output parser validates added-line citations, rejects fabricated locations and labels findings **unverified**. See [design and safety gates](docs/EGM_EXPERIMENT.md).
-
-## Optional Ollama review (requires user confirmation)
-
-With Ollama installed, running, and a trusted locally served model selected, the intended CLI is:
-
-```bash
-python -m reviewer ai-review-local --repo /path/to/repo --base HEAD~1 --head HEAD --model gemma4 --mode single --confirm-share-with-local-model
-```
-
-`--mode paired` sends the same pinned diff to **two separate stateless local model requests**, not two proven native subagents. The command always requires `--confirm-share-with-local-model` and sends code only to fixed loopback `127.0.0.1:11434` (no redirects or proxy). Check whether the selected Ollama model **itself** uses remote/cloud infrastructure; localhost is not a guarantee of private inference. The adapter has **mock transport tests only** so far. It does not run repository code, post PR comments, merge, or edit files. Its outputs are hypotheses, not verified bugs. Read [EGM experiment and safety gates](docs/EGM_EXPERIMENT.md).
-
-## Coding-agent integration (new experimental branch)
-
-The same standalone reviewer now has a **read-only stdio MCP adapter** (`python -m reviewer.mcp_server`) for Codex, Claude Code, Antigravity and other compatible MCP clients. It exposes three project-scoped tools: `code_review_static`, `code_review_plan_ai`, and `code_review_orbit_gate`. Orbit is **optional**; the last tool only prepares evidence and never writes to Orbit's ledger or approves code.
-
-The review server requires an explicitly configured `AICODE_REVIEW_ROOT` and refuses all requests for paths outside that directory. It **does not expose model-upload or command-execution tools**. A user-approved, separate local Ollama CLI remains available.
-
-Install and configure only after reviewing the source: [Host setup and limitations](integrations/README.md). No native coding-agent or Orbit host connection has yet been verified.
-
-## v0.2 development slice — review before commit, repair and CI diagnosis
-
-The new [repair and CI design](docs/REPAIR_AND_CI.md) adds:
-- `review-worktree` (staged, unstaged, combined tracked changes; untracked files are listed as **not reviewed**);
-- `fix-plan` (bounded, unapproved coding-agent repair tasks);
-- `fix-recheck` (known static-rule presence in a later descendant commit, **not** proof of a verified repair);
-- `ci-triage` (read-only CI evidence classifier, including failure before job steps).
-
-They are also available as four additional **read-only MCP tools**; the coding agent must use its own approved editing/test tools to repair a bug. No autonomous code repair or CI workflow rerun is built. See [market validation gates](docs/MARKET_VALIDATION.md) before any superiority or commercial claim.
+Python **3.11+** and Git. The reviewer has no runtime PyPI dependencies.
+To experiment safely, use a reviewed commit in an isolated checkout; there
+is no published release or licensed distribution package yet.
 
 ```sh
-ai-code-reviewer review-worktree --repo /path/to/project --scope all
-ai-code-reviewer ci-triage --input /private/ci-record.json
-ai-code-reviewer fix-plan --review /private/review.json
-ai-code-reviewer fix-recheck --repo /path/to/project --review /private/review.json --new-head FIX_SHA
+# Read committed changes; results are unverified static observations.
+python -m reviewer review --repo /path/to/project --base BASE_SHA --head HEAD_SHA --format json
+
+# Read tracked staged edits during coding.
+python -m reviewer review-worktree --repo /path/to/project --scope staged
+
+# Offline experiment plan (no model request).
+python -m reviewer plan-ai --repo /path/to/project --base BASE_SHA --head HEAD_SHA --mode paired
+
+# Review/CI evidence; no code edits.
+python -m reviewer fix-plan --review /private/review.json
+python -m reviewer fix-recheck --repo /path/to/project --review /private/review.json --new-head FIX_SHA
+python -m reviewer ci-triage --input /private/ci-record.json
 ```
 
-## Opt-in Git push and pull-request gates
+The reviewer can return an exit code **3** for a configured high-severity
+static gate, but exit code **0** does **not** prove code correct, secure or
+tested. Keep review reports out of public logs when filenames or metadata
+may be confidential.
 
-The development branch now includes `pre-push-check` for reviewing the exact commits supplied by Git's pre-push hook, and `pr-check` for sanitized GitHub step summaries and workflow annotations. The Git hook and [read-only PR workflow example](integrations/github/pr-review.yml.example) are **examples only** and are **not installed or enabled**.
+### Portable coding-agent MCP
 
-See [setup, limitations, and real-host validation gates](docs/PUSH_AND_PR.md). Both modes use limited static heuristics; neither represents independently verified bugs, a full AI PR review, or a successful CI release.
+Configure an explicitly bounded project root and launch the stdio server
+with an interpreter that can import the reviewer module:
 
-## Project status
+```sh
+# POSIX example; set the environment variable in PowerShell on Windows.
+AICODE_REVIEW_ROOT=/ABS/PATH/PROJECT python -m reviewer.mcp_server
+```
 
-| Item | Status |
-| --- | --- |
-| Competitor research | Documented; validation hypotheses open |
-| Ten real PR snapshots | Pinned and machine-checkable |
-| Same-snapshot CodeRabbit/Codex/Claude runs | **NOT RUN** |
-| Local read-only static reviewer | **Development branch; 13 local prototype tests in initial workspace PASS** |
-| Independent-review experiment interface | **Implemented with mock-provider tests only; 14 new experiment tests passed locally** |
-| Optional local Ollama adapter | **Code, fake-server loopback tests; actual Ollama model NOT VERIFIED** |
-| Hosted AI provider integration | **NOT IMPLEMENTED** |
-| Live reviewer accuracy | **NOT MEASURED** |
-| Cross-agent MCP + optional Orbit evidence tool | **Development branch only; host acceptance NOT RUN** |
-| CI triage and fix task/recheck | **Read-only development prototype; no code edits, agent execution or CI rerun** |
-| Staged/unstaged review | **Tracked changes only; untracked files explicitly excluded** |
-| Performance or cost claims | **NONE** |
+The MCP adapter exposes seven **read-only** tools:
+`code_review_static`, `code_review_worktree`, `code_review_plan_ai`,
+`code_review_orbit_gate`, `code_review_fix_plan`,
+`code_review_fix_recheck`, `code_review_ci_triage`.
 
-## Safety principles
+See [Codex, Claude Code, Antigravity and Orbit setup](integrations/README.md).
+Orbit is independent and optional. A Codex model session and a synthetic
+Orbit handoff passed on Windows; **Claude Code and Antigravity native
+acceptance remain pending**.
 
-Review external pull requests as *untrusted input*. Never run external checkout scripts or tests on the host without an explicit isolated sandbox, time/resource limits and authorization. No automatic installation, code modification, PR posting, merge or model-provider upload without suitable permissions. Do not paste raw proprietary code into reports.
+### Optional local AI experiment
 
-## Related products
+An explicitly authorized Ollama test can send a bounded source diff to a
+locally bound endpoint:
 
-Orbit Core may **optionally** supply project instructions and receive reviewer results later; it is not required to use this product. Development agents are not the independent reviewer. Do not write this product's implementation into Orbit Core.
+```sh
+python -m reviewer ai-review-local --repo /path/to/project --base BASE_SHA --head HEAD_SHA --model TRUSTED_LOCAL_MODEL --confirm-share-with-local-model
+```
 
-No license has been chosen yet; the repository is private by default. No licensing grant is implied.
+**This shares source with the configured model.** A loopback Ollama
+connection does not guarantee inference is offline; do not use an unverified
+model on proprietary or regulated code. Outputs are hypotheses, not verified
+defects.
+
+## Verification and privacy
+
+The latest Windows development tests at draft PR #10 ran **127 tests:
+126 passed and 1 skipped** on Python 3.12. The skipped case required
+Windows symlink creation privileges. GitHub-hosted CI has failed **before
+runner assignment**, so it provides **no hosted test evidence**.
+Benchmark metadata validation (10 pinned fixtures) is **not** an accuracy score.
+
+```sh
+python tools/validate_fixtures.py
+python -m unittest discover -s tests -v
+python tools/release_preflight.py
+```
+
+Read [Security](SECURITY.md), [privacy and data flows](docs/PRIVACY.md) and
+[release blockers](docs/RELEASE_CHECKLIST.md) before connecting a model or
+using this with an untrusted project.
+
+The private source has **no selected public license**. No rights to
+redistribute or reuse the source are implied. The owner must choose license,
+contact/support and publication policy before making it public.
+
+## Source documentation
+
+[Architecture](docs/ARCHITECTURE.md) ·
+[Development](docs/DEVELOPMENT.md) ·
+[Research](docs/RESEARCH.md) ·
+[Evaluation](docs/EVALUATION.md) ·
+[Repair and CI](docs/REPAIR_AND_CI.md) ·
+[Opt-in GitHub/PR gate](docs/PUSH_AND_PR.md) ·
+[Benchmark limitations](docs/MARKET_VALIDATION.md).
+
+**Source repository:** https://github.com/samjuniors/-ai-code-reviewer
+(the leading hyphen is part of the current private repository name).

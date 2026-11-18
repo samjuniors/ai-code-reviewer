@@ -32,13 +32,15 @@ def load_policy(path: Path) -> TaskPolicy:
         if path.stat().st_size > 64_000:
             raise PolicyError("task policy exceeds 64KB")
         data = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, ValueError, UnicodeError) as exc:
-        raise PolicyError(f"cannot read task policy: {exc}") from exc
+    except (OSError, ValueError, UnicodeError):
+        # Filesystem errors can echo private paths or injected filenames.
+        raise PolicyError("INVALID_TASK_POLICY") from None
     if not isinstance(data, dict):
         raise PolicyError("task policy must be a JSON object")
     unknown = set(data) - {"expected_paths", "forbidden_paths", "acceptance_criteria", "standards"}
     if unknown:
-        raise PolicyError("unknown task-policy keys: " + ", ".join(sorted(unknown)))
+        # Key strings come from untrusted JSON; do not echo them in reports.
+        raise PolicyError("UNKNOWN_TASK_POLICY_KEYS")
     return TaskPolicy(_patterns(data, "expected_paths"),
                       _patterns(data, "forbidden_paths"),
                       _patterns(data, "acceptance_criteria"),

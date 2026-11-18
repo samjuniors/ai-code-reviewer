@@ -1,0 +1,66 @@
+# Public release gate — AI Code Reviewer
+
+**Decision: BLOCKED.** This file records launch criteria, not consent to
+change visibility or publish. The repository's primary product is currently
+a narrow static checker with experimental, opt-in local AI support. It is
+**not a verified CodeRabbit competitor** yet.
+
+## Existing evidence (18 November 2026)
+
+- Draft PR #10 at commit `30f01b4e03bcddf2d58d3ac282622507162b107b`
+  added a synthetic host-managed repair test and a native Codex ↔ reviewer
+  ↔ Orbit Core v0.31.0 MCP handoff. The reviewer did not approve work.
+- Python 3.12.10 on Windows: **127 discovered, 126 passed, 1 skipped**; ten
+  pinned fixture records validated offline. The skipped Windows case involves
+  symlink creation rights.
+- The Python 3.15 suite also passed on retry. An earlier run intermittently
+  failed a fake Ollama redirect test; its root cause remains unverified.
+- Hosted GitHub Actions run [#44257786957](https://github.com/samjuniors/-ai-code-reviewer/actions/runs/44257786957)
+  failed with `runner_id=0` and zero executed steps. Owner investigation is
+  tracked in [issue #1](https://github.com/samjuniors/-ai-code-reviewer/issues/1).
+  Local Windows success does **not** replace GitHub-hosted CI.
+
+## Required gates before public visibility, tags, or release assets
+
+| Gate | Current evidence | Decision |
+|---|---|---|
+| Consistent packaged version, reproducible install, wheel/sdist smoke | Pending build evidence | NOT VERIFIED |
+| Owner-selected public code license, attribution and patent terms | No license selected in `pyproject.toml` | BLOCKED — OWNER DECISION |
+| Security disclosure channel, review, dependency/SBOM audit | Draft policy and local hardening only | BLOCKED |
+| Privacy/contact terms and actual provider data-flow audit | Developer data-flow notes only | BLOCKED |
+| Hosted CI (real runner, logs, required tests) | No runner; zero steps | BLOCKED — OWNER/GITHUB |
+| Local Windows regression suite | 126 pass, 1 skipped on Python 3.12 | PARTIAL PASS |
+| Linux/macOS path and symlink boundary tests | Not completed | NOT VERIFIED |
+| Native Codex and optional Orbit integration | Synthetic read-only handoff passed | PARTIAL PASS |
+| Native Claude Code and Antigravity integration | Not completed | NOT VERIFIED |
+| Live trusted local model review + accuracy scorecard | Fake transport tests only | NOT VERIFIED |
+| Same-snapshot CodeRabbit/Codex/Claude benchmark and clean controls | 10 pinned metadata records, no real scored runs | NOT VERIFIED |
+| Owner-authorized repair with independent behavioral tests | Synthetic host-managed scenario only | PARTIAL PASS |
+| Authenticated least-privilege GitHub PR comments/review | Example workflow only | NOT IMPLEMENTED |
+| External user pilot, support, rollback, docs, branding | Not completed | BLOCKED |
+| Release notes, license, artifact integrity checks and approval | No published artifact | BLOCKED |
+
+## Release sequence after gates are satisfied
+
+1. Choose a license and publish a verified security/private-reporting contact.
+2. Complete a supported Python/OS matrix with full CI and native host QA.
+3. Measure reviewer usefulness and false-positive rates against identical
+   baselines; do not claim stronger detection without evidence.
+4. Complete an opt-in PR integration and permission/privacy review.
+5. Build/install/test wheel and sdist in clean environments, document checksums.
+6. Have the owner review actual artifacts, changelog, license and legal/privacy
+   commitments; approve visibility and publication explicitly.
+7. Only then merge reviewed draft PRs in order, tag the verified commit,
+   publish a release, and monitor real user issues.
+
+## Licensing decision
+
+A permissive license (MIT or Apache-2.0) would make source distribution simpler
+and requires ownership review. Apache-2.0 includes an express patent grant;
+MIT is shorter. A source-available/commercial license is a different product
+decision. **No option was selected or applied automatically.** Public source
+visibility without a grant would not authorize others to reuse the code.
+
+Run `python tools/release_preflight.py` for an offline, conservative metadata
+report. It cannot verify hosted CI, legal approval or semantic correctness and
+never outputs a publication authorization.
