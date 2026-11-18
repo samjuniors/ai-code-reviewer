@@ -53,13 +53,26 @@ def _resolve(repo: Path, reference: str) -> str:
         raise GitReviewError("Git returned an invalid commit SHA")
     return sha
 
-def parse_unified_diff(text: str) -> tuple[AddedLine, ...]:
+def parse_unified_diff(text: str, changed_paths: tuple[str, ...] | None = None) -> tuple[AddedLine, ...]:
+    """Parse added lines, matching Git NUL-delimited paths to each diff section.
+
+    Git quotes tabs, control bytes and non-ASCII filenames in textual patches.
+    The canonical --name-only -z paths avoid silently dropping those lines.
+    """
     added: list[AddedLine] = []
     path: str | None = None
     new_line: int | None = None
+    section = 0
     for line in text.splitlines():
         if line.startswith("diff --git "):
-            path, new_line = None, None
+            new_line = None
+            if changed_paths is None:
+                path = None
+            else:
+                if section >= len(changed_paths):
+                    raise GitReviewError("DIFF_PATH_COUNT_MISMATCH")
+                path = changed_paths[section]
+                section += 1
         elif line.startswith("@@ "):
             found = HUNK.match(line)
             new_line = int(found.group(1)) if found and path is not None else None
@@ -74,10 +87,12 @@ def parse_unified_diff(text: str) -> tuple[AddedLine, ...]:
                 continue
             else:
                 new_line = None
-        elif line.startswith("+++ b/"):
-            path = line[6:]
         elif line.startswith("+++ /dev/null"):
             path = None
+        elif changed_paths is None and line.startswith("+++ b/"):
+            path = line[6:]
+    if changed_paths is not None and section != len(changed_paths):
+        raise GitReviewError("DIFF_PATH_COUNT_MISMATCH")
     return tuple(added)
 
 def snapshot(repo: Path, base: str, head: str, max_bytes: int = 500_000) -> DiffSnapshot:
@@ -92,4 +107,4 @@ def snapshot(repo: Path, base: str, head: str, max_bytes: int = 500_000) -> Diff
     names = _git(repo, *options, "--name-only", "-z", base_sha, head_sha, "--", max_bytes=MAX_DIFF_BYTES)
     paths = tuple(p.decode("utf-8", "surrogateescape") for p in names.split(b"\x00") if p)
     return DiffSnapshot(base_sha, head_sha, hashlib.sha256(diff).hexdigest(), paths,
-                        parse_unified_diff(diff.decode("utf-8", "replace")), len(diff))
+                        parse_unified_diff(diff.decode("utf-8", "replace"), paths), len(diff))

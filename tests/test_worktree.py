@@ -45,6 +45,15 @@ class WorktreeTests(unittest.TestCase):
         review_worktree(self.repo, "all")
         self.assertEqual(self.git("status", "--porcelain"), before)
 
+    def test_staged_git_quoted_filename_is_reviewed(self):
+        path = "tab\tstaged.py"
+        (self.repo / path).write_text("requests.get('u', verify=False)\n", encoding="utf-8")
+        self.git("add", "--", path)
+        report = review_worktree(self.repo, "staged")
+        self.assertTrue(any(f["rule_id"] == "PY002" and f["path"] == path
+                            for f in report["findings"]))
+        self.assertIn(path, report["changed_paths"])
+
     def test_bad_scope_blocked(self):
         with self.assertRaises(Exception):
             review_worktree(self.repo, "remote")

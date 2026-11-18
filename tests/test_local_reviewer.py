@@ -36,6 +36,24 @@ class ParserTests(unittest.TestCase):
         self.assertEqual(parse_unified_diff(sample),
                          (AddedLine("x.py", 1, "first"), AddedLine("x.py", 10, "second")))
 
+    def test_git_quoted_path_uses_canonical_nul_name(self):
+        sample = (
+            'diff --git "a/tab\\tname.py" "b/tab\\tname.py"\n'
+            '--- "a/tab\\tname.py"\n'
+            '+++ "b/tab\\tname.py"\n'
+            '@@ -0,0 +1 @@\n'
+            "+subprocess.run('date', shell=True)\n"
+        )
+        path = "tab\tname.py"
+        self.assertEqual(
+            parse_unified_diff(sample, (path,)),
+            (AddedLine(path, 1, "subprocess.run('date', shell=True)"),),
+        )
+        with self.assertRaisesRegex(GitReviewError, "DIFF_PATH_COUNT_MISMATCH"):
+            parse_unified_diff(sample, ())
+        with self.assertRaisesRegex(GitReviewError, "DIFF_PATH_COUNT_MISMATCH"):
+            parse_unified_diff(sample, (path, "extra.py"))
+
     def test_deletions_ignored(self):
         sample = "diff --git a/a.py b/a.py\n--- a/a.py\n+++ /dev/null\n@@ -1 +0,0 @@\n-hi\n"
         self.assertEqual(parse_unified_diff(sample), ())
@@ -107,6 +125,17 @@ class GitIntegrationTests(unittest.TestCase):
         before = self.git("status", "--porcelain")
         review(self.repo, "HEAD~1", "HEAD")
         self.assertEqual(before, self.git("status", "--porcelain"))
+
+    def test_quoted_git_filenames_are_reviewed_not_silently_skipped(self):
+        filenames = ("tab\tcase.py", "unicode-🐛.py")
+        for name in filenames:
+            (self.repo / name).write_text("subprocess.run('date', shell=True)\n", encoding="utf-8")
+            self.git("add", "--", name)
+        self.git("commit", "-qm", "special-character filenames")
+        report = review(self.repo, "HEAD~1", "HEAD")
+        matches = {f["path"] for f in report["findings"] if f["rule_id"] == "PY001"}
+        self.assertEqual(matches, set(filenames))
+        self.assertTrue(set(filenames).issubset(set(report["changed_paths"])))
 
     def test_rev_argument_rejected(self):
         with self.assertRaises(GitReviewError):

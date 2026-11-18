@@ -27,7 +27,7 @@ def review_worktree(repo: Path, scope: str = "staged", policy: TaskPolicy | None
     untracked_data = _git(repo, "ls-files", "--others", "--exclude-standard", "-z", max_bytes=MAX_DIFF_BYTES)
     untracked = tuple(p.decode("utf-8", "replace") for p in untracked_data.split(b"\x00") if p)
     snap = DiffSnapshot(head, head, hashlib.sha256(data).hexdigest(), paths,
-                        parse_unified_diff(data.decode("utf-8", "replace")), len(data))
+                        parse_unified_diff(data.decode("utf-8", "replace"), paths), len(data))
     findings = [f.as_dict() for f in check_added_lines(snap)]
     if policy:
         findings.extend(f.as_dict() for f in check_task_scope(paths, policy))

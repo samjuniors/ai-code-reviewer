@@ -138,3 +138,15 @@ privacy and customer support gates are met.
 ## Optional pre-push and PR static gate (v0.3 draft)
 
 After testing and human authorization, developers may use `pre-push-check` through the optional hook sample to block pushes with known high-severity static patterns. A first push to a new ref requires an explicit trusted base SHA; force pushes/unknown remote objects block for manual review. The PR workflow example uses read-only token permissions and trusted-base code only, producing sanitized GitHub summaries and warnings; it has not been deployed. See [PUSH_AND_PR.md](PUSH_AND_PR.md). Neither gate performs automatic bug fixes, model-based review, tests or GitHub PR comment posting.
+
+## Git path-quoting review coverage (v0.4 draft)
+
+Git's ordinary textual patches quote paths containing tabs, non-ASCII characters or
+other special bytes. The committed and tracked-worktree static parsers now bind
+patch sections to canonical NUL-delimited `git diff --name-only -z` paths rather
+than relying on display-quoted `+++ b/` headers. A section/path count mismatch
+blocks with `DIFF_PATH_COUNT_MISMATCH` instead of silently showing zero findings.
+Disposable Git regression cases cover tab and Unicode filenames and staged edits.
+This improves narrow static coverage only; it does **not** mean semantic correctness,
+whole-repository coverage, or production acceptance. Full clean-checkout and
+native Windows/IDE suites remain required before release.
