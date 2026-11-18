@@ -43,3 +43,22 @@ This is code and documentation in a draft interoperability branch. Native Orbit 
 ## 2026-11-09 Safe repair & CI recovery handoff (v0.2 draft)
 
 On stacked branch `dev/v0.2.0-repair-ci-recovery`, the standalone reviewer now offers read-only `code_review_worktree`, `code_review_fix_plan`, `code_review_fix_recheck` and `code_review_ci_triage` in addition to earlier tools. Their output is never approval or a write to Orbit memory/task ledgers. Orbit should first collect actual Git SHA/CI step evidence, then route bounded fix tasks to a *host-authorized* coding agent, run approved tests via the host, request independent recheck, and record an honest CHECKPOINT. A CI failure with no steps/logs is `NO_JOB_STEP_EVIDENCE` and **not** automatically a code bug. Source code, secrets, approvals and release permissions remain within existing policy. These additions are NOT native-host tested, merged or released. Read `docs/REPAIR_AND_CI.md` and issue #1/#3.
+
+## Verified native synthetic handoff — 18 November 2026
+
+Earlier lines in this file describe historical, **not current**, acceptance.
+At reviewer commit `30f01b4e03bcddf2d58d3ac282622507162b107b`,
+Codex CLI 0.166.0 invoked both independent MCP servers on Windows:
+`code_review_orbit_gate` returned `NO_STATIC_FINDINGS_UNVERIFIED`, Orbit
+Core v0.31.0 `orbit_project_scan` accepted a synthetic workspace, and
+`orbit_project_checkpoint` returned PREVIEW_ONLY. A separate, explicitly
+authorized **synthetic-only** action saved and read back an IN_PROGRESS
+checkpoint; file digest and Orbit revision matched. All Orbit storage and
+trusted roots were overridden to disposable QA paths. No real Orbit ledger
+or project was used, and the reviewer's own `orbit_state_written` and
+`review_accepted` fields remained false.
+
+This validates host-level interoperability with one Windows Codex setup,
+not production acceptance, Claude/Antigravity or reviewer autonomy.
+See draft [PR #10](https://github.com/samjuniors/-ai-code-reviewer/pull/10)
+and [release gates](RELEASE_CHECKLIST.md).

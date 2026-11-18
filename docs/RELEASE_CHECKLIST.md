@@ -10,9 +10,10 @@ a narrow static checker with experimental, opt-in local AI support. It is
 - Draft PR #10 at commit `30f01b4e03bcddf2d58d3ac282622507162b107b`
   added a synthetic host-managed repair test and a native Codex ↔ reviewer
   ↔ Orbit Core v0.31.0 MCP handoff. The reviewer did not approve work.
-- Python 3.12.10 on Windows: **127 discovered, 126 passed, 1 skipped**; ten
-  pinned fixture records validated offline. The skipped Windows case involves
-  symlink creation rights.
+- Python 3.12.10 on Windows: **127 discovered, 126 passed, 1 skipped** at
+  draft PR #10. The release-preparation branch expanded this to **135
+  discovered, 134 passed, 1 skipped**; ten pinned fixture records validated
+  offline. The skipped Windows case involves symlink creation rights.
 - The Python 3.15 suite also passed on retry. An earlier run intermittently
   failed a fake Ollama redirect test; its root cause remains unverified.
 - Hosted GitHub Actions run [#44257786957](https://github.com/samjuniors/-ai-code-reviewer/actions/runs/44257786957)
@@ -53,13 +54,20 @@ a narrow static checker with experimental, opt-in local AI support. It is
 7. Only then merge reviewed draft PRs in order, tag the verified commit,
    publish a release, and monitor real user issues.
 
-## Licensing decision
+## Licensing and product distribution decision
 
-A permissive license (MIT or Apache-2.0) would make source distribution simpler
-and requires ownership review. Apache-2.0 includes an express patent grant;
-MIT is shorter. A source-available/commercial license is a different product
-decision. **No option was selected or applied automatically.** Public source
-visibility without a grant would not authorize others to reuse the code.
+A **public product launch does not require an open-source GitHub repository**.
+The owner can keep source private and distribute a verified CLI binary or
+installer under an appropriate commercial EULA, with a licensing/support
+process and legal review. That still requires user-facing software terms and
+compliant third-party attribution.
+
+Alternatively, a permissive source license (MIT or Apache-2.0) can enable
+open-source distribution. Apache-2.0 includes an express patent grant; MIT
+is shorter. A source-available license is a third option with different
+rights. **No model was selected or applied automatically.** A public GitHub
+source repository without an explicit grant would not authorize reuse.
+Choose a business model before artifacts or repository visibility change.
 
 Run `python tools/release_preflight.py` for an offline, conservative metadata
 report. It cannot verify hosted CI, legal approval or semantic correctness and

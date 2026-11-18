@@ -16,7 +16,7 @@ from unittest.mock import patch
 from reviewer.cli import main
 from reviewer.engine import review
 from reviewer.gitdiff import GitReviewError, _git
-from reviewer.policy import PolicyError, load_policy
+from reviewer.policy import PolicyError, TaskPolicy, check_task_scope, load_policy
 
 
 class SafeErrorsTests(unittest.TestCase):
@@ -65,6 +65,16 @@ class SafeErrorsTests(unittest.TestCase):
             load_policy(path)
         self.assertEqual(str(captured.exception), "UNKNOWN_TASK_POLICY_KEYS")
         self.assertNotIn(marker, str(captured.exception))
+
+    def test_policy_report_evidence_withholds_original_glob(self):
+        policy = TaskPolicy(("private-acceptance-marker/need*.md",),
+                            ("src/[s]ecret.py",), ())
+        findings = check_task_scope(("src/secret.py",), policy)
+        self.assertEqual({f.rule_id for f in findings}, {"POL001", "POL002"})
+        data = json.dumps([f.as_dict() for f in findings])
+        self.assertNotIn("private-acceptance-marker", data)
+        self.assertNotIn("src/[s]ecret.py", data)
+        self.assertIn("pattern withheld", data)
 
 
 if __name__ == "__main__":

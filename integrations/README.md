@@ -1,8 +1,11 @@
 # Use AI Code Reviewer with Orbit, Codex, Claude Code or Antigravity
 
-**Development-stage, manual setup only.** No host was modified or connected by
-this repository. All examples use an installed **local Python package**. The
-same review engine works without Orbit; Orbit is an optional coordinator.
+**Development-stage, manual setup only.** A disposable Windows Codex session
+has successfully invoked reviewer MCP tools; a synthetic Codex + Orbit
+Core v0.31.0 session also passed a preview/checkpoint readback. This is not
+production-host or Claude/Antigravity acceptance. Host configurations were
+temporary and no permanent MCP installation was made. The same review
+engine works without Orbit; Orbit is an optional coordinator.
 
 ## 0. Install locally only when authorized
 

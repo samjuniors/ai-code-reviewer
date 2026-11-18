@@ -53,7 +53,7 @@ def check_task_scope(changed_paths: tuple[str, ...], policy: TaskPolicy) -> list
             if fnmatch.fnmatchcase(path, pattern):
                 findings.append(Finding(
                     "POL001", "high", "Changed path violates an explicit forbidden-path policy",
-                    path, None, f"Changed path matched forbidden glob {pattern!r}",
+                    path, None, "Changed path matched a forbidden policy glob; pattern withheld",
                     "static_evidence",
                 ))
     for pattern in policy.expected_paths:
@@ -61,7 +61,7 @@ def check_task_scope(changed_paths: tuple[str, ...], policy: TaskPolicy) -> list
             findings.append(Finding(
                 "POL002", "medium", "Expected change path is absent from the diff",
                 None, None,
-                f"No changed path matched expected glob {pattern!r}; human confirmation required",
+                "No changed path matched an expected policy glob; pattern withheld; human confirmation required",
                 "static_evidence",
             ))
     return findings

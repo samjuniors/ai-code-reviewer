@@ -95,8 +95,8 @@ defects.
 
 ## Verification and privacy
 
-The latest Windows development tests at draft PR #10 ran **127 tests:
-126 passed and 1 skipped** on Python 3.12. The skipped case required
+The current Windows release-preparation tests ran **135 tests:
+134 passed and 1 skipped** on Python 3.12. The skipped case required
 Windows symlink creation privileges. GitHub-hosted CI has failed **before
 runner assignment**, so it provides **no hosted test evidence**.
 Benchmark metadata validation (10 pinned fixtures) is **not** an accuracy score.

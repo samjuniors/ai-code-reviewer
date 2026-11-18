@@ -85,3 +85,34 @@ Require demonstrated meaningful improvement in review usefulness or task-intent 
 - [ ] Prove higher usefulness/accuracy against CodeRabbit via controlled benchmarks before public performance claims.
 
 See [integration guide](PUSH_AND_PR.md).
+
+## Evidence checkpoint — 18 November 2026 (updates earlier draft statuses)
+
+Historical unchecked items above were written before newer verification and
+must not override this checkpoint. Source remains **private and unreleased**.
+
+- [x] Windows Python 3.12.10 full tests: 127 discovered on draft PR #10,
+  **126 passed, 1 skipped** (Windows symlink limitation). Draft PR #11
+  extends this to 135 discovered, **134 passed, 1 skipped** in its local
+  preflight checkout. Both used disposable Git fixtures.
+- [x] Native Codex 0.166.0 successfully invoked the read-only reviewer MCP.
+- [x] A synthetic Codex + reviewer + Orbit Core v0.31.0 dual-MCP session
+  previewed and read back an IN_PROGRESS checkpoint; the reviewer itself
+  did not mutate Orbit state or accept a review.
+- [x] Source distribution and wheel built in isolated Windows packaging QA;
+  a fresh virtual environment installed the wheel and successfully called
+  the CLI. Generated development artifacts were **not published**.
+- [x] Private draft PR #11 adds safe Git stderr/policy errors, eight
+  regression/preflight checks, security/privacy documentation and an explicit
+  release-authority gate.
+- [ ] Hosted Actions CI green: newest private-reviewer runs still have
+  runner_id=0 and zero executed steps. In contrast, public Orbit Core
+  GitHub Actions runners succeeded. Specific cause remains unverified.
+- [ ] Owner-selected licensing/product distribution; private security
+  reporting; cross-host and Linux/macOS tests; real model and vendor
+  accuracy runs; GitHub PR provider permissions; pilot/user feedback.
+- [ ] Competitor parity, automated repair/verification, support SLA
+  and public release: **NOT ESTABLISHED**.
+
+Read [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md) for go/no-go requirements
+and `python tools/release_preflight.py` for a local metadata audit.
