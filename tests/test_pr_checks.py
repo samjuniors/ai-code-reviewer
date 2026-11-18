@@ -51,6 +51,23 @@ class PRCheckTests(unittest.TestCase):
         self.assertIn("%25", items[0])
         self.assertTrue(items[0].startswith("::warning file="))
 
+    def test_annotations_strip_terminal_controls_and_unicode_line_separators(self):
+        report = self.sample()
+        report["findings"][0]["path"] = "src/\x1b[31m\u2028item.py"
+        report["findings"][0]["summary"] = "issue\x00\x7f\u0085\u2029\n::error::injected"
+        item = annotations(report)[0]
+        for forbidden in ("\x1b", "\x00", "\x7f", "\u0085", "\u2028", "\u2029", "\n"):
+            self.assertNotIn(forbidden, item)
+        self.assertIn("%0A", item)
+        self.assertIn("::warning file=", item)
+        self.assertNotIn("\n::error::", item)
+
+    def test_boolean_and_oversized_lines_do_not_generate_annotations(self):
+        report = self.sample()
+        for invalid in (True, 2147483648, 0):
+            report["findings"][0]["line"] = invalid
+            self.assertEqual(annotations(report), [])
+
     def test_missing_line_has_no_annotation(self):
         report = self.sample()
         report["findings"][0]["line"] = None

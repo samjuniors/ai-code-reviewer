@@ -27,14 +27,30 @@ def _safe_markdown(value: Any) -> str:
     return cleaned.replace("<", "&lt;").replace(">", "&gt;")[:400]
 
 
+def _workflow_sanitize(value: str) -> str:
+    """Remove controls that GitHub's %0A/%0D escaping does not cover.
+
+    Untrusted Git paths and finding text must not emit terminal escapes, NUL,
+    C1 controls, or Unicode line separators in GitHub workflow commands.
+    Keep CR/LF for the protocol-specific percent encoding below.
+    """
+    return "".join(
+        " " if ((ord(char) < 32 and char not in ("\r", "\n"))
+                or 127 <= ord(char) <= 159 or char in ("\u2028", "\u2029"))
+        else char for char in value
+    )
+
+
 def _github_prop(value: str) -> str:
-    return (value.replace("%", "%25").replace("\r", "%0D")
+    cleaned = _workflow_sanitize(value)
+    return (cleaned.replace("%", "%25").replace("\r", "%0D")
             .replace("\n", "%0A").replace(":", "%3A")
             .replace(",", "%2C"))
 
 
 def _github_data(value: str) -> str:
-    return value.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+    cleaned = _workflow_sanitize(value)
+    return cleaned.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
 
 
 def summarize(report: dict[str, Any]) -> str:
@@ -84,7 +100,7 @@ def annotations(report: dict[str, Any]) -> list[str]:
         if not isinstance(finding, dict):
             continue
         path, line = finding.get("path"), finding.get("line")
-        if not isinstance(path, str) or not path or not isinstance(line, int) or line < 1:
+        if not isinstance(path, str) or not path or type(line) is not int or not 1 <= line <= 2147483647:
             continue
         if len(path) > 1024:
             continue

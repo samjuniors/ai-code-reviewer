@@ -65,3 +65,13 @@ Markdown constructs and replaces terminal controls. New offline tests cover
 image/link payloads and normal filename display. The report remains static,
 read-only and **unverified**; this is not approval to deploy the example Actions
 workflow or merge this development branch before CI and native-host testing.
+
+## Draft hardening: workflow annotation controls (2026-11-18)
+
+Workflow command metadata and message fields are now sanitized before
+percent-encoding. CR/LF retain GitHub's `%0D` / `%0A` format, while terminal
+escapes, NUL, C1 controls and Unicode line separators are replaced with
+spaces. Annotations reject Boolean and oversized line-number values.
+This avoids emitting untrusted control sequences to CI logs but does not
+establish full production security. Keep this draft, opt-in-only workflow
+unenabled pending full repository tests and hosted runner acceptance.
