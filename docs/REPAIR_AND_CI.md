@@ -150,3 +150,19 @@ Disposable Git regression cases cover tab and Unicode filenames and staged edits
 This improves narrow static coverage only; it does **not** mean semantic correctness,
 whole-repository coverage, or production acceptance. Full clean-checkout and
 native Windows/IDE suites remain required before release.
+
+## Disposable host-executed fix-cycle regression (2026-11-18)
+
+`tests/test_host_fix_acceptance.py` exercises a real Git baseline → detected
+`shell=True` warning → bounded read-only fix plan → host-applied candidate
+commit → independent host behavior checks → conservative reviewer recheck.
+The subprocess call is mocked for both versions; the fixture never spawns
+a shell or changes a real user project. The test hashes its actual behavior
+check source and ties before/after observations to the exact Git SHAs.
+
+`CALLER_REPORTED_CHANGE` remains **unverified caller evidence**, even when
+the host's independent behavior check succeeds. The reviewer must continue
+returning `fix_verified=false`, `tests_run=false` and
+`merge_authorized=false`, because it did not run or attest those checks.
+This test is a workflow safety regression, not authorization to automate
+arbitrary agent writes, install hooks, or publish a production release.
