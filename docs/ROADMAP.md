@@ -116,3 +116,13 @@ must not override this checkpoint. Source remains **private and unreleased**.
 
 Read [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md) for go/no-go requirements
 and `python tools/release_preflight.py` for a local metadata audit.
+
+## Host-authored findings validation — development milestone (2026-11-18)
+
+Draft development now exposes a read-only, agent-neutral evidence intake for
+host-supplied review hypotheses. It checks immutable base/head SHAs and diff
+SHA-256, only retains findings at real added-line positions (or criteria-linked
+omission evidence), and never upgrades them to verified defects, approved
+fixes or merge authorization. No model is invoked by this new tool. This is
+not CodeRabbit-parity or a measured AI reviewer accuracy gain. Refer to
+[AGENT_REVIEW_EVIDENCE.md](AGENT_REVIEW_EVIDENCE.md) and the stacked draft PR.

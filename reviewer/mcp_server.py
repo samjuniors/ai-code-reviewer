@@ -18,6 +18,7 @@ from typing import Any, BinaryIO, TextIO
 from . import __version__
 from .engine import review
 from .experiment import ExperimentBlocked, prepare_packet
+from .agent_review import AgentReviewError, validate_agent_findings
 from .gitdiff import GitReviewError
 from .policy import PolicyError, load_policy
 from .ci_recovery import diagnose_ci
@@ -78,6 +79,25 @@ TOOLS = [
                 "task_id": {"type": "string", "maxLength": 128},
             },
             "required": ["base", "head"], "additionalProperties": False,
+        },
+        "annotations": {"readOnlyHint": True, "destructiveHint": False, "openWorldHint": False},
+    },
+    {
+        "name": "code_review_validate_agent_findings",
+        "description": (
+            "Validate host-authored findings against exact pinned Git diff lines, "
+            "without running models, tests or code. Grounded locations do NOT "
+            "prove a defect or authorize a fix, approval or merge."
+        ),
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                **COMMON_PROPERTIES,
+                "review_report": {"type": "object", "description": "Host-authored record with immutable SHAs, diff_sha256, role and findings"},
+                "max_input_chars": {"type": "integer", "minimum": 100, "maximum": 60000},
+            },
+            "required": ["base", "head", "review_report"],
+            "additionalProperties": False,
         },
         "annotations": {"readOnlyHint": True, "destructiveHint": False, "openWorldHint": False},
     },
@@ -167,6 +187,7 @@ def _request_args(args: Any, root: Path, *, tool: str) -> tuple[Path, str, str, 
         "code_review_static": {"base", "head", "repo", "policy", "max_diff_bytes"},
         "code_review_plan_ai": {"base", "head", "repo", "policy", "mode", "max_input_chars"},
         "code_review_orbit_gate": {"base", "head", "repo", "policy", "task_id"},
+        "code_review_validate_agent_findings": {"base", "head", "repo", "policy", "review_report", "max_input_chars"},
     }[tool]
     if set(args) - allowed:
         raise InputError("UNKNOWN_ARGUMENTS")
@@ -228,6 +249,13 @@ def _tool_call(name: Any, args: Any, root: Path) -> dict[str, Any]:
         return recheck_fixes(target, args.get("review_report"), new_head,
                              behavior_evidence=args.get("behavior_evidence"))
     repo, base, head, policy = _request_args(args, root, tool=name)
+    if name == "code_review_validate_agent_findings":
+        cap = args.get("max_input_chars", 16_000)
+        if type(cap) is not int or not 100 <= cap <= 60_000:
+            raise InputError("INVALID_PLAN_OPTIONS")
+        return validate_agent_findings(
+            repo, base, head, args.get("review_report"), policy, max_input_chars=cap,
+        )
     if name == "code_review_static":
         cap = args.get("max_diff_bytes", 120_000)
         if type(cap) is not int or not 1 <= cap <= 200_000:
@@ -314,7 +342,7 @@ def dispatch(message: Any, root: Path) -> dict[str, Any] | None:
             result = _text_result(data)
         except (InputError, PolicyError, GitReviewError, ExperimentBlocked, FixCycleError, ValueError) as exc:
             # Do not propagate detailed Git errors, model source, stderr or file contents.
-            kind = exc.args[0] if isinstance(exc, InputError) and exc.args else type(exc).__name__
+            kind = exc.args[0] if isinstance(exc, (InputError, AgentReviewError)) and exc.args else type(exc).__name__
             result = _text_result({"status": "BLOCKED", "error_code": kind}, is_error=True)
         except Exception:
             result = _text_result({"status": "BLOCKED", "error_code": "INTERNAL_ERROR"}, is_error=True)

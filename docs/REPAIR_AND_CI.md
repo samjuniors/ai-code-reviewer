@@ -166,3 +166,15 @@ returning `fix_verified=false`, `tests_run=false` and
 `merge_authorized=false`, because it did not run or attest those checks.
 This test is a workflow safety regression, not authorization to automate
 arbitrary agent writes, install hooks, or publish a production release.
+
+## Host-authored AI review evidence (experimental)
+
+A host coding agent may call `code_review_validate_agent_findings` or use
+`validate-agent-findings` to bind its own potential findings to the exact
+added lines of a pinned diff. This separate evidence path is **not** a
+pre-approved coding instruction, automatic fix task, proof of correctness,
+or replacement for independent behavioral tests. See
+[AGENT_REVIEW_EVIDENCE.md](AGENT_REVIEW_EVIDENCE.md) for the required SHAs,
+diff digest, input schema, and fail-closed rules. Model source transfer and
+host permissions remain the caller's responsibility. The reviewer does not
+run or select an LLM for this operation.

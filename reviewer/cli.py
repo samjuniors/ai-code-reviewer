@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Any
 from .engine import review
 from .experiment import ExperimentBlocked, prepare_packet, run_experiment
+from .agent_review import AgentReviewError, validate_agent_findings
 from .ollama import LocalOllamaBackend, OllamaError
 from .gitdiff import GitReviewError, MAX_DIFF_BYTES
 from .policy import PolicyError, load_policy
@@ -82,6 +83,14 @@ def main(argv: list[str] | None = None) -> int:
     live.add_argument("--timeout", type=int, default=45)
     live.add_argument("--confirm-share-with-local-model", action="store_true",
                       help="explicitly approve sending selected code to locally configured Ollama")
+    host_review = sub.add_parser("validate-agent-findings",
+                                 help="ground host-supplied hypotheses to exact Git diff lines (no model call)")
+    host_review.add_argument("--repo", type=Path, default=Path("."))
+    host_review.add_argument("--base", required=True)
+    host_review.add_argument("--head", required=True)
+    host_review.add_argument("--agent-report", type=Path, required=True)
+    host_review.add_argument("--policy", type=Path)
+    host_review.add_argument("--max-input-chars", type=int, default=16_000)
     triage = sub.add_parser("ci-triage", help="classify a bounded local CI JSON record (never execute fixes)")
     triage.add_argument("--input", type=Path, required=True)
     fix = sub.add_parser("fix-plan", help="generate bounded, unapproved coding-agent repair tasks")
@@ -147,6 +156,14 @@ def main(argv: list[str] | None = None) -> int:
                                           behavior_evidence=evidence), indent=2))
             return 0
         policy = load_policy(args.policy) if args.policy else None
+        if args.command == "validate-agent-findings":
+            report = validate_agent_findings(
+                args.repo, args.base, args.head,
+                _read_review_file(args.agent_report), policy,
+                max_input_chars=args.max_input_chars,
+            )
+            print(json.dumps(report, indent=2, ensure_ascii=False))
+            return 4 if report["rejected_count"] else 0
         if args.command == "review-worktree":
             report = review_worktree(args.repo, args.scope, policy, args.max_diff_bytes)
             print(json.dumps(report, indent=2, ensure_ascii=False))

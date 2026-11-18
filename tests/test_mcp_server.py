@@ -64,7 +64,7 @@ class MCPInteropTests(unittest.TestCase):
         self.assertEqual({x["name"] for x in tools}, {
             "code_review_static", "code_review_plan_ai", "code_review_orbit_gate",
             "code_review_fix_plan", "code_review_fix_recheck", "code_review_ci_triage",
-            "code_review_worktree",
+            "code_review_worktree", "code_review_validate_agent_findings",
         })
         self.assertTrue(all(x["annotations"]["readOnlyHint"] for x in tools))
         self.assertTrue(all(not x["annotations"]["openWorldHint"] for x in tools))

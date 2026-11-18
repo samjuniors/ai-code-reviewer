@@ -72,3 +72,20 @@ Choose a business model before artifacts or repository visibility change.
 Run `python tools/release_preflight.py` for an offline, conservative metadata
 report. It cannot verify hosted CI, legal approval or semantic correctness and
 never outputs a publication authorization.
+
+## New validation capability — not a cleared launch gate
+
+A separate read-only CLI/MCP tool now checks externally authored AI findings
+for exact Git snapshot identity and added-line grounding. It does **not**
+validate semantic truth, model provenance or safety, and it does not invoke
+models or execute repair tests. Synthetic fixtures exercise fabricated lines,
+stale hashes, omitted-criterion references, privacy redaction, MCP boundary
+and no-approval behavior. Public model quality, consent, PR automation,
+host installation and hosted CI remain **BLOCKED** until independently tested.
+
+**Agent-evidence milestone Windows QA (2026-11-18):** 144 tests discovered,
+143 passed, 1 skipped (Windows symlink permissions), 0 failures on Python 3.12.
+The 10 fixture-metadata records validated. A fresh isolated wheel install
+exposed all 8 read-only MCP tools, and a synthetic native Codex session
+completed a grounded-host-finding validation without review approval.
+These tests do not clear hosted CI or production-model accuracy gates.

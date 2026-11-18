@@ -25,7 +25,8 @@ Codex, Claude or other reviewers.
 | Task-scoped forbidden/expected path policy | Implemented; no semantic acceptance verification |
 | Offline paired AI-review planning | Implemented; no model calls |
 | Local Ollama AI experiment | Explicit-consent, mock/loopback tested; real model unverified |
-| Read-only MCP server, 7 tools | Implemented; native Windows Codex invocation verified |
+| Read-only MCP server, 8 tools | Implemented; native Windows Codex invocation verified |
+| Host-authored semantic findings location validation | Implemented experimentally; verifies added-line grounding, NOT defect correctness |
 | Optional Orbit checkpoint handoff | Synthetic Windows Codex + Orbit Core v0.31.0 verified |
 | Fix-plan, caller-reported recheck, CI diagnosis | Implemented; no autonomous edits or test execution |
 | Opt-in pre-push / PR check examples | Implemented as examples; not installed or enabled |
@@ -69,10 +70,10 @@ with an interpreter that can import the reviewer module:
 AICODE_REVIEW_ROOT=/ABS/PATH/PROJECT python -m reviewer.mcp_server
 ```
 
-The MCP adapter exposes seven **read-only** tools:
+The MCP adapter exposes eight **read-only** tools:
 `code_review_static`, `code_review_worktree`, `code_review_plan_ai`,
 `code_review_orbit_gate`, `code_review_fix_plan`,
-`code_review_fix_recheck`, `code_review_ci_triage`.
+`code_review_fix_recheck`, `code_review_ci_triage`, `code_review_validate_agent_findings`.
 
 See [Codex, Claude Code, Antigravity and Orbit setup](integrations/README.md).
 Orbit is independent and optional. A Codex model session and a synthetic
@@ -95,8 +96,8 @@ defects.
 
 ## Verification and privacy
 
-The current Windows release-preparation tests ran **135 tests:
-134 passed and 1 skipped** on Python 3.12. The skipped case required
+The current Windows agent-evidence development tests ran **144 tests:
+143 passed and 1 skipped** on Python 3.12. The skipped case required
 Windows symlink creation privileges. GitHub-hosted CI has failed **before
 runner assignment**, so it provides **no hosted test evidence**.
 Benchmark metadata validation (10 pinned fixtures) is **not** an accuracy score.
@@ -122,6 +123,7 @@ contact/support and publication policy before making it public.
 [Research](docs/RESEARCH.md) ·
 [Evaluation](docs/EVALUATION.md) ·
 [Repair and CI](docs/REPAIR_AND_CI.md) ·
+[Agent findings evidence](docs/AGENT_REVIEW_EVIDENCE.md) ·
 [Opt-in GitHub/PR gate](docs/PUSH_AND_PR.md) ·
 [Benchmark limitations](docs/MARKET_VALIDATION.md).
 

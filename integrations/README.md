@@ -44,12 +44,13 @@ All tool paths and optional policy files must resolve inside that directory.
 A symlink escaping the root is rejected. Start a **separate server for each
 project** rather than allowing access to your whole home folder.
 
-The server exposes seven read-only tools:
+The server exposes eight read-only tools:
 
 | Tool | Result |
 | --- | --- |
 | `code_review_static` | Deterministic local static findings for a committed Git diff |
 | `code_review_plan_ai` | Metadata-only plan; no model call or code upload |
+| `code_review_validate_agent_findings` | Ground externally authored review hypotheses to immutable diff lines; never approve |
 | `code_review_orbit_gate` | Evidence packet for Orbit, never approval or ledger writes |
 | `code_review_worktree` | Inspect staged/unstaged/combined tracked changes before commit |
 | `code_review_fix_plan` | Prepare scoped fix tasks and bounded retry gate |
