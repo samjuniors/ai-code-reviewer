@@ -1,4 +1,5 @@
 """Disposable Git worktree fixtures; no external code or model execution."""
+import os
 import subprocess
 import tempfile
 import unittest
@@ -46,7 +47,7 @@ class WorktreeTests(unittest.TestCase):
         self.assertEqual(self.git("status", "--porcelain"), before)
 
     def test_staged_git_quoted_filename_is_reviewed(self):
-        path = "tab\tstaged.py"
+        path = "tab\tstaged.py" if os.name != "nt" else "unicode-🐛-staged.py"
         (self.repo / path).write_text("requests.get('u', verify=False)\n", encoding="utf-8")
         self.git("add", "--", path)
         report = review_worktree(self.repo, "staged")

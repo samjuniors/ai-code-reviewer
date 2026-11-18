@@ -1,6 +1,7 @@
 """Tests against disposable Git repositories; no untrusted project code runs."""
 from __future__ import annotations
 import json
+import os
 import subprocess
 import tempfile
 import unittest
@@ -127,7 +128,9 @@ class GitIntegrationTests(unittest.TestCase):
         self.assertEqual(before, self.git("status", "--porcelain"))
 
     def test_quoted_git_filenames_are_reviewed_not_silently_skipped(self):
-        filenames = ("tab\tcase.py", "unicode-🐛.py")
+        filenames = ("unicode-🐛.py", "unicode-✅.py")
+        if os.name != "nt":
+            filenames += ("tab\tcase.py",)
         for name in filenames:
             (self.repo / name).write_text("subprocess.run('date', shell=True)\n", encoding="utf-8")
             self.git("add", "--", name)
