@@ -13,11 +13,18 @@ MAX_SUMMARY_CHARS = 48_000
 
 
 def _safe_markdown(value: Any) -> str:
+    """Escape untrusted table-cell text, including links/images and controls.
+
+    Paths and summaries can originate from an untrusted pull request. Do not
+    let them embed Markdown images, links, or terminal control sequences.
+    """
     if not isinstance(value, str):
         return ""
-    return (value.replace("\\", "\\\\")
-            .replace("|", "\\|").replace("<", "&lt;").replace(">", "&gt;")
-            .replace("\r", " ").replace("\n", " ").replace("`", "\\`"))[:400]
+    cleaned = "".join(" " if ord(ch) < 32 or ord(ch) == 127 else ch for ch in value)
+    # Escape backslashes first so later Markdown escapes remain effective.
+    for marker in ("\\", "|", "`", "[", "]", "(", ")", "!", "*", "_"):
+        cleaned = cleaned.replace(marker, "\\" + marker)
+    return cleaned.replace("<", "&lt;").replace(">", "&gt;")[:400]
 
 
 def _github_prop(value: str) -> str:

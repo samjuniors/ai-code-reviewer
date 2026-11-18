@@ -19,6 +19,22 @@ class PRCheckTests(unittest.TestCase):
         self.assertNotIn("<script>", out)
         self.assertIn("UNVERIFIED", out)
 
+    def test_summary_suppresses_untrusted_links_images_and_terminal_controls(self):
+        report = self.sample()
+        report["findings"][0]["path"] = "src/![tracker](https://example.invalid/collect)\x1b[31m.py"
+        report["findings"][0]["summary"] = "[click](https://example.invalid) *urgent*"
+        out = summarize(report)
+        self.assertIn(r"\!\[tracker\]\(https://example.invalid/collect\)", out)
+        self.assertIn(r"\[click\]\(https://example.invalid\)", out)
+        self.assertIn(r"\*urgent\*", out)
+        self.assertNotIn("![tracker](", out)
+        self.assertNotIn("[click](", out)
+        self.assertNotIn("\x1b", out)
+        self.assertIn("UNVERIFIED", out)
+
+    def test_summary_keeps_normal_filename_location(self):
+        self.assertIn("src/a.py:5", summarize(self.sample()))
+
     def test_no_findings_is_not_approval(self):
         report = self.sample()
         report["findings"] = []

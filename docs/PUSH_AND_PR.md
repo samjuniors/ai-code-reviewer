@@ -55,3 +55,13 @@ This reads two committed objects and prints a Markdown summary. It does not acce
 - [ ] Compare on the exact same pinned ReviewBench PRs and negative controls against CodeRabbit and others.
 
 **No claim of greater accuracy, fully autonomous fixes, automatic PR comments, or production readiness has been established.** Orbit remains optional; any host that can execute the standalone CLI can use this pipeline without Orbit.
+
+## Draft hardening: untrusted summary strings (2026-11-18)
+
+The opt-in PR report renders file paths and descriptions as plain text in a
+GitHub Markdown table. Since those strings could contain attacker-chosen
+Markdown image/link syntax or control characters, the renderer escapes inline
+Markdown constructs and replaces terminal controls. New offline tests cover
+image/link payloads and normal filename display. The report remains static,
+read-only and **unverified**; this is not approval to deploy the example Actions
+workflow or merge this development branch before CI and native-host testing.
