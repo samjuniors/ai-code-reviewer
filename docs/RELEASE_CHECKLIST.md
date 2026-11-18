@@ -25,12 +25,12 @@ a narrow static checker with experimental, opt-in local AI support. It is
 
 | Gate | Current evidence | Decision |
 |---|---|---|
-| Consistent packaged version, reproducible install, wheel/sdist smoke | Pending build evidence | NOT VERIFIED |
-| Owner-selected public code license, attribution and patent terms | No license selected in `pyproject.toml` | BLOCKED — OWNER DECISION |
+| Package build/install and publishable version | Dev wheel and sdist built on Windows; clean-venv CLI smoke passed, but final release version not assigned | PARTIAL PASS |
+| Owner-selected public distribution license or commercial EULA | No distribution terms chosen in `pyproject.toml` | BLOCKED — OWNER DECISION |
 | Security disclosure channel, review, dependency/SBOM audit | Draft policy and local hardening only | BLOCKED |
 | Privacy/contact terms and actual provider data-flow audit | Developer data-flow notes only | BLOCKED |
 | Hosted CI (real runner, logs, required tests) | No runner; zero steps | BLOCKED — OWNER/GITHUB |
-| Local Windows regression suite | 126 pass, 1 skipped on Python 3.12 | PARTIAL PASS |
+| Local Windows regression suite | 134 pass, 1 skipped on Python 3.12 at draft PR #11 | PARTIAL PASS |
 | Linux/macOS path and symlink boundary tests | Not completed | NOT VERIFIED |
 | Native Codex and optional Orbit integration | Synthetic read-only handoff passed | PARTIAL PASS |
 | Native Claude Code and Antigravity integration | Not completed | NOT VERIFIED |
