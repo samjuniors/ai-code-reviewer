@@ -89,3 +89,9 @@ The 10 fixture-metadata records validated. A fresh isolated wheel install
 exposed all 8 read-only MCP tools, and a synthetic native Codex session
 completed a grounded-host-finding validation without review approval.
 These tests do not clear hosted CI or production-model accuracy gates.
+
+## Verified private Actions runner root cause (19 November 2026)
+
+The private reviewer Actions runs do not start because GitHub explicitly reports a **failed account payment or insufficient spending limit**. This was recovered from the authenticated `gh run view` annotation, not inferred from zero-step logs. See [runner recovery and owner instructions](ACTIONS_RUNNER_RECOVERY.md). The exact billing subcause and its resolution remain **owner-only and pending**. Hosted CI stays **BLOCKED**.
+
+A Claude Code 2.1.307 synthetic MCP test was attempted on 19 November, but the model service repeatedly retried without completing a reviewer tool call. Native Claude acceptance remains **NOT VERIFIED**; no reviewer code defect was established. Temporary test configuration was removed.

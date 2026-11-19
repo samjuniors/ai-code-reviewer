@@ -124,6 +124,7 @@ contact/support and publication policy before making it public.
 [Evaluation](docs/EVALUATION.md) ·
 [Repair and CI](docs/REPAIR_AND_CI.md) ·
 [Agent findings evidence](docs/AGENT_REVIEW_EVIDENCE.md) ·
+[Actions runner recovery](docs/ACTIONS_RUNNER_RECOVERY.md) ·
 [Opt-in GitHub/PR gate](docs/PUSH_AND_PR.md) ·
 [Benchmark limitations](docs/MARKET_VALIDATION.md).
 
