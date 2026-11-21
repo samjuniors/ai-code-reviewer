@@ -178,3 +178,14 @@ or replacement for independent behavioral tests. See
 diff digest, input schema, and fail-closed rules. Model source transfer and
 host permissions remain the caller's responsibility. The reviewer does not
 run or select an LLM for this operation.
+
+## Git source-line delimiter hardening (2026-11-21)
+
+The Git patch parser now splits only on LF, the Git diff record separator.
+The general `str.splitlines()` also treats U+0085, U+2028/U+2029,
+vertical tab, form feed and embedded CR as line breaks even when they are
+part of a **single added source line**. That could lose a static-rule match
+after a Unicode separator or report incorrect line numbers. Regression cases
+cover direct parsing, committed Git diffs and staged worktree review. These
+tests do not constitute a complete Python suite, semantic-code review, or
+production release approval.
