@@ -166,3 +166,15 @@ returning `fix_verified=false`, `tests_run=false` and
 `merge_authorized=false`, because it did not run or attest those checks.
 This test is a workflow safety regression, not authorization to automate
 arbitrary agent writes, install hooks, or publish a production release.
+
+
+## Git source-line delimiter hardening (2026-11-21)
+
+The Git patch parser now splits only on LF, the Git diff record separator.
+Python's general `splitlines()` also treats U+0085, U+2028/U+2029,
+vertical tab, form feed and embedded CR as line breaks even when they are
+part of a **single added source line**. That could lose a static-rule match
+after a Unicode separator or report incorrect line numbers. Regression cases
+cover direct parsing, committed Git diffs and staged worktree review. These
+tests do not constitute a complete Python suite, semantic-code review, or
+production release approval.

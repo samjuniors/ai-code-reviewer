@@ -55,6 +55,23 @@ class ParserTests(unittest.TestCase):
         with self.assertRaisesRegex(GitReviewError, "DIFF_PATH_COUNT_MISMATCH"):
             parse_unified_diff(sample, (path, "extra.py"))
 
+    def test_source_unicode_separators_are_not_git_record_delimiters(self):
+        for separator in ("\u0085", "\u2028", "\u2029", "\v", "\f", "\r"):
+            with self.subTest(separator=repr(separator)):
+                sample = (
+                    "diff --git a/app.py b/app.py\n"
+                    "--- a/app.py\n"
+                    "+++ b/app.py\n"
+                    "@@ -0,0 +1,2 @@\n"
+                    "+prefix" + separator + "shell=True\n"
+                    "+next\n"
+                )
+                self.assertEqual(
+                    parse_unified_diff(sample, ("app.py",)),
+                    (AddedLine("app.py", 1, "prefix" + separator + "shell=True"),
+                     AddedLine("app.py", 2, "next")),
+                )
+
     def test_deletions_ignored(self):
         sample = "diff --git a/a.py b/a.py\n--- a/a.py\n+++ /dev/null\n@@ -1 +0,0 @@\n-hi\n"
         self.assertEqual(parse_unified_diff(sample), ())
@@ -139,6 +156,22 @@ class GitIntegrationTests(unittest.TestCase):
         matches = {f["path"] for f in report["findings"] if f["rule_id"] == "PY001"}
         self.assertEqual(matches, set(filenames))
         self.assertTrue(set(filenames).issubset(set(report["changed_paths"])))
+
+    def test_valid_source_unicode_separator_does_not_hide_static_finding(self):
+        path = "unicode_separator.py"
+        # U+2028 is legal inside this Python string literal, but splitlines()
+        # used to lose the rule after it when parsing the Git patch.
+        (self.repo / path).write_text(
+            'print("hello\u2028world"); subprocess.run("echo", shell=True)\n',
+            encoding="utf-8",
+        )
+        self.git("add", "--", path)
+        self.git("commit", "-qm", "unicode separator in source line")
+        result = review(self.repo, "HEAD~1", "HEAD")
+        self.assertTrue(any(
+            f["rule_id"] == "PY001" and f["path"] == path and f["line"] == 1
+            for f in result["findings"]
+        ))
 
     def test_rev_argument_rejected(self):
         with self.assertRaises(GitReviewError):

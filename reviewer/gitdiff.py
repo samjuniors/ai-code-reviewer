@@ -63,7 +63,10 @@ def parse_unified_diff(text: str, changed_paths: tuple[str, ...] | None = None) 
     path: str | None = None
     new_line: int | None = None
     section = 0
-    for line in text.splitlines():
+    # Git patch records are LF-delimited. str.splitlines() also splits source
+    # content at U+0085/U+2028/U+2029, vertical tab and embedded CR, which
+    # can make an added line disappear or corrupt subsequent line numbers.
+    for line in text.split("\n"):
         if line.startswith("diff --git "):
             new_line = None
             if changed_paths is None:

@@ -55,6 +55,19 @@ class WorktreeTests(unittest.TestCase):
                             for f in report["findings"]))
         self.assertIn(path, report["changed_paths"])
 
+    def test_staged_unicode_separator_does_not_hide_static_finding(self):
+        path = "unicode_separator_staged.py"
+        (self.repo / path).write_text(
+            'print("hello\u2028world"); requests.get("x", verify=False)\n',
+            encoding="utf-8",
+        )
+        self.git("add", "--", path)
+        report = review_worktree(self.repo, "staged")
+        self.assertTrue(any(
+            f["rule_id"] == "PY002" and f["path"] == path and f["line"] == 1
+            for f in report["findings"]
+        ))
+
     def test_bad_scope_blocked(self):
         with self.assertRaises(Exception):
             review_worktree(self.repo, "remote")
