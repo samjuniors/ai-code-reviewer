@@ -1,5 +1,7 @@
 # Use AI Code Reviewer with Orbit, Codex, Claude Code or Antigravity
 
+> **Development-agent handoff vs product MCP:** The documents [AGENTS.md](../AGENTS.md), [CLAUDE.md](../CLAUDE.md) and [HANDOFF.md](../docs/HANDOFF.md) preserve work between ChatGPT and Claude Code. The MCP configurations **below** are for dogfooding the reviewer tool in a coding host; they are optional and do not automatically restore agent memory or authorize model uploads.
+
 **Development-stage, manual setup only.** A disposable Windows Codex session
 has successfully invoked reviewer MCP tools; a synthetic Codex + Orbit
 Core v0.31.0 session also passed a preview/checkpoint readback. This is not

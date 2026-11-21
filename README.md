@@ -1,5 +1,7 @@
 # Samjuniors AI Code Reviewer
 
+> **Agent continuity (2026-11-21):** Start at [AGENTS.md](AGENTS.md), [Claude Code instructions](CLAUDE.md), and the [cross-agent handoff](docs/HANDOFF.md). The [dated machine-readable checkpoint](docs/HANDOFF_STATE.json) captures actual branch references, tests, blockers and next work. **Do not start from `main` and assume it contains the latest draft implementation.**
+
 **Independent, local-first code review for coding agents. Orbit is optional.**
 
 > **Status: private development / release candidate preparation — NOT PUBLIC,

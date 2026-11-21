@@ -1,0 +1,147 @@
+{
+  "schema_version": 1,
+  "recorded_date": "2026-11-21",
+  "timezone": "Asia/Kolkata",
+  "repository": "samjuniors/-ai-code-reviewer",
+  "visibility": "private",
+  "project": "AI Code Reviewer",
+  "release_status": "PRIVATE_DEVELOPMENT_NOT_PRODUCTION_READY",
+  "checkpoint_kind": "docs_only_snapshot_not_live_status",
+  "handoff_branch": "docs/portable-agent-handoff-20261121",
+  "source_base_branch": "feat/reviewer-agent-evidence",
+  "source_base_head_sha": "be720885b327eea92145571d7f012a3a92b98152",
+  "code_tested_ancestor_sha": "f5afe2e0e2423c5638db8f9eaf8831522a7d231b",
+  "branch_heads_observed": {
+    "feat/reviewer-quoted-path-hardening": "900e64aca67e645b6322fd8e8d046245a1c50f59",
+    "feat/reviewer-agent-evidence": "be720885b327eea92145571d7f012a3a92b98152"
+  },
+  "branch_divergence": "2026-11-21: PR10 is one commit ahead and five commits behind PR12 in GitHub compare; reconcile before claiming integrated.",
+  "draft_prs": [
+    {
+      "number": 2,
+      "branch": "dev/v0.1.0-local-reviewer"
+    },
+    {
+      "number": 4,
+      "branch": "dev/v0.1.0-agent-interop"
+    },
+    {
+      "number": 5,
+      "branch": "dev/v0.2.0-repair-ci-recovery"
+    },
+    {
+      "number": 7,
+      "branch": "dev/v0.3.0-push-pr-gates"
+    },
+    {
+      "number": 9,
+      "branch": "feat/review-evidence"
+    },
+    {
+      "number": 10,
+      "branch": "feat/reviewer-quoted-path-hardening"
+    },
+    {
+      "number": 11,
+      "branch": "feat/reviewer-public-beta-preflight"
+    },
+    {
+      "number": 12,
+      "branch": "feat/reviewer-agent-evidence"
+    }
+  ],
+  "verified_historical": [
+    {
+      "subject": "python_unittest",
+      "sha": "f5afe2e0e2423c5638db8f9eaf8831522a7d231b",
+      "platform": "Windows Python 3.12",
+      "discovered": 144,
+      "passed": 143,
+      "skipped": 1,
+      "failed": 0,
+      "status": "HISTORICAL_PASS_WITH_SKIP"
+    },
+    {
+      "subject": "fixture_metadata",
+      "count": 10,
+      "status": "HISTORICAL_PASS_NOT_SCORED"
+    },
+    {
+      "subject": "native_codex_synthetic_mcp",
+      "host_version": "0.166.0",
+      "status": "HISTORICAL_PASS_NOT_SEMANTIC_ACCURACY"
+    },
+    {
+      "subject": "packaging_wheel_sdist",
+      "status": "HISTORICAL_PASS_UNPUBLISHED"
+    }
+  ],
+  "blockers": [
+    {
+      "id": "actions_account",
+      "status": "BLOCKED_OWNER",
+      "note": "GitHub annotation: recent payments failed or spending limit insufficient. Runner never started; resolve billing then rerun.",
+      "issue": 1,
+      "run_id": 44273955874
+    },
+    {
+      "id": "claude_native",
+      "status": "NOT_VERIFIED",
+      "note": "CLI v2.1.307 attempt reached model API retries but no completed MCP tool call."
+    },
+    {
+      "id": "antigravity_native",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "public_license",
+      "status": "BLOCKED_OWNER"
+    },
+    {
+      "id": "semantics_benchmarks_security_release",
+      "status": "NOT_VERIFIED"
+    }
+  ],
+  "tests_run_for_this_handoff_commit": [],
+  "next_tasks": [
+    {
+      "priority": "P0",
+      "task": "Verify live PR10/PR12 diff and non-destructively integrate PR10 extra quoted-path hardening into current top feature line",
+      "owner": "incoming_agent",
+      "state": "OPEN"
+    },
+    {
+      "priority": "P0",
+      "task": "Run full local fixtures and unit suite on new integrated code, pin exact SHA and platform",
+      "owner": "incoming_agent",
+      "state": "OPEN"
+    },
+    {
+      "priority": "P0",
+      "task": "Owner resolves GitHub Actions account payment/cap restriction; verify runner and real job steps on rerun",
+      "owner": "owner_then_agent",
+      "state": "BLOCKED"
+    },
+    {
+      "priority": "P1",
+      "task": "Synthetic native Claude and Antigravity MCP acceptance within authorized isolated roots",
+      "owner": "incoming_agent",
+      "state": "OPEN"
+    },
+    {
+      "priority": "P1",
+      "task": "Scored benchmark, safe PR integration, verified repairs, license and security approvals",
+      "owner": "owner_and_team",
+      "state": "NOT_STARTED"
+    }
+  ],
+  "explicit_denials": [
+    "Do not merge draft PRs, force-push, tag, publish, change visibility or release.",
+    "Do not change billing, stored secrets, licenses or external service permissions.",
+    "Do not upload private source to external model providers or incur costs without owner consent.",
+    "Do not equate static/grounded findings with semantic correctness or PR approval."
+  ],
+  "worktree_status": "NOT_APPLICABLE_REMOTE_GITHUB_DOCS_CHANGE",
+  "checkpoint_owner": "agent_neutral",
+  "required_before_resuming": "Read AGENTS.md and docs/HANDOFF.md; compare current HEAD, PR heads and working tree with this dated snapshot; update checkpoint after changes."
+}

@@ -1,5 +1,7 @@
 # Orbit planning / agent handoff
 
+> **Agent-neutral continuation:** Orbit is optional; this file records historical Orbit-specific milestones. For ChatGPT ↔ Claude Code ↔ Codex handoffs, use [AGENTS.md](../AGENTS.md), [HANDOFF.md](HANDOFF.md), [CHECKPOINT_PROTOCOL.md](CHECKPOINT_PROTOCOL.md) and [HANDOFF_STATE.json](HANDOFF_STATE.json). These do not grant Orbit write permissions or reviewer acceptance.
+
 **Project:** Independent AI Code Reviewer (working title).
 **Stage:** Active pre-release development and competitive validation. **Authorization:** Owner approved starting development. Paid model calls, external source uploads, native-agent invocation, merging and releases still require appropriate consent/evidence.
 

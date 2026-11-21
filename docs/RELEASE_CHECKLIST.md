@@ -1,5 +1,7 @@
 # Public release gate — AI Code Reviewer
 
+> **2026-11-21 checkpoint:** The product remains PRIVATE / NOT READY. Cross-agent continuation is in [HANDOFF.md](HANDOFF.md) and [VERIFICATION.md](VERIFICATION.md). The latest PR #10 quoted-path commit diverges from PR #12 and requires safe reconciliation + retesting. This docs-only checkpoint does not clear any launch gates.
+
 **Decision: BLOCKED.** This file records launch criteria, not consent to
 change visibility or publish. The repository's primary product is currently
 a narrow static checker with experimental, opt-in local AI support. It is

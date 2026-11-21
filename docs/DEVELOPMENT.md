@@ -1,5 +1,7 @@
 # Development checkpoint — v0.1 local reviewer
 
+> **Historical v0.1 checkpoint.** This document describes an earlier development phase, not the current code head. For current draft PR #12, independent agent review evidence, GitHub Actions billing blockage and what to do next, read [the latest handoff](HANDOFF.md), [verification matrix](VERIFICATION.md) and [dated state](HANDOFF_STATE.json). Do not interpret below's older NOT_RUN flags as overriding later verified synthetic tests.
+
 **Branch:** dev/v0.1.0-local-reviewer. Keep separate from main pending review; do not merge without acceptance.
 
 ## Implemented

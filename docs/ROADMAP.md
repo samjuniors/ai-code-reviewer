@@ -1,5 +1,7 @@
 # Roadmap — bounded v0.1 development and validation gates
 
+> **Current checkpoint (2026-11-21):** The dated [cross-agent handoff](HANDOFF.md) and [verification index](VERIFICATION.md) supersede historical status statements below when they conflict. In particular the private GitHub Actions *runner-scheduling* problem is traced to a billing/payment-or-spending-limit annotation; it is not an unknown code/test failure. PR #10 has a subsequent divergent change not yet carried into PR #12's head; see [state](HANDOFF_STATE.json).
+
 This is a proposal, **not** a scheduled delivery plan. No release has been produced.
 
 ## R0 — research foundation (previous)
