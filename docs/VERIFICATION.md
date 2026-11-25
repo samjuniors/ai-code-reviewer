@@ -19,7 +19,7 @@
 | Optional Orbit MCP | Synthetic Codex + Orbit Core 0.31.0 dual-server checkpoint preview and authorized synthetic save/readback | Reviewer does not write Orbit state or approve work | HISTORICAL PASS |
 | Native Claude | Claude Code 2.1.307 attempted 2026-11-19; no completed reviewer MCP call | API retries prevented a completed result | NOT VERIFIED |
 | Native Antigravity | No verified completed native handshake/tool results | — | NOT RUN |
-| Latest GitHub Actions hosted validation | Latest observed run #45564520196 is for prior code commit de411ee; runner_id=0, empty runner name, 0 steps. No run observed for current head 3d26a08 | Hosted test execution at current head is unverified; prior run failed before runner assignment | BLOCKED — OWNER / GITHUB |
+| Latest GitHub Actions hosted validation | Run #45565669782 for current code commit 3d26a08; runner_id=0, empty runner name, 0 steps | Workflow failed before runner assignment; no hosted test step executed | BLOCKED — OWNER / GITHUB |
 | Billing evidence | Run #44273955874 annotation explicitly says recent payments failed OR spending limit needs to be increased | Identifies a billing/spend restriction class, not which subcause; latest run still needs owner-side verification | OWNER ACTION |
 | Release preflight | py -3.12 tools/release_preflight.py returned exit 3, status BLOCKED | publishable_version=false, license_selected=false; external gates remain unverified | BLOCKED — OWNER DECISIONS |
 | Benchmark scoring / production PR bot / real model quality | No approved scored runs or production integration evidence | Accuracy, false positives, provider cost/privacy and authenticated PR permissions | NOT RUN / NOT VERIFIED |

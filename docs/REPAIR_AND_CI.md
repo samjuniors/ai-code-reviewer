@@ -87,7 +87,7 @@ contain a shell-execution or model-upload MCP tool.
 
 ## Known GitHub CI blocker
 
-The latest observed PR validation run #45564520196, for prior code commit de411ee, failed before runner assignment: the metadata job has runner_id=0, an empty runner name and **zero executed steps**. No run is currently observed for code head 3d26a08. The job-log asset is unavailable, so there is no hosted test evidence for the current head. Do not edit application code or weaken workflow permissions to treat the prior run as a test failure.
+The latest PR validation run #45565669782, for current code commit 3d26a08, failed before runner assignment: the metadata job has runner_id=0, an empty runner name and **zero executed steps**. The job-log asset is unavailable; no hosted test step ran. Do not edit application code or weaken workflow permissions to treat it as a test failure.
 
 Earlier run #44273955874 carried a GitHub annotation stating that recent account payments had failed **or** the spending limit needed to be increased. This establishes a billing/payment-or-spend-cap restriction class for that run, but does not identify which subcause applies. The owner must inspect the paying account's Billing & plans, payment status, Actions usage and spending cap. See ACTIONS_RUNNER_RECOVERY.md and issue #1.
 

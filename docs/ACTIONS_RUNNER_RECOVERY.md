@@ -67,7 +67,7 @@ for the original and comparative runner evidence.
 
 ## Follow-up evidence — 25 November 2026
 
-The newest observed run #45564520196, on prior commit de411eebe6b3bf62cdf5005297e001c9ab326916, again failed before runner assignment. Its metadata job reports runner_id=0, an empty runner name and **zero steps**. The job-log download is unavailable; no application test ran and no new root-cause annotation was available for this run. The preceding runs #45562116366 and #45555633347 had the same no-runner/no-step outcome. No run is currently observed for code head 3d26a08056890c79cdc6feb4c745cecb6071256d.
+The newest run #45565669782, on current commit 3d26a08056890c79cdc6feb4c745cecb6071256d, again failed before runner assignment. Its metadata job reports runner_id=0, an empty runner name and **zero steps**. The job-log download is unavailable; no application test ran and no new root-cause annotation was available for this run. The preceding runs #45564520196, #45562116366 and #45555633347 had the same no-runner/no-step outcome.
 
 The earlier run #44273955874 annotation explicitly identified failed account payments **or** an insufficient spending limit as the reason that job was not started. The owner must inspect the actual paying account and determine which condition applies. Do not assume the newer run has been fixed, and do not change workflow permissions or run untrusted code to bypass the restriction.
 

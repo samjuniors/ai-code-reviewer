@@ -51,7 +51,7 @@ No draft PR has been merged into main. No release, public visibility change, tag
 The single skip is the symlink-boundary test because the Windows test user lacks symlink creation permission. The fixture validator checks pinned metadata/integrity only; it is not an accuracy benchmark. These are local Windows results, not hosted CI.
 
 - Release preflight is intentionally BLOCKED with exit code 3 because publishable_version=false and license_selected=false. External release gates are not verified.
-- Latest observed hosted Actions run #45564520196 is for prior code commit de411ee and failed before runner assignment: runner_id=0, empty runner name, zero steps. No run is currently observed for code head 3d26a08; hosted CI for that head is unverified.
+- Latest hosted Actions run #45565669782, for current code commit 3d26a08, failed before runner assignment: runner_id=0, empty runner name, zero steps. The workflow executed no hosted test step.
 - Earlier run #44273955874 had a GitHub annotation stating that recent account payments had failed OR the spending limit needed to be increased. Owner must inspect billing; the specific subcause is not known from that annotation.
 - Native Claude Code 2.1.307 acceptance remains NOT VERIFIED (the prior attempt did not complete an MCP tool call). Antigravity acceptance is NOT RUN.
 - No real model quality benchmark, Linux/macOS test matrix, independent security review or public/commercial release signoff exists.

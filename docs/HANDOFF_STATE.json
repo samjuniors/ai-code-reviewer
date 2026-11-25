@@ -86,9 +86,9 @@
     {
       "id": "actions_account",
       "status": "BLOCKED_OWNER",
-      "note": "Latest observed run 45564520196 is for prior commit de411ee and failed before runner assignment: runner_id=0, empty runner name, zero steps. No run is observed for current code head 3d26a08. Earlier run 44273955874 explicitly cited failed payments or insufficient spending cap; owner must determine the actual subcause.",
+      "note": "Latest run 45565669782 for current code head 3d26a08 failed before runner assignment: runner_id=0, empty runner name, zero steps. No hosted test ran. Earlier run 44273955874 explicitly cited failed payments or insufficient spending cap; owner must determine the actual account subcause.",
       "issue": 1,
-      "run_id": 45564520196,
+      "run_id": 45565669782,
       "prior_evidence_run_id": 44273955874
     },
     {
@@ -343,15 +343,14 @@
     }
   ],
   "latest_ci_run": {
-    "run_id": 45564520196,
-    "commit": "de411eebe6b3bf62cdf5005297e001c9ab326916",
+    "run_id": 45565669782,
+    "commit": "3d26a08056890c79cdc6feb4c745cecb6071256d",
     "conclusion": "failure_before_runner",
     "runner_id": 0,
     "runner_name": "",
     "steps": 0,
     "current_head": "3d26a08056890c79cdc6feb4c745cecb6071256d",
-    "current_head_ci_status": "NO_RUN_OBSERVED",
-    "url": "https://github.com/samjuniors/-ai-code-reviewer/actions/runs/45564520196"
-  },
-  "current_code_head_without_ci_run": "3d26a08056890c79cdc6feb4c745cecb6071256d"
+    "current_head_ci_status": "RUN_FAILED_BEFORE_RUNNER",
+    "url": "https://github.com/samjuniors/-ai-code-reviewer/actions/runs/45565669782"
+  }
 }

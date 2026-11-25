@@ -1,6 +1,6 @@
 # Roadmap — bounded v0.1 development and validation gates
 
-> **Current checkpoint (2026-11-25):** PR #12 now includes Unicode parser hardening, bounded Git output, deterministic Ollama redirect tests, provider-token detection and safe nested-JSON handling across MCP and CLI inputs. The 152-test Windows suite passes on Python 3.11.15, 3.12.10 and 3.14.5 (151 pass, 1 symlink skip). Latest observed Actions run #45564520196 is for prior head de411ee and failed before runner assignment; no run is yet observed for 3d26a08. Release preflight remains blocked on version/license.
+> **Current checkpoint (2026-11-25):** PR #12 now includes Unicode parser hardening, bounded Git output, deterministic Ollama redirect tests, provider-token detection and safe nested-JSON handling across MCP and CLI inputs. The 152-test Windows suite passes on Python 3.11.15, 3.12.10 and 3.14.5 (151 pass, 1 symlink skip). Latest Actions run #45565669782 for current head 3d26a08 failed before runner assignment (runner_id=0, zero steps). Release preflight remains blocked on version/license.
 
 This is a proposal, **not** a scheduled delivery plan. No release has been produced.
 
@@ -139,5 +139,5 @@ not CodeRabbit-parity or a measured AI reviewer accuracy gain. Refer to
 - [x] SEC001 now shares known GitHub fine-grained/legacy and OpenAI `sk-` token patterns with the AI-input safety gate; source text is withheld and regression-tested. This is not comprehensive secret scanning.
 - [x] MCP stdio converts a nested-JSON parser RecursionError into a bounded parse error and continues serving subsequent requests; regression tested across Python 3.11/3.12/3.14.
 - [x] Policy, CI-triage and saved-review JSON loaders now sanitize recursion-depth failures rather than exposing CLI tracebacks.
-- [ ] Latest observed hosted run #45564520196 (prior head de411ee) remains blocked before runner assignment (runner_id=0, zero steps); no run is observed yet for current head 3d26a08. Owner billing/spending inspection and a real rerun are required.
+- [ ] Hosted Actions run #45565669782 for current head 3d26a08 failed before runner assignment (runner_id=0, zero steps); owner billing/spending inspection and a real rerun are required.
 - [ ] Native Claude/Antigravity acceptance, Linux/macOS matrix, real-model accuracy benchmark, independent security/privacy review and owner license/version decisions remain open.
