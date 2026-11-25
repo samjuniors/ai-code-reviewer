@@ -42,9 +42,16 @@ def _post_local(payload: dict[str, Any], timeout: int) -> dict[str, Any]:
     except OllamaError:
         raise
     except urllib.error.HTTPError as exc:
+        # HTTPError owns the response body; close it on every path.
+        # Python 3.14 warns about implicit cleanup if this is left open.
+        code = exc.code
+        try:
+            exc.close()
+        except Exception:
+            pass
         # Some urllib/Python paths surface a rejected 3xx as HTTPError.
         # Never collapse this security boundary into an availability error.
-        if 300 <= exc.code < 400:
+        if isinstance(code, int) and 300 <= code < 400:
             raise OllamaError("redirect_denied") from None
         raise OllamaError("local_model_unavailable") from None
     except (OSError, urllib.error.URLError, ValueError):

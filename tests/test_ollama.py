@@ -1,5 +1,6 @@
 """Fake transport tests; no real loopback HTTP or models."""
 from __future__ import annotations
+import io
 import json
 import subprocess
 import tempfile
@@ -65,14 +66,20 @@ class LocalAdapterTests(unittest.TestCase):
             server.server_close()
             thread.join(timeout=5)
 
-    def test_http_error_redirect_is_still_denied(self):
+    def test_http_error_redirect_is_still_denied_and_closed(self):
+        response_body = io.BytesIO(b"redirect response")
+        redirect = urllib.error.HTTPError(
+            ENDPOINT, 302, "redirect", {}, response_body,
+        )
+
         class HTTPErrorOpener:
             def open(self, request, timeout):
-                raise urllib.error.HTTPError(request.full_url, 302, "redirect", {}, None)
+                raise redirect
 
         with patch("reviewer.ollama.urllib.request.build_opener", return_value=HTTPErrorOpener()):
             with self.assertRaisesRegex(OllamaError, "redirect_denied"):
                 _post_local({"model": "gemma4", "prompt": "test"}, timeout=5)
+        self.assertTrue(response_body.closed)
 
     def test_fixed_loopback_endpoint(self):
         self.assertEqual(ENDPOINT, "http://127.0.0.1:11434/api/generate")
