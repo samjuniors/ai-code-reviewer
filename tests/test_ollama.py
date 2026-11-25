@@ -5,6 +5,7 @@ import json
 import subprocess
 import tempfile
 import urllib.error
+import urllib.request
 import unittest
 from pathlib import Path
 from contextlib import redirect_stdout, redirect_stderr
@@ -12,7 +13,7 @@ from io import StringIO
 from unittest.mock import patch
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from threading import Thread
-from reviewer.ollama import _post_local
+from reviewer.ollama import _post_local, _NoRedirect
 from reviewer.ollama import LocalOllamaBackend, OllamaError, ENDPOINT
 from reviewer.experiment import prepare_packet, run_experiment
 from reviewer.cli import main
@@ -46,25 +47,32 @@ class LocalAdapterTests(unittest.TestCase):
             server.server_close()
             thread.join(timeout=5)
 
-    def test_redirect_is_rejected_without_following(self):
-        class Handler(BaseHTTPRequestHandler):
-            def do_POST(self):
-                self.send_response(302)
-                self.send_header("Location", "https://example.com/upload")
-                self.end_headers()
-            def log_message(self, *args):
-                pass
-        server = HTTPServer(("127.0.0.1", 0), Handler)
-        thread = Thread(target=server.serve_forever, daemon=True)
-        thread.start()
-        try:
-            with patch("reviewer.ollama.ENDPOINT", f"http://127.0.0.1:{server.server_address[1]}/api/generate"):
-                with self.assertRaisesRegex(OllamaError, "redirect_denied"):
-                    _post_local({"model": "gemma4", "prompt": "test"}, timeout=5)
-        finally:
-            server.shutdown()
-            server.server_close()
-            thread.join(timeout=5)
+    def test_redirect_handler_rejects_remote_destination(self):
+        handler = _NoRedirect()
+        request = urllib.request.Request(ENDPOINT)
+        with self.assertRaisesRegex(OllamaError, "redirect_denied"):
+            handler.redirect_request(
+                request, io.BytesIO(), 302, "redirect", {},
+                "https://example.com/upload",
+            )
+
+    def test_post_local_uses_proxyless_no_redirect_opener(self):
+        class RejectingOpener:
+            def open(self, request, timeout):
+                raise OllamaError("redirect_denied")
+
+        with patch(
+            "reviewer.ollama.urllib.request.build_opener",
+            return_value=RejectingOpener(),
+        ) as build:
+            with self.assertRaisesRegex(OllamaError, "redirect_denied"):
+                _post_local({"model": "gemma4", "prompt": "test"}, timeout=5)
+
+        self.assertEqual(len(build.call_args.args), 2)
+        proxy_handler, redirect_handler = build.call_args.args
+        self.assertIsInstance(proxy_handler, urllib.request.ProxyHandler)
+        self.assertEqual(proxy_handler.proxies, {})
+        self.assertIsInstance(redirect_handler, _NoRedirect)
 
     def test_http_error_redirect_is_still_denied_and_closed(self):
         response_body = io.BytesIO(b"redirect response")
