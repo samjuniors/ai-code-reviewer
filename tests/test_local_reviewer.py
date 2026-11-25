@@ -123,6 +123,26 @@ class GitIntegrationTests(unittest.TestCase):
         self.assertFalse(r["acceptance_criteria_verified"])
         self.assertNotIn("AKIA1234567890ABCDEF", json.dumps(r))
 
+    def test_known_provider_tokens_are_flagged_without_echoing_values(self):
+        tokens = (
+            "github_pat_" + "A" * 25,
+            "ghp_" + "B" * 30,
+            "sk-proj-" + "C" * 24,
+        )
+        placeholders = ("github_pat_example", "sk-short")
+        lines = [f"TOKEN_{i} = {token!r}" for i, token in enumerate(tokens, 1)]
+        lines.extend(f"PLACEHOLDER_{i} = {value!r}" for i, value in enumerate(placeholders, 1))
+        path = "credentials.py"
+        (self.repo / path).write_text("\n".join(lines) + "\n", encoding="utf-8")
+        self.git("add", "--", path)
+        self.git("commit", "-qm", "credential pattern fixtures")
+        report = review(self.repo, "HEAD~1", "HEAD")
+        findings = [item for item in report["findings"] if item["rule_id"] == "SEC001"]
+        self.assertEqual([item["line"] for item in findings], [1, 2, 3])
+        serialized = json.dumps(report)
+        for token in tokens:
+            self.assertNotIn(token, serialized)
+
     def test_empty_diff_rejected(self):
         with self.assertRaises(GitReviewError):
             review(self.repo, "HEAD", "HEAD")

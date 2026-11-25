@@ -7,23 +7,18 @@ from __future__ import annotations
 
 import hashlib
 import json
-import re
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Literal, Protocol
 
 from .gitdiff import GitReviewError, _git, snapshot
 from .policy import TaskPolicy
-from .rules import AWS_ID, PRIVATE_KEY
+from .rules import AWS_ID, MORE_SECRETS, PRIVATE_KEY
 
 DEFAULT_MAX_CHARS = 16_000
 MAX_ALLOWED_CHARS = 60_000
 MAX_RESPONSE_CHARS = 24_000
 
-# These are defense-in-depth checks, not proof that source is free of secrets.
-MORE_SECRETS = re.compile(
-    r"(?:github_pat_[A-Za-z0-9_]{20,}|gh[opurs]_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9_-]{20,})"
-)
 ROLE_PROMPTS = {
     "contextual": (
         "You are a skeptical software reviewer evaluating the requested task and its Git change. "

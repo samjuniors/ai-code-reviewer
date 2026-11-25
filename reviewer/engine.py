@@ -37,5 +37,6 @@ def review(repo: Path, base: str, head: str, policy: TaskPolicy | None = None,
             "No AI model, tests, commands from the repository, or untrusted code were executed.",
             "No findings does not imply safe code or fulfilled task requirements.",
             "Only added text lines are checked by static rules; binary changes are not analyzed.",
+            "Credential checks recognize selected high-confidence token formats and are not exhaustive.",
         ],
     }

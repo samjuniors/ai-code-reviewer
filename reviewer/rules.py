@@ -6,6 +6,10 @@ from .model import Finding
 
 PRIVATE_KEY = re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH |DSA |ENCRYPTED )?PRIVATE KEY-----")
 AWS_ID = re.compile(r"\b(?:AKIA|ASIA)[0-9A-Z]{16}\b")
+# High-confidence provider token shapes; deliberately not a generic secret heuristic.
+MORE_SECRETS = re.compile(
+    r"(?:github_pat_[A-Za-z0-9_]{20,}|gh[opurs]_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9_-]{20,})"
+)
 SHELL_TRUE = re.compile(r"\bshell\s*=\s*True\b")
 VERIFY_FALSE = re.compile(r"\bverify\s*=\s*False\b")
 
@@ -13,7 +17,7 @@ def check_added_lines(changes: DiffSnapshot) -> list[Finding]:
     findings: list[Finding] = []
     for added in changes.added_lines:
         matches: list[tuple[str, str, str]] = []
-        if PRIVATE_KEY.search(added.text) or AWS_ID.search(added.text):
+        if PRIVATE_KEY.search(added.text) or AWS_ID.search(added.text) or MORE_SECRETS.search(added.text):
             matches.append(("SEC001", "high", "Possible credential or private-key material added"))
         if added.path.endswith(".py") and SHELL_TRUE.search(added.text):
             matches.append(("PY001", "medium", "Python shell=True requires command-injection review"))
