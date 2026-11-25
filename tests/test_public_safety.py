@@ -142,6 +142,20 @@ class SafeErrorsTests(unittest.TestCase):
         self.assertNotIn("src/[s]ecret.py", data)
         self.assertIn("pattern withheld", data)
 
+    def test_deeply_nested_json_files_are_sanitized(self):
+        path = self.root / "deep.json"
+        path.write_text("[" * 10_000 + "0" + "]" * 10_000, encoding="utf-8")
+        commands = (
+            ["review", "--repo", str(self.root), "--policy", str(path)],
+            ["ci-triage", "--input", str(path)],
+            ["fix-plan", "--review", str(path)],
+        )
+        for args in commands:
+            errors = io.StringIO()
+            with self.subTest(command=args[0]), redirect_stderr(errors):
+                self.assertEqual(main(args), 2)
+                self.assertNotIn("Traceback", errors.getvalue())
+
 
 if __name__ == "__main__":
     unittest.main()

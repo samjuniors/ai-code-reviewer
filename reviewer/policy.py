@@ -32,7 +32,7 @@ def load_policy(path: Path) -> TaskPolicy:
         if path.stat().st_size > 64_000:
             raise PolicyError("task policy exceeds 64KB")
         data = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, ValueError, UnicodeError):
+    except (OSError, ValueError, UnicodeError, RecursionError):
         # Filesystem errors can echo private paths or injected filenames.
         raise PolicyError("INVALID_TASK_POLICY") from None
     if not isinstance(data, dict):

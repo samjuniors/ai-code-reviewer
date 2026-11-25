@@ -101,6 +101,6 @@ def diagnose_ci_file(path: Path) -> dict[str, Any]:
         raise ValueError("CI_INPUT_TOO_LARGE")
     try:
         record = json.loads(data)
-    except (UnicodeError, ValueError):
+    except (UnicodeError, ValueError, RecursionError):
         raise ValueError("INVALID_CI_INPUT_JSON") from None
     return diagnose_ci(record, digest=hashlib.sha256(data).hexdigest())
