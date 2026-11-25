@@ -4,6 +4,7 @@ import hashlib
 import re
 import subprocess
 import tempfile
+import threading
 from dataclasses import dataclass
 from pathlib import Path
 from .model import AddedLine
@@ -24,21 +25,75 @@ class DiffSnapshot:
     diff_bytes: int
 
 def _git(repo: Path, *args: str, max_bytes: int = MAX_DIFF_BYTES) -> bytes:
-    """Spool output to disk rather than buffering an unlimited diff in memory."""
+    """Spool Git output to disk while enforcing the byte cap during production."""
+    if type(max_bytes) is not int or max_bytes < 1:
+        raise GitReviewError("invalid Git output limit")
+    command = ["git", "-C", str(repo), *args]
     try:
         with tempfile.TemporaryFile() as temp:
-            p = subprocess.run(
-                ["git", "-C", str(repo), *args],
-                # Neither retain nor buffer untrusted Git diagnostics.
-                stdout=temp, stderr=subprocess.DEVNULL, timeout=40, check=False,
+            process = subprocess.Popen(
+                command,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.DEVNULL,
             )
-            if p.returncode:
-                # Git stderr may include attacker-controlled ref names, file
-                # paths, configuration values or credentials. Never surface it.
+            if process.stdout is None:
+                process.kill()
+                process.wait()
+                raise GitReviewError("GIT_OUTPUT_PIPE_UNAVAILABLE")
+
+            output_exceeded = threading.Event()
+            output_failed = threading.Event()
+
+            def spool_output() -> None:
+                try:
+                    while True:
+                        chunk = process.stdout.read1(64 * 1024)
+                        if not chunk:
+                            break
+                        if temp.tell() + len(chunk) > max_bytes:
+                            output_exceeded.set()
+                            try:
+                                process.kill()
+                            except OSError:
+                                pass
+                            break
+                        temp.write(chunk)
+                except Exception:
+                    # Do not expose pipe, disk or source details from this worker.
+                    output_failed.set()
+                    try:
+                        process.kill()
+                    except OSError:
+                        pass
+                finally:
+                    try:
+                        process.stdout.close()
+                    except OSError:
+                        pass
+
+            reader = threading.Thread(
+                target=spool_output, name="aicode-git-output", daemon=True,
+            )
+            reader.start()
+            try:
+                return_code = process.wait(timeout=40)
+            except subprocess.TimeoutExpired:
+                try:
+                    process.kill()
+                except OSError:
+                    pass
+                process.wait()
+                reader.join()
+                raise GitReviewError("git command timed out") from None
+
+            reader.join()
+            if output_exceeded.is_set():
+                raise GitReviewError(f"Git output exceeds limit ({max_bytes} bytes)")
+            if output_failed.is_set():
+                raise GitReviewError("GIT_OUTPUT_SPOOL_FAILED")
+            if return_code:
+                # Git stderr may include attacker-controlled refs, paths or credentials.
                 raise GitReviewError("GIT_COMMAND_FAILED")
-            size = temp.tell()
-            if size > max_bytes:
-                raise GitReviewError(f"Git output ({size} bytes) exceeds limit ({max_bytes} bytes)")
             temp.seek(0)
             return temp.read()
     except FileNotFoundError as exc:

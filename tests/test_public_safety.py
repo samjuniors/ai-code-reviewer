@@ -42,12 +42,78 @@ class SafeErrorsTests(unittest.TestCase):
         self.assertNotIn(marker, errors.getvalue())
 
     def test_git_stderr_is_never_buffered_or_returned(self):
-        fake = subprocess.CompletedProcess(args=[], returncode=128,
-                                           stdout=b"", stderr=b"private-token")
-        with patch("reviewer.gitdiff.subprocess.run", return_value=fake) as call:
+        class EmptyPipe:
+            def read1(self, size):
+                return b""
+            def close(self):
+                pass
+
+        class FailedProcess:
+            stdout = EmptyPipe()
+            def wait(self, timeout=None):
+                return 128
+            def kill(self):
+                pass
+
+        with patch("reviewer.gitdiff.subprocess.Popen", return_value=FailedProcess()) as call:
             with self.assertRaisesRegex(GitReviewError, "^GIT_COMMAND_FAILED$"):
                 _git(self.root, "rev-parse", "--verify", "invalid")
         self.assertEqual(call.call_args.kwargs["stderr"], subprocess.DEVNULL)
+        self.assertEqual(call.call_args.kwargs["stdout"], subprocess.PIPE)
+
+    def test_git_output_limit_kills_producer_before_spooling_over_cap(self):
+        class ChunkedPipe:
+            def __init__(self):
+                self.chunks = [b"12345678", b"abcdefgh", b"must-not-be-read"]
+            def read1(self, size):
+                return self.chunks.pop(0) if self.chunks else b""
+            def close(self):
+                pass
+
+        class OversizedProcess:
+            def __init__(self):
+                self.stdout = ChunkedPipe()
+                self.killed = False
+            def wait(self, timeout=None):
+                return -9 if self.killed else 0
+            def kill(self):
+                self.killed = True
+
+        class TrackingTemp:
+            def __init__(self):
+                self.buffer = bytearray()
+                self.max_written = 0
+                self.position = 0
+            def write(self, data):
+                self.buffer.extend(data)
+                self.position = len(self.buffer)
+                self.max_written = max(self.max_written, self.position)
+                return len(data)
+            def tell(self):
+                return self.position
+            def seek(self, position):
+                self.position = position
+            def read(self):
+                return bytes(self.buffer[self.position:])
+            def __enter__(self):
+                return self
+            def __exit__(self, *args):
+                return False
+
+        process = OversizedProcess()
+        temp_files = []
+        def make_temp():
+            temp = TrackingTemp()
+            temp_files.append(temp)
+            return temp
+
+        with patch("reviewer.gitdiff.subprocess.Popen", return_value=process), \
+             patch("reviewer.gitdiff.tempfile.TemporaryFile", side_effect=make_temp):
+            with self.assertRaisesRegex(GitReviewError, "exceeds limit"):
+                _git(self.root, "diff", max_bytes=10)
+
+        self.assertTrue(process.killed)
+        self.assertLessEqual(temp_files[0].max_written, 10)
 
     def test_policy_invalid_json_and_private_name_do_not_echo(self):
         path = self.root / "PRIVATE_MARKER_DO_NOT_LOG_123.json"
