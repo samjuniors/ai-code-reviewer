@@ -191,7 +191,13 @@ class ExperimentTests(unittest.TestCase):
         self.assertEqual(report["findings"][0]["verification_status"], "unverified")
 
     def test_known_input_secret_blocks_packet_creation(self):
-        (self.path / "app.py").write_text("x=0\nAWS='AKIA1234567890ABCDEF'\n")
+        (self.path / "app.py").write_text(
+            "x=0\n"
+            "AWS='AKIA1234567890ABCDEF'\n"
+            "GITHUB='github_pat_" + "A" * 25 + "'\n"
+            "LEGACY_GITHUB='ghp_" + "B" * 30 + "'\n"
+            "OPENAI='sk-proj-" + "C" * 24 + "'\n"
+        )
         self.git("add", ".")
         self.git("commit", "-qm", "credential")
         with self.assertRaisesRegex(ExperimentBlocked, "detected_sensitive_material"):
