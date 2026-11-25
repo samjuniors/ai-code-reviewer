@@ -245,6 +245,20 @@ class MCPInteropTests(unittest.TestCase):
         serve(source, out, allowed_root=self.root)
         self.assertEqual(json.loads(out.getvalue())["error"]["message"], "Request too large")
 
+    def test_stdio_rejects_deeply_nested_json_and_keeps_serving(self):
+        deeply_nested = ("[" * 10_000 + "0" + "]" * 10_000 + "\n").encode()
+        valid_ping = (json.dumps({"jsonrpc": "2.0", "id": 9, "method": "ping"}) + "\n").encode()
+        source = io.BytesIO(deeply_nested + valid_ping)
+        output = io.StringIO()
+
+        serve(source, output, allowed_root=self.root)
+
+        responses = [json.loads(line) for line in output.getvalue().splitlines()]
+        self.assertEqual(len(responses), 2)
+        # CPython versions differ on how deeply nested JSON is parsed; either rejection is safe.
+        self.assertIn(responses[0]["error"]["message"], ("Parse error", "Invalid Request"))
+        self.assertEqual(responses[1]["result"], {})
+
 
 if __name__ == "__main__":
     unittest.main()
