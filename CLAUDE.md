@@ -1,26 +1,34 @@
 # Claude Code — project continuity
 
-**Begin with [AGENTS.md](AGENTS.md) and [docs/HANDOFF.md](docs/HANDOFF.md).**
-The canonical checkpoint is [docs/HANDOFF_STATE.json](docs/HANDOFF_STATE.json); verify all branch refs live before working. These documents are also used by ChatGPT and other agents.
+Start with AGENTS.md, then this file and docs/HANDOFF.md. The structured checkpoint is docs/HANDOFF_STATE.json. Verify live Git refs and worktree state before editing.
 
-## Initial Claude Code session
+## Current checkpoint — 2026-11-25
 
-- Open this repository on the approved machine or in an authorized development checkout. Run `git status --short`, `git branch --show-current`, `git rev-parse HEAD`, and `git log -5 --oneline --decorate`. Never assume the last conversation's branch is current.
-- The newest reviewed feature line was **draft PR #12** (`feat/reviewer-agent-evidence`), with docs at `be720885b327eea92145571d7f012a3a92b98152`; this docs-only handoff branch descends from it. Draft PR #10 subsequently advanced independently and now **diverges**; inspect and reconcile, do not blindly cherry-pick/merge or reset.
-- Read `docs/VERIFICATION.md` before reusing any test claim. Hosted GitHub Actions are not green; account billing/spend-limit scheduling is the known blocker.
-- The *reviewer* Claude MCP setup example at `integrations/claude/.mcp.json.example` is optional for dogfooding the product; it is not necessary to develop the source. Do not install that MCP or upload code without owner approval.
-- Preferred first bounded task: audit the one-commit PR #10 divergence against PR #12 and report a conflict-safe integration plan and exact tests. Follow with permitted implementation on a separate draft branch.
+- Private repository: samjuniors/-ai-code-reviewer.
+- Main feature branch / draft PR #12: feat/reviewer-agent-evidence, head 70b25f3f9c19e4473364db182fc816efe3b69b7f.
+- PR #10's unique Unicode parser fix is included in PR #12 as cherry-pick f80782d; do not re-integrate or reset it.
+- Latest change 70b25f3 closes rejected urllib HTTPError response bodies while preserving redirect denial.
+- Windows full suite: 147 tests, 146 passed, 1 symlink-permission skip on each of Python 3.11.15, 3.12.10 and 3.14.5. Python 3.14 was run with ResourceWarning treated as an error. Ten pinned fixture metadata records validated.
+- Hosted Actions run #45553375817 has runner_id=0 and zero steps. Earlier run #44273955874 explicitly reported a failed-payment-or-spending-limit scheduling restriction. Owner action is required.
+- Release preflight is BLOCKED: development version and owner-selected license remain unset. No production readiness.
+
+## Resume procedure
+
+1. Run git status --short, git branch --show-current, git rev-parse HEAD, git log -5 --oneline --decorate, and inspect other worktrees. Do not overwrite dirty state.
+2. Compare live PR #10/#11/#12/#13 refs to the checkpoint. The source fix from #10 is already present in #12; PR #10 remains a separate draft and its graph can still appear diverged because the fix was cherry-picked.
+3. Read docs/VERIFICATION.md, docs/REPAIR_AND_CI.md, docs/RELEASE_CHECKLIST.md, docs/PRIVACY.md and SECURITY.md before reusing claims.
+4. Next P0: wait for owner to resolve GitHub Actions billing/payment/spending restriction; then rerun workflow and verify a real runner and all steps. Do not modify billing or CI permissions as a workaround.
+5. Continue synthetic Claude Code/Antigravity MCP acceptance in isolated, permission-scoped repositories. Do not upload private source or change persistent MCP configuration without owner consent.
+6. Review product-quality gaps and benchmark design. No model call, private-source upload, paid spend, license change, merge, release or visibility change without explicit owner authorization.
 
 ## Safe local development commands
 
-```sh
-python tools/validate_fixtures.py
-python -m unittest discover -s tests -v
-python tools/release_preflight.py
-```
+- python tools/validate_fixtures.py
+- python -m unittest discover -s tests -v
+- python tools/release_preflight.py
 
-These run local checks; last known results are **historical**, not proof they pass in your checkout. Run with disposable fixtures and in a permitted environment. Release preflight is expected to block publication due to development version/licensing.
+Last verified Windows runtimes and results are in docs/VERIFICATION.md. Release preflight is expected to exit 3 until the version and license are selected. Local test success does not imply hosted CI success.
 
-## Closing a Claude session
+## Close the session
 
-Follow the checkpoint protocol in `docs/CHECKPOINT_PROTOCOL.md`. Include commit SHA, branch, PR stack, tested platform/commands/results, untested areas, decisions, blockers, exact next step and any allowed handoff message. Update the same repository checkpoint files that ChatGPT will read on return. **No model memory is a substitute for Git.**
+Follow docs/CHECKPOINT_PROTOCOL.md. Update the shared repository checkpoint before handing back to ChatGPT or another agent. Record exact SHA, tests, skips, CI, blockers, uncommitted state and next action. Do not rely on hidden conversation memory.

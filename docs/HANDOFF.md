@@ -1,54 +1,65 @@
 # Cross-agent development handoff — AI Code Reviewer
 
-**Checkpoint:** 2026-11-21 (Asia/Kolkata). **Project:** `samjuniors/-ai-code-reviewer` (private). **Stage:** pre-release development; **NOT public or production-ready**. This is a source-controlled, agent-neutral continuity packet for ChatGPT ↔ Claude Code ↔ Codex ↔ Antigravity; not a runtime memory database.
+**Checkpoint:** 2026-11-25 (Asia/Kolkata). **Repository:** samjuniors/-ai-code-reviewer (private). **Stage:** active pre-release development; **NOT production-ready**. Git commits and live PR metadata remain authoritative.
 
-## Read this first, in order
+## Read first
 
-1. [AGENTS.md](../AGENTS.md) (binding agent process) and [CLAUDE.md](../CLAUDE.md) (Claude convenience).
-2. [HANDOFF_STATE.json](HANDOFF_STATE.json) (machine-readable *dated* facts/refs) and [CHECKPOINT_PROTOCOL.md](CHECKPOINT_PROTOCOL.md).
-3. [Architecture](ARCHITECTURE.md), [roadmap](ROADMAP.md), [decisions](DECISIONS.md), [verification](VERIFICATION.md), [release gates](RELEASE_CHECKLIST.md), [privacy](PRIVACY.md) and [security](../SECURITY.md).
-4. Subsystem notes: [agent-finding evidence](AGENT_REVIEW_EVIDENCE.md), [CI/repair](REPAIR_AND_CI.md), [opt-in PR integration](PUSH_AND_PR.md), [Orbit boundary](ORBIT_HANDOFF.md), [native MCP setup](../integrations/README.md), and [benchmark/market](MARKET_VALIDATION.md).
+1. AGENTS.md and CLAUDE.md.
+2. docs/HANDOFF_STATE.json and docs/CHECKPOINT_PROTOCOL.md.
+3. docs/VERIFICATION.md, docs/DECISIONS.md, docs/ROADMAP.md, docs/RELEASE_CHECKLIST.md, docs/PRIVACY.md and SECURITY.md.
+4. AGENT_REVIEW_EVIDENCE.md, REPAIR_AND_CI.md, ACTIONS_RUNNER_RECOVERY.md, ORBIT_HANDOFF.md and integrations/README.md.
 
-## Current source topology (do not confuse default `main` with feature work)
+## Live branch and PR state (checked 2026-11-25)
 
-```text
-main
-  └─ dev/v0.1.0-local-reviewer     draft PR #2
-      └─ dev/v0.1.0-agent-interop  draft PR #4
-          └─ dev/v0.2.0-repair-ci-recovery    draft PR #5
-              └─ dev/v0.3.0-push-pr-gates    draft PR #7
-                  └─ feat/review-evidence    draft PR #9
-                      └─ feat/reviewer-quoted-path-hardening    draft PR #10
-                          └─ feat/reviewer-public-beta-preflight draft PR #11
-                              └─ feat/reviewer-agent-evidence   draft PR #12
-                                  └─ docs/portable-agent-handoff-20261121 (this docs branch)
-```
+- main: db36d5ea188fa01ac8d192041bc6dc2d4bc95956.
+- PR #10 feat/reviewer-quoted-path-hardening: head 900e64aca67e645b6322fd8e8d046245a1c50f59, draft/open.
+- PR #11 feat/reviewer-public-beta-preflight: head 01d08c142c38cfeb3d99b31fe3872d4676f56bad, draft/open.
+- PR #12 feat/reviewer-agent-evidence: head 70b25f3f9c19e4473364db182fc816efe3b69b7f, draft/open.
+- PR #13 docs/portable-agent-handoff-20261121: draft/open, based on PR #12. The docs branch is being advanced with merge commits so the handoff remains current.
 
-**Important topology qualification:** PR #10 was updated *after* PR #11/#12 diverged. As checked 2026-11-21, PR #10 head `900e64aca67e645b6322fd8e8d046245a1c50f59` and PR #12 head `be720885b327eea92145571d7f012a3a92b98152` are **diverged** (PR #10 has one commit absent from #12; PR #12 has five commits absent from #10). This diagram is the intended PR base stack, **not** a claim that latest heads are linear. Inspect live compares and resolve conflicts carefully. No existing draft PR has been merged into main as part of this handoff.
+**PR #10 / #12 history note:** The unique PR #10 Unicode source-line fix was applied to PR #12 as cherry-pick f80782d04d2dac9dbdf9389dbbcfdc236acfefd3. The code fix is present and tested in PR #12. The Git commit graphs remain distinct because it was cherry-picked; do not describe the code change as still missing, and do not force-push or reset either branch.
 
-## Product state — factual
+No draft PR has been merged into main. No release, public visibility change, tag, license selection, paid model call, or external source upload is authorized.
 
-- Python 3.11+ local-first, standalone reviewer with deterministic Git/static checks, tracked staged/unstaged worktree scanning, explicit path-scope policy, optional Ollama CLI experiment and mock-tested independent AI-review protocol.
-- Eight read-only MCP tools (see README / integrations). Agent-supplied hypotheses can be checked against exact base/head Git object IDs, diff SHA-256, changed path/added-line identity, allowed schema and bounded redaction; **semantic correctness is not established**.
-- Opt-in pre-push hook and GitHub PR workflow are examples, **not enabled**. No hosted GitHub App/PR commenting, trustworthy autonomous fix-and-test loop, measured superior accuracy, cloud-model adapter or approved commercial release.
-- Orbit Core is **optional** and independent: an evidence packet may be handed to an authorized host; the reviewer does not write Orbit state or grant merge approval.
+## Product state and boundaries
 
-## Tested / not tested (do not silently upgrade statuses)
+- Python 3.11+ local-first standalone reviewer with deterministic Git/static checks, staged/unstaged tracked-worktree review, explicit task-scope policy, optional Ollama CLI experiment, host-authored finding grounding, repair/CI guidance, opt-in hook/PR examples and eight read-only MCP tools.
+- The reviewer itself does not invoke an LLM through MCP, edit source, execute project tests, write Orbit state, approve a review, or authorize a merge.
+- Host-supplied AI findings remain hypotheses. Exact SHA/diff/path/line grounding does not establish semantic correctness, model provenance, independent review roles or a verified fix.
+- Ollama is still mock-tested and tested against a fake local HTTP server. No trusted real model has been used and no review-quality score has been established.
+- Orbit is optional. No production Orbit ledger or task state is mutated by the reviewer.
+- No GitHub App, authenticated PR commenting, autonomous repair/test loop, cloud model adapter or measured CodeRabbit superiority is established.
 
-- **Historical local Windows evidence:** at code commit `f5afe2e0e2423c5638db8f9eaf8831522a7d231b`, Python 3.12: 144 discovered, **143 passed, 1 skipped**, 0 failed; the skip was Windows symlink privilege limitation. Ten frozen benchmark **metadata** records validated (not accuracy scoring). Development wheel and sdist built, clean-wheel CLI and eight MCP tools present.
-- **Historical native Codex:** 0.166.0 called `code_review_plan_ai` and `code_review_validate_agent_findings` on synthetic disposable Git source; location grounding succeeded, model correctness/approval stayed false. A separate synthetic Codex + Orbit Core 0.31.0 handoff was observed; **not a real-project review**.
-- **Claude Code:** v2.1.307 was installed and attempted on 2026-11-19; retries prevented a completed MCP tool invocation, so native acceptance is **NOT VERIFIED**. Antigravity and realistic production quality remain **NOT VERIFIED**.
-- **Hosted CI:** **BLOCKED**, not a code/test failure. GitHub annotation for private run #44273955874 said failed payments or insufficient spending cap prevented job scheduling; `runner_id=0`, zero executed steps. Owner diagnosis and remediation pending, followed by a real rerun.
-- No tests were run by creation of this **docs-only checkpoint**. Newer commits must be tested separately.
+## Latest code changes
 
-## Next safe mission for the incoming agent
+1. PR #10 Unicode line-separator hardening was applied to PR #12 as f80782d. The Git diff parser treats LF as the patch record delimiter and preserves U+0085, U+2028/U+2029, vertical tab, form feed and embedded CR within one added source line. Regression tests cover direct parsing, committed diffs and staged worktree reviews.
+2. Commit 70b25f3 closes urllib HTTPError response bodies on all error paths while preserving redirect denial. A regression test verifies that the response stream is closed. This removes Python 3.14's implicit-cleanup ResourceWarning without weakening the redirect boundary.
 
-1. Re-read live GitHub PR #10 and #12, compare exact SHAs, inspect quoted-path hardening change and test coverage. Produce a **non-destructive** plan to bring the extra PR #10 change into the current top feature line without dropping PR #11/#12 protections; record what conflicts and what stays draft.
-2. On an authorized clean Windows/Linux checkout, run fixture validator and complete unit suite; add regression tests only if justified, and capture complete results, versions and SHA. Local redacted evidence is not hosted CI.
-3. When owner resolves Actions payment/cap issue, rerun *existing* workflow and verify actual runner, executed steps and tests. Do not change billing or permissions yourself.
-4. Native Claude Code and Antigravity **synthetic** MCP acceptance using permission-scoped roots, no provider uploads of private code, no persistent config changes unless authorized.
-5. Only after gates: benchmark semantic review against same pinned snapshots and clean controls; then plan scored comparison, verified repair loop, secure PR integration, licensing/pilot. Stop at owner approval for paid calls, new external uploads, release or high-impact actions.
+## Verification (Windows; exact code commit 70b25f3)
 
-## Handoff acceptance and ownership
+| Runtime | Full suite | Fixture validator | Notes |
+| --- | --- | --- | --- |
+| Python 3.11.15 | 147 run, 146 passed, 1 skipped, 0 failed | 10 pinned fixture metadata records passed | Full suite |
+| Python 3.12.10 | 147 run, 146 passed, 1 skipped, 0 failed | 10 pinned fixture metadata records passed | Full suite |
+| Python 3.14.5 | 147 run, 146 passed, 1 skipped, 0 failed | 10 pinned fixture metadata records passed | Full suite with ResourceWarning treated as error |
 
-Git commit + PR links are the durable source of code truth; this snapshot is a guide, **not a live mirror** of PR state. Before any write, reconcile newer remote refs and uncommitted changes; never force rewind others' branches. All public/licensing/payment/release decisions belong to the owner. End each session using [CHECKPOINT_PROTOCOL.md](CHECKPOINT_PROTOCOL.md) and [SESSION_LOG.md](SESSION_LOG.md). See [VERIFICATION.md](VERIFICATION.md) for claim standards.
+The single skip is the symlink-boundary test because the Windows test user lacks symlink creation permission. The fixture validator checks pinned metadata/integrity only; it is not an accuracy benchmark. These are local Windows results, not hosted CI.
+
+- Release preflight is intentionally BLOCKED with exit code 3 because publishable_version=false and license_selected=false. External release gates are not verified.
+- Latest hosted Actions run #45553375817, for code commit 70b25f3, failed before runner assignment: runner_id=0, zero steps. No test failure is evidenced.
+- Earlier run #44273955874 had a GitHub annotation stating that recent account payments had failed OR the spending limit needed to be increased. Owner must inspect billing; the specific subcause is not known from that annotation.
+- Native Claude Code 2.1.307 acceptance remains NOT VERIFIED (the prior attempt did not complete an MCP tool call). Antigravity acceptance is NOT RUN.
+- No real model quality benchmark, Linux/macOS test matrix, independent security review or public/commercial release signoff exists.
+
+## Next safe work
+
+1. Owner action: inspect the paying GitHub account's Billing & plans, payment status, Actions usage and spending cap. Do not change billing from an agent session.
+2. After the owner confirms the runner restriction is cleared, rerun the existing Actions workflow. Verify a nonzero runner ID, actual executed steps, logs, fixture validation and full tests. Update issue #1 and this checkpoint with exact evidence.
+3. Continue cross-host QA: synthetic, permission-scoped Claude Code and Antigravity MCP acceptance; no private source uploads or persistent MCP config changes without consent.
+4. Audit reviewer rules and host-finding evidence for quality gaps; extend tests before implementation. Keep static checks conservative and clearly label uncertainty.
+5. Only after privacy/cost approval, run real-model and blinded same-snapshot benchmarks against CodeRabbit/Codex/Claude, including clean controls and false-positive scoring.
+6. Owner selects distribution/license, privacy/security obligations and release strategy. No public release until every gate in RELEASE_CHECKLIST.md is satisfied.
+
+## Session-close rule
+
+Before switching agents, update docs/HANDOFF_STATE.json, docs/HANDOFF.md, docs/VERIFICATION.md and append to docs/SESSION_LOG.md. Record exact commit, branch, PR, test runtime/command/result, skips, hosted CI state, untested items and next action. Do not commit secrets, raw private logs, private model output or customer source. See CHECKPOINT_PROTOCOL.md.

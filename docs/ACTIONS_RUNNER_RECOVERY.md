@@ -64,3 +64,11 @@ ship distributions, or claim that hosted CI is green.
 
 See [issue #1](https://github.com/samjuniors/-ai-code-reviewer/issues/1)
 for the original and comparative runner evidence.
+
+## Follow-up evidence — 25 November 2026
+
+The newest run #45553375817, on commit 70b25f3f9c19e4473364db182fc816efe3b69b7f, again failed before runner assignment. Its metadata job reports runner_id=0, an empty runner name and **zero steps**. The job-log download is unavailable; no application test ran and no new root-cause annotation was available for this run.
+
+The earlier run #44273955874 annotation explicitly identified failed account payments **or** an insufficient spending limit as the reason that job was not started. The owner must inspect the actual paying account and determine which condition applies. Do not assume the newer run has been fixed, and do not change workflow permissions or run untrusted code to bypass the restriction.
+
+Local Windows verification at 70b25f3 now passes 147 tests (146 passed, 1 skipped) on Python 3.11.15, 3.12.10 and 3.14.5; Python 3.14 ran with ResourceWarning treated as an error. This is not hosted CI acceptance.

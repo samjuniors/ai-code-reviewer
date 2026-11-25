@@ -87,13 +87,11 @@ contain a shell-execution or model-upload MCP tool.
 
 ## Known GitHub CI blocker
 
-Our private repository's GitHub Actions run reports failure before any
-test steps. Root cause remains unknown. Check the
-[Actions issue #1](https://github.com/samjuniors/-ai-code-reviewer/issues/1)
-and [official GitHub workflow troubleshooting](https://docs.github.com/en/actions/how-tos/troubleshoot-workflows).
-For private repositories, runner minutes and account budget can matter;
-there is **no evidence yet** that billing or runner allocation caused this
-specific run. Confirm the actual GitHub run summary before changing CI YAML.
+The latest PR validation run #45553375817, for code commit 70b25f3, failed before runner assignment: the metadata job has runner_id=0, no runner name and **zero executed steps**. The job-log asset is unavailable, so this run contains no evidence of a Python test failure. Do not edit application code or weaken workflow permissions to treat it as one.
+
+Earlier run #44273955874 carried a GitHub annotation stating that recent account payments had failed **or** the spending limit needed to be increased. This establishes a billing/payment-or-spend-cap restriction class for that run, but does not identify which subcause applies. The owner must inspect the paying account's Billing & plans, payment status, Actions usage and spending cap. See ACTIONS_RUNNER_RECOVERY.md and issue #1.
+
+After the owner confirms the restriction is cleared, rerun the existing workflow and verify a real runner ID, executed steps, logs, fixture validation and full test suite. Local Windows results (147 run, 146 pass, 1 symlink skip on Python 3.11/3.12/3.14) do **not** replace hosted CI. Do not change billing, add secrets, broaden token permissions, or execute untrusted PR code as a workaround.
 
 ## Caller-reported behavior evidence
 

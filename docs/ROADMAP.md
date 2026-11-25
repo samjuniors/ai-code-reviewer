@@ -1,6 +1,6 @@
 # Roadmap — bounded v0.1 development and validation gates
 
-> **Current checkpoint (2026-11-21):** The dated [cross-agent handoff](HANDOFF.md) and [verification index](VERIFICATION.md) supersede historical status statements below when they conflict. In particular the private GitHub Actions *runner-scheduling* problem is traced to a billing/payment-or-spending-limit annotation; it is not an unknown code/test failure. PR #10 has a subsequent divergent change not yet carried into PR #12's head; see [state](HANDOFF_STATE.json).
+> **Current checkpoint (2026-11-25):** PR #10's Unicode source-line fix is now cherry-picked into PR #12; the full Windows suite passes on Python 3.11.15, 3.12.10 and 3.14.5 (147 run, 146 pass, 1 symlink skip). Hosted Actions remains blocked before runner assignment; release preflight is blocked on version/license. See HANDOFF.md and VERIFICATION.md for exact SHAs and evidence.
 
 This is a proposal, **not** a scheduled delivery plan. No release has been produced.
 
@@ -128,3 +128,12 @@ omission evidence), and never upgrades them to verified defects, approved
 fixes or merge authorization. No model is invoked by this new tool. This is
 not CodeRabbit-parity or a measured AI reviewer accuracy gain. Refer to
 [AGENT_REVIEW_EVIDENCE.md](AGENT_REVIEW_EVIDENCE.md) and the stacked draft PR.
+
+
+## Latest engineering checkpoint — 25 November 2026
+
+- [x] PR #10's unique Unicode source-line delimiter hardening was cherry-picked into PR #12 as f80782d; it is no longer missing from the top feature line.
+- [x] Ollama redirect HTTPError response cleanup landed in 70b25f3; redirects remain denied and the response body is closed.
+- [x] Windows Python 3.11.15, 3.12.10 and 3.14.5 full suites each report 147 run, 146 passed, 1 symlink-permission skip, 0 failures. Python 3.14 ran with ResourceWarning treated as an error.
+- [ ] Hosted Actions remains blocked before runner assignment (run #45553375817, runner_id=0, zero steps); owner billing/spending inspection and a real rerun are required.
+- [ ] Native Claude/Antigravity acceptance, Linux/macOS matrix, real-model accuracy benchmark, independent security/privacy review and owner license/version decisions remain open.

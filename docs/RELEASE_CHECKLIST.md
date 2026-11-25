@@ -1,6 +1,6 @@
 # Public release gate — AI Code Reviewer
 
-> **2026-11-21 checkpoint:** The product remains PRIVATE / NOT READY. Cross-agent continuation is in [HANDOFF.md](HANDOFF.md) and [VERIFICATION.md](VERIFICATION.md). The latest PR #10 quoted-path commit diverges from PR #12 and requires safe reconciliation + retesting. This docs-only checkpoint does not clear any launch gates.
+> **2026-11-25 checkpoint:** Still PRIVATE / NOT READY. PR #12 now includes the PR #10 Unicode parser fix and the Ollama HTTPError cleanup. Windows Python 3.11/3.12/3.14 suites pass (147 run, 146 pass, 1 skip). Hosted Actions still has no runner/steps; release preflight is BLOCKED on version and license. See HANDOFF.md and VERIFICATION.md.
 
 **Decision: BLOCKED.** This file records launch criteria, not consent to
 change visibility or publish. The repository's primary product is currently
@@ -22,6 +22,12 @@ a narrow static checker with experimental, opt-in local AI support. It is
   failed with `runner_id=0` and zero executed steps. Owner investigation is
   tracked in [issue #1](https://github.com/samjuniors/-ai-code-reviewer/issues/1).
   Local Windows success does **not** replace GitHub-hosted CI.
+
+## Latest local QA — 25 November 2026
+
+At code commit 70b25f3f9c19e4473364db182fc816efe3b69b7f, the complete Windows suite passed on Python 3.11.15, 3.12.10 and 3.14.5: 147 tests discovered, 146 passed, 1 skipped, 0 failed for each runtime. Python 3.14 was run with -W error::ResourceWarning. The one skip is the symlink-boundary test, because the test user lacks symlink creation permission. Ten pinned fixture metadata records validated offline.
+
+The offline release preflight remains BLOCKED (exit 3): publishable_version=false and license_selected=false. Latest hosted run #45553375817 still has runner_id=0 and zero steps. Local test success is not hosted CI or release approval.
 
 ## Required gates before public visibility, tags, or release assets
 

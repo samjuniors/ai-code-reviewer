@@ -10,3 +10,15 @@ Append a short, factual checkpoint for every development/handoff session. Do not
 - GitHub Actions previously blocked before runner assignment by account payments/spending limit (issue #1). Native Claude remains unverified after an unsuccessful API retry attempt. Owner decisions remain pending.
 - **Tests executed in this session:** NONE (GitHub docs-only change). Previous Python/Codex/packaging results are **historical** and recorded in [VERIFICATION.md](VERIFICATION.md).
 - **Next:** inspect and safely reconcile PR #10 extra commit against top stack, then run full local regression and preserve exact evidence. Do not blindly rebase or force push; keep PRs draft and repo private.
+
+## 2026-11-25 — parser integration, Ollama cleanup and runtime matrix
+
+- Resumed from PR #12 and created an isolated Windows checkout at the exact saved SHA. No pre-existing user worktree was overwritten.
+- Audited PR #10/#11/#12. PR #10's unique Unicode source-line delimiter fix (900e64a) was cherry-picked into PR #12 as f80782d; the PR #12 feature branch now contains that fix. No PR was merged to main.
+- Found Python 3.14 emitted an implicit HTTPError cleanup ResourceWarning in the Ollama redirect error path. Updated reviewer/ollama.py to close HTTPError response bodies and extended the regression test to assert closure. Redirects remain denied.
+- Pushed code commits to PR #12: f80782d04d2dac9dbdf9389dbbcfdc236acfefd3 and 70b25f3f9c19e4473364db182fc816efe3b69b7f.
+- Full Windows suites at 70b25f3: Python 3.11.15 — 147 run / 146 pass / 1 skip / 0 fail; Python 3.12.10 — 147 / 146 / 1 / 0; Python 3.14.5 — 147 / 146 / 1 / 0, with -W error::ResourceWarning. Ten pinned fixture metadata records validated on all three runtimes. The skip is the Windows symlink privilege limitation.
+- tools/release_preflight.py returned exit 3 / BLOCKED because the development version is not publishable and no license has been selected. This is expected; no release action was taken.
+- Latest hosted run #45553375817 for 70b25f3 failed before runner assignment (runner_id=0, zero steps). Earlier run #44273955874 explicitly reported failed payment OR insufficient spending cap. Owner billing inspection remains required.
+- Native Claude and Antigravity acceptance, real-model accuracy, hosted CI, Linux/macOS, licensing and release remain open. No source upload, paid model call, billing change, merge or release was made.
+- Next: owner resolves the Actions billing/spending restriction and reruns CI; meanwhile continue isolated cross-host QA and product-quality review. Keep PRs draft and repository private.

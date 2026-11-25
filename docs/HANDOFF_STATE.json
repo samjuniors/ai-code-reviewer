@@ -1,21 +1,23 @@
 {
   "schema_version": 1,
-  "recorded_date": "2026-11-21",
+  "recorded_date": "2026-11-25",
   "timezone": "Asia/Kolkata",
   "repository": "samjuniors/-ai-code-reviewer",
   "visibility": "private",
   "project": "AI Code Reviewer",
   "release_status": "PRIVATE_DEVELOPMENT_NOT_PRODUCTION_READY",
-  "checkpoint_kind": "docs_only_snapshot_not_live_status",
+  "checkpoint_kind": "development_progress_and_cross_agent_handoff",
   "handoff_branch": "docs/portable-agent-handoff-20261121",
   "source_base_branch": "feat/reviewer-agent-evidence",
-  "source_base_head_sha": "be720885b327eea92145571d7f012a3a92b98152",
-  "code_tested_ancestor_sha": "f5afe2e0e2423c5638db8f9eaf8831522a7d231b",
+  "source_base_head_sha": "70b25f3f9c19e4473364db182fc816efe3b69b7f",
+  "code_tested_ancestor_sha": "70b25f3f9c19e4473364db182fc816efe3b69b7f",
   "branch_heads_observed": {
+    "main": "db36d5ea188fa01ac8d192041bc6dc2d4bc95956",
     "feat/reviewer-quoted-path-hardening": "900e64aca67e645b6322fd8e8d046245a1c50f59",
-    "feat/reviewer-agent-evidence": "be720885b327eea92145571d7f012a3a92b98152"
+    "feat/reviewer-public-beta-preflight": "01d08c142c38cfeb3d99b31fe3872d4676f56bad",
+    "feat/reviewer-agent-evidence": "70b25f3f9c19e4473364db182fc816efe3b69b7f"
   },
-  "branch_divergence": "2026-11-21: PR10 is one commit ahead and five commits behind PR12 in GitHub compare; reconcile before claiming integrated.",
+  "branch_divergence": "PR10 and PR12 retain distinct commit graphs. PR10's only missing Unicode source-line delimiter change was cherry-picked into PR12 as f80782d and is covered by the three-runtime test matrix; do not re-integrate it or force-reset either branch.",
   "draft_prs": [
     {
       "number": 2,
@@ -48,6 +50,10 @@
     {
       "number": 12,
       "branch": "feat/reviewer-agent-evidence"
+    },
+    {
+      "number": 13,
+      "branch": "docs/portable-agent-handoff-20261121"
     }
   ],
   "verified_historical": [
@@ -80,14 +86,15 @@
     {
       "id": "actions_account",
       "status": "BLOCKED_OWNER",
-      "note": "GitHub annotation: recent payments failed or spending limit insufficient. Runner never started; resolve billing then rerun.",
+      "note": "Latest run 45553375817 for 70b25f3 failed before runner assignment: runner_id=0, zero steps. Earlier run 44273955874 annotation explicitly cited failed payments or insufficient spending cap; owner must determine the actual account subcause and rerun CI.",
       "issue": 1,
-      "run_id": 44273955874
+      "run_id": 45553375817,
+      "prior_evidence_run_id": 44273955874
     },
     {
       "id": "claude_native",
       "status": "NOT_VERIFIED",
-      "note": "CLI v2.1.307 attempt reached model API retries but no completed MCP tool call."
+      "note": "Claude Code 2.1.307 attempt on 2026-11-19 did not complete a reviewer MCP tool call."
     },
     {
       "id": "antigravity_native",
@@ -95,44 +102,57 @@
     },
     {
       "id": "public_license",
-      "status": "BLOCKED_OWNER"
+      "status": "BLOCKED_OWNER",
+      "note": "No distribution license/EULA selected; release preflight blocked."
+    },
+    {
+      "id": "publishable_version",
+      "status": "BLOCKED_OWNER",
+      "note": "Current project version remains 0.1.0.dev0; release version not selected."
     },
     {
       "id": "semantics_benchmarks_security_release",
-      "status": "NOT_VERIFIED"
+      "status": "NOT_VERIFIED",
+      "note": "No scored real-model benchmark, Linux/macOS matrix, independent security/privacy signoff or production PR integration."
     }
   ],
   "tests_run_for_this_handoff_commit": [],
   "next_tasks": [
     {
       "priority": "P0",
-      "task": "Verify live PR10/PR12 diff and non-destructively integrate PR10 extra quoted-path hardening into current top feature line",
-      "owner": "incoming_agent",
-      "state": "OPEN"
-    },
-    {
-      "priority": "P0",
-      "task": "Run full local fixtures and unit suite on new integrated code, pin exact SHA and platform",
-      "owner": "incoming_agent",
-      "state": "OPEN"
-    },
-    {
-      "priority": "P0",
-      "task": "Owner resolves GitHub Actions account payment/cap restriction; verify runner and real job steps on rerun",
+      "task": "Owner inspects GitHub Billing & plans, payment status, Actions usage and spending cap; after owner confirms recovery, rerun workflow and verify nonzero runner ID, executed steps, logs, fixture validator and full suite.",
       "owner": "owner_then_agent",
-      "state": "BLOCKED"
+      "state": "BLOCKED_OWNER"
     },
     {
       "priority": "P1",
-      "task": "Synthetic native Claude and Antigravity MCP acceptance within authorized isolated roots",
+      "task": "Run synthetic Claude Code and Antigravity MCP acceptance in isolated, permission-scoped disposable roots; do not upload private source or change persistent config without consent.",
       "owner": "incoming_agent",
       "state": "OPEN"
     },
     {
       "priority": "P1",
-      "task": "Scored benchmark, safe PR integration, verified repairs, license and security approvals",
+      "task": "Audit static rules and host-authored finding validation for quality gaps; add regression tests before implementation.",
+      "owner": "incoming_agent",
+      "state": "OPEN"
+    },
+    {
+      "priority": "P1",
+      "task": "Design and execute consented, blinded same-snapshot model/CodeRabbit benchmark with clean controls, precision/recall, false positives, cost and latency.",
       "owner": "owner_and_team",
       "state": "NOT_STARTED"
+    },
+    {
+      "priority": "P1",
+      "task": "Complete Linux/macOS security/path matrix and independent security/privacy review.",
+      "owner": "owner_and_team",
+      "state": "NOT_STARTED"
+    },
+    {
+      "priority": "P2",
+      "task": "Owner selects license/distribution model and publishable version; complete release checklist only after all external gates pass.",
+      "owner": "owner",
+      "state": "BLOCKED_OWNER"
     }
   ],
   "explicit_denials": [
@@ -141,7 +161,117 @@
     "Do not upload private source to external model providers or incur costs without owner consent.",
     "Do not equate static/grounded findings with semantic correctness or PR approval."
   ],
-  "worktree_status": "NOT_APPLICABLE_REMOTE_GITHUB_DOCS_CHANGE",
+  "worktree_status": "CLEAN_AFTER_CHECKPOINT_COMMIT; VERIFY_LIVE_BEFORE_RESUMING",
   "checkpoint_owner": "agent_neutral",
-  "required_before_resuming": "Read AGENTS.md and docs/HANDOFF.md; compare current HEAD, PR heads and working tree with this dated snapshot; update checkpoint after changes."
+  "required_before_resuming": "Read AGENTS.md, CLAUDE.md and docs/HANDOFF.md; verify current PR refs, branch heads and local worktree; compare against this dated checkpoint.",
+  "verified_current": [
+    {
+      "subject": "python_unittest",
+      "sha": "70b25f3f9c19e4473364db182fc816efe3b69b7f",
+      "platform": "Windows / Python 3.11.15",
+      "discovered": 147,
+      "passed": 146,
+      "skipped": 1,
+      "failed": 0,
+      "status": "PASS_WITH_ONE_SYMLINK_SKIP"
+    },
+    {
+      "subject": "python_unittest",
+      "sha": "70b25f3f9c19e4473364db182fc816efe3b69b7f",
+      "platform": "Windows / Python 3.12.10",
+      "discovered": 147,
+      "passed": 146,
+      "skipped": 1,
+      "failed": 0,
+      "status": "PASS_WITH_ONE_SYMLINK_SKIP"
+    },
+    {
+      "subject": "python_unittest",
+      "sha": "70b25f3f9c19e4473364db182fc816efe3b69b7f",
+      "platform": "Windows / Python 3.14.5",
+      "discovered": 147,
+      "passed": 146,
+      "skipped": 1,
+      "failed": 0,
+      "warnings": "ResourceWarning treated as error",
+      "status": "PASS_WITH_ONE_SYMLINK_SKIP"
+    },
+    {
+      "subject": "fixture_metadata",
+      "sha": "70b25f3f9c19e4473364db182fc816efe3b69b7f",
+      "count": 10,
+      "status": "PASS_METADATA_ONLY_NOT_ACCURACY"
+    },
+    {
+      "subject": "ollama_http_error_cleanup",
+      "sha": "70b25f3f9c19e4473364db182fc816efe3b69b7f",
+      "test": "test_http_error_redirect_is_still_denied_and_closed",
+      "status": "PASS_REDIRECT_DENIED_RESPONSE_CLOSED"
+    },
+    {
+      "subject": "release_preflight",
+      "sha": "70b25f3f9c19e4473364db182fc816efe3b69b7f",
+      "exit_code": 3,
+      "status": "BLOCKED_DEV_VERSION_AND_LICENSE"
+    }
+  ],
+  "tests_run_for_code_commit": [
+    {
+      "subject": "python_unittest",
+      "sha": "70b25f3f9c19e4473364db182fc816efe3b69b7f",
+      "platform": "Windows / Python 3.11.15",
+      "discovered": 147,
+      "passed": 146,
+      "skipped": 1,
+      "failed": 0,
+      "status": "PASS_WITH_ONE_SYMLINK_SKIP"
+    },
+    {
+      "subject": "python_unittest",
+      "sha": "70b25f3f9c19e4473364db182fc816efe3b69b7f",
+      "platform": "Windows / Python 3.12.10",
+      "discovered": 147,
+      "passed": 146,
+      "skipped": 1,
+      "failed": 0,
+      "status": "PASS_WITH_ONE_SYMLINK_SKIP"
+    },
+    {
+      "subject": "python_unittest",
+      "sha": "70b25f3f9c19e4473364db182fc816efe3b69b7f",
+      "platform": "Windows / Python 3.14.5",
+      "discovered": 147,
+      "passed": 146,
+      "skipped": 1,
+      "failed": 0,
+      "warnings": "ResourceWarning treated as error",
+      "status": "PASS_WITH_ONE_SYMLINK_SKIP"
+    },
+    {
+      "subject": "fixture_metadata",
+      "sha": "70b25f3f9c19e4473364db182fc816efe3b69b7f",
+      "count": 10,
+      "status": "PASS_METADATA_ONLY_NOT_ACCURACY"
+    },
+    {
+      "subject": "ollama_http_error_cleanup",
+      "sha": "70b25f3f9c19e4473364db182fc816efe3b69b7f",
+      "test": "test_http_error_redirect_is_still_denied_and_closed",
+      "status": "PASS_REDIRECT_DENIED_RESPONSE_CLOSED"
+    },
+    {
+      "subject": "release_preflight",
+      "sha": "70b25f3f9c19e4473364db182fc816efe3b69b7f",
+      "exit_code": 3,
+      "status": "BLOCKED_DEV_VERSION_AND_LICENSE"
+    }
+  ],
+  "latest_ci_run": {
+    "run_id": 45553375817,
+    "commit": "70b25f3f9c19e4473364db182fc816efe3b69b7f",
+    "conclusion": "failure_before_runner",
+    "runner_id": 0,
+    "steps": 0,
+    "url": "https://github.com/samjuniors/-ai-code-reviewer/actions/runs/45553375817"
+  }
 }
