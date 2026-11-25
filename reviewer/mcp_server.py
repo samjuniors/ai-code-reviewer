@@ -379,7 +379,7 @@ def serve(inp: BinaryIO | None = None, out: TextIO | None = None, *,
             try:
                 request = json.loads(line)
                 response = dispatch(request, root)
-            except (ValueError, UnicodeDecodeError):
+            except (ValueError, UnicodeDecodeError, RecursionError):
                 response = _json_rpc_error(None, -32700, "Parse error")
         if response is not None:
             destination.write(json.dumps(response, ensure_ascii=True, separators=(",", ":")) + "\n")
