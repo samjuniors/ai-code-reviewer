@@ -9,13 +9,13 @@
   "checkpoint_kind": "development_progress_and_cross_agent_handoff",
   "handoff_branch": "docs/portable-agent-handoff-20261121",
   "source_base_branch": "feat/reviewer-agent-evidence",
-  "source_base_head_sha": "70b25f3f9c19e4473364db182fc816efe3b69b7f",
-  "code_tested_ancestor_sha": "70b25f3f9c19e4473364db182fc816efe3b69b7f",
+  "source_base_head_sha": "11227c9d79e8a15b0c407701724f37dba5a7640c",
+  "code_tested_ancestor_sha": "11227c9d79e8a15b0c407701724f37dba5a7640c",
   "branch_heads_observed": {
     "main": "db36d5ea188fa01ac8d192041bc6dc2d4bc95956",
     "feat/reviewer-quoted-path-hardening": "900e64aca67e645b6322fd8e8d046245a1c50f59",
     "feat/reviewer-public-beta-preflight": "01d08c142c38cfeb3d99b31fe3872d4676f56bad",
-    "feat/reviewer-agent-evidence": "70b25f3f9c19e4473364db182fc816efe3b69b7f"
+    "feat/reviewer-agent-evidence": "11227c9d79e8a15b0c407701724f37dba5a7640c"
   },
   "branch_divergence": "PR10 and PR12 retain distinct commit graphs. PR10's only missing Unicode source-line delimiter change was cherry-picked into PR12 as f80782d and is covered by the three-runtime test matrix; do not re-integrate it or force-reset either branch.",
   "draft_prs": [
@@ -86,9 +86,9 @@
     {
       "id": "actions_account",
       "status": "BLOCKED_OWNER",
-      "note": "Latest run 45553375817 for 70b25f3 failed before runner assignment: runner_id=0, zero steps. Earlier run 44273955874 annotation explicitly cited failed payments or insufficient spending cap; owner must determine the actual account subcause and rerun CI.",
+      "note": "Latest run 45554562822 for 11227c9 failed before runner assignment: runner_id=0, zero steps. Earlier run 44273955874 annotation explicitly cited failed payments or insufficient spending cap; owner must determine the actual account subcause and rerun CI.",
       "issue": 1,
-      "run_id": 45553375817,
+      "run_id": 45554562822,
       "prior_evidence_run_id": 44273955874
     },
     {
@@ -167,30 +167,30 @@
   "verified_current": [
     {
       "subject": "python_unittest",
-      "sha": "70b25f3f9c19e4473364db182fc816efe3b69b7f",
+      "sha": "11227c9d79e8a15b0c407701724f37dba5a7640c",
       "platform": "Windows / Python 3.11.15",
-      "discovered": 147,
-      "passed": 146,
+      "discovered": 148,
+      "passed": 147,
       "skipped": 1,
       "failed": 0,
       "status": "PASS_WITH_ONE_SYMLINK_SKIP"
     },
     {
       "subject": "python_unittest",
-      "sha": "70b25f3f9c19e4473364db182fc816efe3b69b7f",
+      "sha": "11227c9d79e8a15b0c407701724f37dba5a7640c",
       "platform": "Windows / Python 3.12.10",
-      "discovered": 147,
-      "passed": 146,
+      "discovered": 148,
+      "passed": 147,
       "skipped": 1,
       "failed": 0,
       "status": "PASS_WITH_ONE_SYMLINK_SKIP"
     },
     {
       "subject": "python_unittest",
-      "sha": "70b25f3f9c19e4473364db182fc816efe3b69b7f",
+      "sha": "11227c9d79e8a15b0c407701724f37dba5a7640c",
       "platform": "Windows / Python 3.14.5",
-      "discovered": 147,
-      "passed": 146,
+      "discovered": 148,
+      "passed": 147,
       "skipped": 1,
       "failed": 0,
       "warnings": "ResourceWarning treated as error",
@@ -198,50 +198,56 @@
     },
     {
       "subject": "fixture_metadata",
-      "sha": "70b25f3f9c19e4473364db182fc816efe3b69b7f",
+      "sha": "11227c9d79e8a15b0c407701724f37dba5a7640c",
       "count": 10,
       "status": "PASS_METADATA_ONLY_NOT_ACCURACY"
     },
     {
       "subject": "ollama_http_error_cleanup",
-      "sha": "70b25f3f9c19e4473364db182fc816efe3b69b7f",
+      "sha": "11227c9d79e8a15b0c407701724f37dba5a7640c",
       "test": "test_http_error_redirect_is_still_denied_and_closed",
       "status": "PASS_REDIRECT_DENIED_RESPONSE_CLOSED"
     },
     {
       "subject": "release_preflight",
-      "sha": "70b25f3f9c19e4473364db182fc816efe3b69b7f",
+      "sha": "11227c9d79e8a15b0c407701724f37dba5a7640c",
       "exit_code": 3,
       "status": "BLOCKED_DEV_VERSION_AND_LICENSE"
+    },
+    {
+      "subject": "git_output_stream_limit",
+      "sha": "11227c9d79e8a15b0c407701724f37dba5a7640c",
+      "test": "test_git_output_limit_kills_producer_before_spooling_over_cap",
+      "status": "PASS_PRODUCER_TERMINATED_TEMP_FILE_WITHIN_CAP"
     }
   ],
   "tests_run_for_code_commit": [
     {
       "subject": "python_unittest",
-      "sha": "70b25f3f9c19e4473364db182fc816efe3b69b7f",
+      "sha": "11227c9d79e8a15b0c407701724f37dba5a7640c",
       "platform": "Windows / Python 3.11.15",
-      "discovered": 147,
-      "passed": 146,
+      "discovered": 148,
+      "passed": 147,
       "skipped": 1,
       "failed": 0,
       "status": "PASS_WITH_ONE_SYMLINK_SKIP"
     },
     {
       "subject": "python_unittest",
-      "sha": "70b25f3f9c19e4473364db182fc816efe3b69b7f",
+      "sha": "11227c9d79e8a15b0c407701724f37dba5a7640c",
       "platform": "Windows / Python 3.12.10",
-      "discovered": 147,
-      "passed": 146,
+      "discovered": 148,
+      "passed": 147,
       "skipped": 1,
       "failed": 0,
       "status": "PASS_WITH_ONE_SYMLINK_SKIP"
     },
     {
       "subject": "python_unittest",
-      "sha": "70b25f3f9c19e4473364db182fc816efe3b69b7f",
+      "sha": "11227c9d79e8a15b0c407701724f37dba5a7640c",
       "platform": "Windows / Python 3.14.5",
-      "discovered": 147,
-      "passed": 146,
+      "discovered": 148,
+      "passed": 147,
       "skipped": 1,
       "failed": 0,
       "warnings": "ResourceWarning treated as error",
@@ -249,29 +255,35 @@
     },
     {
       "subject": "fixture_metadata",
-      "sha": "70b25f3f9c19e4473364db182fc816efe3b69b7f",
+      "sha": "11227c9d79e8a15b0c407701724f37dba5a7640c",
       "count": 10,
       "status": "PASS_METADATA_ONLY_NOT_ACCURACY"
     },
     {
       "subject": "ollama_http_error_cleanup",
-      "sha": "70b25f3f9c19e4473364db182fc816efe3b69b7f",
+      "sha": "11227c9d79e8a15b0c407701724f37dba5a7640c",
       "test": "test_http_error_redirect_is_still_denied_and_closed",
       "status": "PASS_REDIRECT_DENIED_RESPONSE_CLOSED"
     },
     {
       "subject": "release_preflight",
-      "sha": "70b25f3f9c19e4473364db182fc816efe3b69b7f",
+      "sha": "11227c9d79e8a15b0c407701724f37dba5a7640c",
       "exit_code": 3,
       "status": "BLOCKED_DEV_VERSION_AND_LICENSE"
+    },
+    {
+      "subject": "git_output_stream_limit",
+      "sha": "11227c9d79e8a15b0c407701724f37dba5a7640c",
+      "test": "test_git_output_limit_kills_producer_before_spooling_over_cap",
+      "status": "PASS_PRODUCER_TERMINATED_TEMP_FILE_WITHIN_CAP"
     }
   ],
   "latest_ci_run": {
-    "run_id": 45553375817,
-    "commit": "70b25f3f9c19e4473364db182fc816efe3b69b7f",
+    "run_id": 45554562822,
+    "commit": "11227c9d79e8a15b0c407701724f37dba5a7640c",
     "conclusion": "failure_before_runner",
     "runner_id": 0,
     "steps": 0,
-    "url": "https://github.com/samjuniors/-ai-code-reviewer/actions/runs/45553375817"
+    "url": "https://github.com/samjuniors/-ai-code-reviewer/actions/runs/45554562822"
   }
 }

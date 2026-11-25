@@ -22,3 +22,13 @@ Append a short, factual checkpoint for every development/handoff session. Do not
 - Latest hosted run #45553375817 for 70b25f3 failed before runner assignment (runner_id=0, zero steps). Earlier run #44273955874 explicitly reported failed payment OR insufficient spending cap. Owner billing inspection remains required.
 - Native Claude and Antigravity acceptance, real-model accuracy, hosted CI, Linux/macOS, licensing and release remain open. No source upload, paid model call, billing change, merge or release was made.
 - Next: owner resolves the Actions billing/spending restriction and reruns CI; meanwhile continue isolated cross-host QA and product-quality review. Keep PRs draft and repository private.
+
+## 2026-11-25 — bounded Git output streaming
+
+- Continued the security review of the Git diff pipeline and found that its byte cap was checked only after Git had written all stdout to a temporary file. This could allow a very large diff to consume disk space before rejection.
+- Replaced unbounded subprocess.run-to-temp output with a streaming Popen reader. The reader checks each chunk before writing, terminates Git when the next chunk would exceed max_bytes, preserves stderr suppression, and keeps the 40-second process timeout.
+- Added a regression test proving that an oversized producer is killed and the temporary file never exceeds the configured cap; updated the stderr-suppression test for the streaming process.
+- Pushed commit 11227c9d79e8a15b0c407701724f37dba5a7640c to PR #12.
+- Full Windows suites at 11227c9: Python 3.11.15 — 148 run / 147 pass / 1 skip / 0 fail; Python 3.12.10 — 148 / 147 / 1 / 0; Python 3.14.5 — 148 / 147 / 1 / 0 with -W error::ResourceWarning. Ten pinned fixture metadata records validated on each runtime. The skip remains the Windows symlink privilege limitation.
+- Latest hosted run #45554562822 failed before runner assignment (runner_id=0, zero steps). The earlier #44273955874 billing/spending annotation remains the only explicit cause evidence; owner inspection is still required.
+- No merge, release, billing change, external source upload or paid model call was made.

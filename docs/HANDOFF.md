@@ -14,7 +14,7 @@
 - main: db36d5ea188fa01ac8d192041bc6dc2d4bc95956.
 - PR #10 feat/reviewer-quoted-path-hardening: head 900e64aca67e645b6322fd8e8d046245a1c50f59, draft/open.
 - PR #11 feat/reviewer-public-beta-preflight: head 01d08c142c38cfeb3d99b31fe3872d4676f56bad, draft/open.
-- PR #12 feat/reviewer-agent-evidence: head 70b25f3f9c19e4473364db182fc816efe3b69b7f, draft/open.
+- PR #12 feat/reviewer-agent-evidence: head 11227c9d79e8a15b0c407701724f37dba5a7640c, draft/open.
 - PR #13 docs/portable-agent-handoff-20261121: draft/open, based on PR #12. The docs branch is being advanced with merge commits so the handoff remains current.
 
 **PR #10 / #12 history note:** The unique PR #10 Unicode source-line fix was applied to PR #12 as cherry-pick f80782d04d2dac9dbdf9389dbbcfdc236acfefd3. The code fix is present and tested in PR #12. The Git commit graphs remain distinct because it was cherry-picked; do not describe the code change as still missing, and do not force-push or reset either branch.
@@ -34,19 +34,20 @@ No draft PR has been merged into main. No release, public visibility change, tag
 
 1. PR #10 Unicode line-separator hardening was applied to PR #12 as f80782d. The Git diff parser treats LF as the patch record delimiter and preserves U+0085, U+2028/U+2029, vertical tab, form feed and embedded CR within one added source line. Regression tests cover direct parsing, committed diffs and staged worktree reviews.
 2. Commit 70b25f3 closes urllib HTTPError response bodies on all error paths while preserving redirect denial. A regression test verifies that the response stream is closed. This removes Python 3.14's implicit-cleanup ResourceWarning without weakening the redirect boundary.
+3. Commit 11227c9 streams Git command output into a bounded temporary file and kills the producer before writing beyond the configured cap. Regression coverage asserts that oversized output is stopped and temporary storage stays within the limit.
 
-## Verification (Windows; exact code commit 70b25f3)
+## Verification (Windows; exact code commit 11227c9)
 
 | Runtime | Full suite | Fixture validator | Notes |
 | --- | --- | --- | --- |
-| Python 3.11.15 | 147 run, 146 passed, 1 skipped, 0 failed | 10 pinned fixture metadata records passed | Full suite |
-| Python 3.12.10 | 147 run, 146 passed, 1 skipped, 0 failed | 10 pinned fixture metadata records passed | Full suite |
-| Python 3.14.5 | 147 run, 146 passed, 1 skipped, 0 failed | 10 pinned fixture metadata records passed | Full suite with ResourceWarning treated as error |
+| Python 3.11.15 | 148 run, 147 passed, 1 skipped, 0 failed | 10 pinned fixture metadata records passed | Full suite |
+| Python 3.12.10 | 148 run, 147 passed, 1 skipped, 0 failed | 10 pinned fixture metadata records passed | Full suite |
+| Python 3.14.5 | 148 run, 147 passed, 1 skipped, 0 failed | 10 pinned fixture metadata records passed | Full suite with ResourceWarning treated as error |
 
 The single skip is the symlink-boundary test because the Windows test user lacks symlink creation permission. The fixture validator checks pinned metadata/integrity only; it is not an accuracy benchmark. These are local Windows results, not hosted CI.
 
 - Release preflight is intentionally BLOCKED with exit code 3 because publishable_version=false and license_selected=false. External release gates are not verified.
-- Latest hosted Actions run #45553375817, for code commit 70b25f3, failed before runner assignment: runner_id=0, zero steps. No test failure is evidenced.
+- Latest hosted Actions run #45554562822, for code commit 11227c9, failed before runner assignment: runner_id=0, zero steps. No test failure is evidenced.
 - Earlier run #44273955874 had a GitHub annotation stating that recent account payments had failed OR the spending limit needed to be increased. Owner must inspect billing; the specific subcause is not known from that annotation.
 - Native Claude Code 2.1.307 acceptance remains NOT VERIFIED (the prior attempt did not complete an MCP tool call). Antigravity acceptance is NOT RUN.
 - No real model quality benchmark, Linux/macOS test matrix, independent security review or public/commercial release signoff exists.
