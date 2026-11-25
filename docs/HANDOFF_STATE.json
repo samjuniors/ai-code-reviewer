@@ -9,13 +9,13 @@
   "checkpoint_kind": "development_progress_and_cross_agent_handoff",
   "handoff_branch": "docs/portable-agent-handoff-20261121",
   "source_base_branch": "feat/reviewer-agent-evidence",
-  "source_base_head_sha": "f4de8ed0ae9148e15521d08d34b3d35809a22a25",
-  "code_tested_ancestor_sha": "f4de8ed0ae9148e15521d08d34b3d35809a22a25",
+  "source_base_head_sha": "6191869af3a87c66e177cfba038c975cf732e052",
+  "code_tested_ancestor_sha": "6191869af3a87c66e177cfba038c975cf732e052",
   "branch_heads_observed": {
     "main": "db36d5ea188fa01ac8d192041bc6dc2d4bc95956",
     "feat/reviewer-quoted-path-hardening": "900e64aca67e645b6322fd8e8d046245a1c50f59",
     "feat/reviewer-public-beta-preflight": "01d08c142c38cfeb3d99b31fe3872d4676f56bad",
-    "feat/reviewer-agent-evidence": "f4de8ed0ae9148e15521d08d34b3d35809a22a25"
+    "feat/reviewer-agent-evidence": "6191869af3a87c66e177cfba038c975cf732e052"
   },
   "branch_divergence": "PR10 and PR12 retain distinct commit graphs. PR10's only missing Unicode source-line delimiter change was cherry-picked into PR12 as f80782d and is covered by the three-runtime test matrix; do not re-integrate it or force-reset either branch.",
   "draft_prs": [
@@ -86,9 +86,9 @@
     {
       "id": "actions_account",
       "status": "BLOCKED_OWNER",
-      "note": "Latest run 45555633347 for f4de8ed failed before runner assignment: runner_id=0, zero steps. Earlier run 44273955874 annotation explicitly cited failed payments or insufficient spending cap; owner must determine the actual account subcause and rerun CI.",
+      "note": "Latest run 45562116366 for 6191869 failed before runner assignment: runner_id=0, empty runner name, zero steps. No hosted test ran. Earlier run 44273955874 explicitly cited failed payments or insufficient spending cap; owner must determine the actual account subcause and rerun CI.",
       "issue": 1,
-      "run_id": 45555633347,
+      "run_id": 45562116366,
       "prior_evidence_run_id": 44273955874
     },
     {
@@ -132,9 +132,9 @@
     },
     {
       "priority": "P1",
-      "task": "Audit static rules and host-authored finding validation for quality gaps; add regression tests before implementation.",
+      "task": "Continue the broader static-rule and host-authored finding evidence audit. Selected GitHub/OpenAI token detection parity is implemented and tested; broader language/security coverage and false-positive controls remain open.",
       "owner": "incoming_agent",
-      "state": "OPEN"
+      "state": "IN_PROGRESS"
     },
     {
       "priority": "P1",
@@ -167,30 +167,32 @@
   "verified_current": [
     {
       "subject": "python_unittest",
-      "sha": "f4de8ed0ae9148e15521d08d34b3d35809a22a25",
+      "sha": "6191869af3a87c66e177cfba038c975cf732e052",
       "platform": "Windows / Python 3.11.15",
-      "discovered": 149,
-      "passed": 148,
+      "discovered": 150,
+      "passed": 149,
       "skipped": 1,
       "failed": 0,
-      "status": "PASS_WITH_ONE_SYMLINK_SKIP"
+      "status": "PASS_WITH_ONE_SYMLINK_SKIP",
+      "warnings": "ResourceWarning treated as error"
     },
     {
       "subject": "python_unittest",
-      "sha": "f4de8ed0ae9148e15521d08d34b3d35809a22a25",
+      "sha": "6191869af3a87c66e177cfba038c975cf732e052",
       "platform": "Windows / Python 3.12.10",
-      "discovered": 149,
-      "passed": 148,
+      "discovered": 150,
+      "passed": 149,
       "skipped": 1,
       "failed": 0,
-      "status": "PASS_WITH_ONE_SYMLINK_SKIP"
+      "status": "PASS_WITH_ONE_SYMLINK_SKIP",
+      "warnings": "ResourceWarning treated as error"
     },
     {
       "subject": "python_unittest",
-      "sha": "f4de8ed0ae9148e15521d08d34b3d35809a22a25",
+      "sha": "6191869af3a87c66e177cfba038c975cf732e052",
       "platform": "Windows / Python 3.14.5",
-      "discovered": 149,
-      "passed": 148,
+      "discovered": 150,
+      "passed": 149,
       "skipped": 1,
       "failed": 0,
       "warnings": "ResourceWarning treated as error",
@@ -198,7 +200,7 @@
     },
     {
       "subject": "fixture_metadata",
-      "sha": "f4de8ed0ae9148e15521d08d34b3d35809a22a25",
+      "sha": "6191869af3a87c66e177cfba038c975cf732e052",
       "count": 10,
       "status": "PASS_METADATA_ONLY_NOT_ACCURACY"
     },
@@ -228,35 +230,46 @@
         "test_post_local_uses_proxyless_no_redirect_opener"
       ],
       "status": "PASS_DETERMINISTIC_NO_REDIRECT_HANDLER_AND_OPENER"
+    },
+    {
+      "subject": "static_provider_token_detection",
+      "sha": "6191869af3a87c66e177cfba038c975cf732e052",
+      "tests": [
+        "test_known_provider_tokens_are_flagged_without_echoing_values",
+        "test_known_input_secret_blocks_packet_creation"
+      ],
+      "status": "PASS_SELECTED_GITHUB_OPENAI_PATTERNS_FLAGGED_AND_SOURCE_WITHHELD"
     }
   ],
   "tests_run_for_code_commit": [
     {
       "subject": "python_unittest",
-      "sha": "f4de8ed0ae9148e15521d08d34b3d35809a22a25",
+      "sha": "6191869af3a87c66e177cfba038c975cf732e052",
       "platform": "Windows / Python 3.11.15",
-      "discovered": 149,
-      "passed": 148,
+      "discovered": 150,
+      "passed": 149,
       "skipped": 1,
       "failed": 0,
-      "status": "PASS_WITH_ONE_SYMLINK_SKIP"
+      "status": "PASS_WITH_ONE_SYMLINK_SKIP",
+      "warnings": "ResourceWarning treated as error"
     },
     {
       "subject": "python_unittest",
-      "sha": "f4de8ed0ae9148e15521d08d34b3d35809a22a25",
+      "sha": "6191869af3a87c66e177cfba038c975cf732e052",
       "platform": "Windows / Python 3.12.10",
-      "discovered": 149,
-      "passed": 148,
+      "discovered": 150,
+      "passed": 149,
       "skipped": 1,
       "failed": 0,
-      "status": "PASS_WITH_ONE_SYMLINK_SKIP"
+      "status": "PASS_WITH_ONE_SYMLINK_SKIP",
+      "warnings": "ResourceWarning treated as error"
     },
     {
       "subject": "python_unittest",
-      "sha": "f4de8ed0ae9148e15521d08d34b3d35809a22a25",
+      "sha": "6191869af3a87c66e177cfba038c975cf732e052",
       "platform": "Windows / Python 3.14.5",
-      "discovered": 149,
-      "passed": 148,
+      "discovered": 150,
+      "passed": 149,
       "skipped": 1,
       "failed": 0,
       "warnings": "ResourceWarning treated as error",
@@ -264,7 +277,7 @@
     },
     {
       "subject": "fixture_metadata",
-      "sha": "f4de8ed0ae9148e15521d08d34b3d35809a22a25",
+      "sha": "6191869af3a87c66e177cfba038c975cf732e052",
       "count": 10,
       "status": "PASS_METADATA_ONLY_NOT_ACCURACY"
     },
@@ -294,14 +307,24 @@
         "test_post_local_uses_proxyless_no_redirect_opener"
       ],
       "status": "PASS_DETERMINISTIC_NO_REDIRECT_HANDLER_AND_OPENER"
+    },
+    {
+      "subject": "static_provider_token_detection",
+      "sha": "6191869af3a87c66e177cfba038c975cf732e052",
+      "tests": [
+        "test_known_provider_tokens_are_flagged_without_echoing_values",
+        "test_known_input_secret_blocks_packet_creation"
+      ],
+      "status": "PASS_SELECTED_GITHUB_OPENAI_PATTERNS_FLAGGED_AND_SOURCE_WITHHELD"
     }
   ],
   "latest_ci_run": {
-    "run_id": 45555633347,
-    "commit": "f4de8ed0ae9148e15521d08d34b3d35809a22a25",
+    "run_id": 45562116366,
+    "commit": "6191869af3a87c66e177cfba038c975cf732e052",
     "conclusion": "failure_before_runner",
     "runner_id": 0,
+    "runner_name": "",
     "steps": 0,
-    "url": "https://github.com/samjuniors/-ai-code-reviewer/actions/runs/45555633347"
+    "url": "https://github.com/samjuniors/-ai-code-reviewer/actions/runs/45562116366"
   }
 }

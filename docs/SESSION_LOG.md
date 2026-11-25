@@ -41,3 +41,15 @@ Append a short, factual checkpoint for every development/handoff session. Do not
 - Full Windows suites at f4de8ed: Python 3.11.15 — 149 run / 148 pass / 1 skip / 0 fail; Python 3.12.10 — 149 / 148 / 1 / 0; Python 3.14.5 — 149 / 148 / 1 / 0 with -W error::ResourceWarning. Ten pinned fixture metadata records validated on all three runtimes.
 - Latest hosted run #45555633347 failed before runner assignment (runner_id=0, zero steps). Owner billing/spending inspection remains required; no test step executed.
 - No merge, release, billing change, external source upload or paid model call was made.
+
+## 2026-11-25 — provider-token static detection parity
+
+- Audited the static review and AI-input safety paths. Found that the AI packet gate rejected selected GitHub/OpenAI token formats, but the normal static review did not report them.
+- Added one shared `MORE_SECRETS` pattern in `reviewer/rules.py` and reused it from `reviewer/experiment.py`. SEC001 now flags GitHub fine-grained/legacy token shapes and OpenAI `sk-` keys on added lines, without echoing matched source text. The pattern set is intentionally limited and is not comprehensive secret scanning.
+- Added regression coverage for token detection, output non-disclosure, short-placeholder controls and packet blocking.
+- Pushed code commit `6191869af3a87c66e177cfba038c975cf732e052` to PR #12 (`feat/reviewer-agent-evidence`).
+- Full Windows suites at 6191869: Python 3.11.15 — 150 run / 149 pass / 1 skip / 0 fail; Python 3.12.10 — 150 / 149 / 1 / 0; Python 3.14.5 — 150 / 149 / 1 / 0. All three ran with `-W error::ResourceWarning`. The skip remains the Windows symlink privilege limitation.
+- Ten pinned fixture metadata records validated offline on Python 3.11.15, 3.12.10 and 3.14.5. These are metadata checks, not review-accuracy scores.
+- Latest hosted Actions run #45562116366 for 6191869 again failed before runner assignment (runner_id=0, empty runner name, zero steps). No hosted test step ran; owner billing/spending inspection remains required.
+- Updated the docs branch by merging the new PR #12 code head; PRs remain draft. No merge to main, release, billing change, external source upload or paid model call was made.
+- Next: continue the broader static-rule and host-authored finding evidence audit; native Claude Code and Antigravity acceptance and benchmark work remain open.
