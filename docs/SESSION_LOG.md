@@ -65,3 +65,15 @@ Append a short, factual checkpoint for every development/handoff session. Do not
 - Latest hosted Actions run #45564520196 for de411ee failed before runner assignment (runner_id=0, empty runner name, zero steps). No hosted test step ran; owner billing/spending inspection remains required.
 - PR #12 and PR #13 remain draft. No merge to main, release, billing change, external source upload or paid model call was made.
 - Next: continue static-rule and host-authored evidence quality audit; native Claude Code and Antigravity acceptance, Linux/macOS validation and model benchmark remain open.
+
+## 2026-11-25 — file-based JSON recursion error handling
+
+- Continued the input-boundary audit after MCP stdio hardening. Found the same uncaught `RecursionError` possibility in three local JSON loaders: task-policy files, CI-triage files and saved review reports.
+- Added recursion-error handling to `load_policy`, `diagnose_ci_file` and the CLI review-file loader. The CLI now emits bounded error codes rather than a Python traceback for deeply nested input.
+- Added a regression that exercises all three CLI paths with a 20 KB nested JSON file; it verifies exit code 2 and no traceback.
+- Pushed code commit `3d26a08056890c79cdc6feb4c745cecb6071256d` to PR #12 (`feat/reviewer-agent-evidence`).
+- Full Windows suites at 3d26a08: Python 3.11.15 — 152 run / 151 pass / 1 skip / 0 fail; Python 3.12.10 — 152 / 151 / 1 / 0; Python 3.14.5 — 152 / 151 / 1 / 0. All three ran with `-W error::ResourceWarning`. The skip remains the Windows symlink privilege limitation.
+- Ten pinned fixture metadata records validated offline on Python 3.11.15, 3.12.10 and 3.14.5.
+- No new hosted Actions run is observed for 3d26a08 at this checkpoint. The latest observed run #45564520196 is for prior commit de411ee and failed before runner assignment (runner_id=0, empty runner name, zero steps).
+- PR #12 and PR #13 remain draft. No merge to main, release, billing change, external source upload or paid model call was made.
+- Next: continue broader static-rule and agent-evidence quality audit; hosted CI recovery and native Claude/Antigravity acceptance remain open.
