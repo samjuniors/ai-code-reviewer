@@ -67,8 +67,8 @@ for the original and comparative runner evidence.
 
 ## Follow-up evidence — 25 November 2026
 
-The newest run #45562116366, on commit 6191869af3a87c66e177cfba038c975cf732e052, again failed before runner assignment. Its metadata job reports runner_id=0, an empty runner name and **zero steps**. The job-log download is unavailable; no application test ran and no new root-cause annotation was available for this run. The preceding run #45555633347 had the same no-runner/no-step outcome.
+The newest run #45564520196, on commit de411eebe6b3bf62cdf5005297e001c9ab326916, again failed before runner assignment. Its metadata job reports runner_id=0, an empty runner name and **zero steps**. The job-log download is unavailable; no application test ran and no new root-cause annotation was available for this run. The preceding runs #45562116366 and #45555633347 had the same no-runner/no-step outcome.
 
 The earlier run #44273955874 annotation explicitly identified failed account payments **or** an insufficient spending limit as the reason that job was not started. The owner must inspect the actual paying account and determine which condition applies. Do not assume the newer run has been fixed, and do not change workflow permissions or run untrusted code to bypass the restriction.
 
-Local Windows verification at 6191869 passes 150 tests (149 passed, 1 skipped) on Python 3.11.15, 3.12.10 and 3.14.5, with ResourceWarning treated as an error on all three runtimes. This is not hosted CI acceptance.
+Local Windows verification at de411ee passes 151 tests (150 passed, 1 skipped) on Python 3.11.15, 3.12.10 and 3.14.5, with ResourceWarning treated as an error on all three runtimes. This is not hosted CI acceptance.

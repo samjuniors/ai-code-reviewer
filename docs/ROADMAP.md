@@ -1,6 +1,6 @@
 # Roadmap — bounded v0.1 development and validation gates
 
-> **Current checkpoint (2026-11-25):** PR #12 now includes the Unicode parser, bounded Git output, deterministic Ollama redirect tests and shared GitHub/OpenAI token detection. The 150-test Windows suite passes on Python 3.11.15, 3.12.10 and 3.14.5 (149 pass, 1 symlink skip); hosted Actions run #45562116366 still fails before runner assignment. Release preflight remains blocked on version/license. See HANDOFF.md and VERIFICATION.md for exact SHAs and evidence.
+> **Current checkpoint (2026-11-25):** PR #12 now includes Unicode parser hardening, bounded Git output, deterministic Ollama redirect tests, provider-token detection and MCP nested-JSON resilience. The 151-test Windows suite passes on Python 3.11.15, 3.12.10 and 3.14.5 (150 pass, 1 symlink skip); hosted Actions run #45564520196 still fails before runner assignment. Release preflight remains blocked on version/license. See HANDOFF.md and VERIFICATION.md for exact SHAs and evidence.
 
 This is a proposal, **not** a scheduled delivery plan. No release has been produced.
 
@@ -135,7 +135,8 @@ not CodeRabbit-parity or a measured AI reviewer accuracy gain. Refer to
 - [x] PR #10's unique Unicode source-line delimiter hardening was cherry-picked into PR #12 as f80782d; it is no longer missing from the top feature line.
 - [x] Ollama redirect HTTPError response cleanup landed in 70b25f3; redirects remain denied and the response body is closed.
 - [x] Git command output is streamed into a bounded temporary file; oversized producers are terminated before the byte cap is exceeded.
-- [x] Windows Python 3.11.15, 3.12.10 and 3.14.5 full suites each report 150 run, 149 passed, 1 symlink-permission skip, 0 failures; all three were run with ResourceWarning treated as an error.
+- [x] Windows Python 3.11.15, 3.12.10 and 3.14.5 full suites each report 151 run, 150 passed, 1 symlink-permission skip, 0 failures; all three were run with ResourceWarning treated as an error.
 - [x] SEC001 now shares known GitHub fine-grained/legacy and OpenAI `sk-` token patterns with the AI-input safety gate; source text is withheld and regression-tested. This is not comprehensive secret scanning.
-- [ ] Hosted Actions remains blocked before runner assignment (run #45562116366, runner_id=0, zero steps); owner billing/spending inspection and a real rerun are required.
+- [x] MCP stdio converts a nested-JSON parser RecursionError into a bounded parse error and continues serving subsequent requests; regression tested across Python 3.11/3.12/3.14.
+- [ ] Hosted Actions remains blocked before runner assignment (run #45564520196, runner_id=0, zero steps); owner billing/spending inspection and a real rerun are required.
 - [ ] Native Claude/Antigravity acceptance, Linux/macOS matrix, real-model accuracy benchmark, independent security/privacy review and owner license/version decisions remain open.

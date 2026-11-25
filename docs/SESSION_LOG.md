@@ -53,3 +53,15 @@ Append a short, factual checkpoint for every development/handoff session. Do not
 - Latest hosted Actions run #45562116366 for 6191869 again failed before runner assignment (runner_id=0, empty runner name, zero steps). No hosted test step ran; owner billing/spending inspection remains required.
 - Updated the docs branch by merging the new PR #12 code head; PRs remain draft. No merge to main, release, billing change, external source upload or paid model call was made.
 - Next: continue the broader static-rule and host-authored finding evidence audit; native Claude Code and Antigravity acceptance and benchmark work remain open.
+
+## 2026-11-25 — MCP nested-JSON parse resilience
+
+- Audited the MCP stdio request parser and found that deeply nested JSON within the 32 KB frame limit can raise `RecursionError` on Python 3.11/3.12. The serve loop previously caught only `ValueError` and `UnicodeDecodeError`, so this malformed request could terminate the MCP process.
+- Added `RecursionError` to the fail-closed parse-error path. The regression sends a 20 KB nested JSON frame followed by a valid ping and verifies that the server returns a safe error/rejection for the first frame and still serves the ping.
+- Python 3.14's JSON decoder accepts the same nesting depth and the JSON-RPC layer rejects its top-level array as Invalid Request; the test accepts either safe rejection while requiring the next request to succeed.
+- Pushed code commit `de411eebe6b3bf62cdf5005297e001c9ab326916` to PR #12 (`feat/reviewer-agent-evidence`).
+- Full Windows suites at de411ee: Python 3.11.15 — 151 run / 150 pass / 1 skip / 0 fail; Python 3.12.10 — 151 / 150 / 1 / 0; Python 3.14.5 — 151 / 150 / 1 / 0. All three ran with `-W error::ResourceWarning`. The skip remains the Windows symlink privilege limitation.
+- Ten pinned fixture metadata records validated offline on Python 3.11.15, 3.12.10 and 3.14.5.
+- Latest hosted Actions run #45564520196 for de411ee failed before runner assignment (runner_id=0, empty runner name, zero steps). No hosted test step ran; owner billing/spending inspection remains required.
+- PR #12 and PR #13 remain draft. No merge to main, release, billing change, external source upload or paid model call was made.
+- Next: continue static-rule and host-authored evidence quality audit; native Claude Code and Antigravity acceptance, Linux/macOS validation and model benchmark remain open.

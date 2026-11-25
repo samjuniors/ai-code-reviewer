@@ -14,7 +14,7 @@
 - main: db36d5ea188fa01ac8d192041bc6dc2d4bc95956.
 - PR #10 feat/reviewer-quoted-path-hardening: head 900e64aca67e645b6322fd8e8d046245a1c50f59, draft/open.
 - PR #11 feat/reviewer-public-beta-preflight: head 01d08c142c38cfeb3d99b31fe3872d4676f56bad, draft/open.
-- PR #12 feat/reviewer-agent-evidence: head 6191869af3a87c66e177cfba038c975cf732e052, draft/open.
+- PR #12 feat/reviewer-agent-evidence: head de411eebe6b3bf62cdf5005297e001c9ab326916, draft/open.
 - PR #13 docs/portable-agent-handoff-20261121: draft/open, based on PR #12. The docs branch is being advanced with merge commits so the handoff remains current.
 
 **PR #10 / #12 history note:** The unique PR #10 Unicode source-line fix was applied to PR #12 as cherry-pick f80782d04d2dac9dbdf9389dbbcfdc236acfefd3. The code fix is present and tested in PR #12. The Git commit graphs remain distinct because it was cherry-picked; do not describe the code change as still missing, and do not force-push or reset either branch.
@@ -37,19 +37,20 @@ No draft PR has been merged into main. No release, public visibility change, tag
 3. Commit 11227c9 streams Git command output into a bounded temporary file and kills the producer before writing beyond the configured cap. Regression coverage asserts that oversized output is stopped and temporary storage stays within the limit.
 4. Commit f4de8ed replaces the flaky loopback 302 redirect test with deterministic redirect-handler and opener-configuration tests. The loopback HTTP 200 transport test remains, and the no-redirect behavior is now tested without a race-prone socket response.
 5. Commit 6191869 shares the known-provider token patterns between the static engine and the AI-input safety gate. SEC001 now flags GitHub fine-grained/legacy token shapes and OpenAI `sk-` keys on added lines; report evidence withholds matched source text. Regression tests cover detection, short-placeholder controls and input-packet blocking.
+6. Commit de411ee hardens MCP stdio parsing: a size-bounded, deeply nested JSON frame that triggers `RecursionError` is returned as a JSON-RPC parse error instead of terminating the server. A regression confirms the next valid ping still succeeds.
 
-## Verification (Windows; exact code commit 6191869)
+## Verification (Windows; exact code commit de411ee)
 
 | Runtime | Full suite | Fixture validator | Notes |
 | --- | --- | --- | --- |
-| Python 3.11.15 | 150 run, 149 passed, 1 skipped, 0 failed | 10 pinned fixture metadata records passed | Full suite; ResourceWarning treated as error |
-| Python 3.12.10 | 150 run, 149 passed, 1 skipped, 0 failed | 10 pinned fixture metadata records passed | Full suite; ResourceWarning treated as error |
-| Python 3.14.5 | 150 run, 149 passed, 1 skipped, 0 failed | 10 pinned fixture metadata records passed | Full suite; ResourceWarning treated as error |
+| Python 3.11.15 | 151 run, 150 passed, 1 skipped, 0 failed | 10 pinned fixture metadata records passed | Full suite; ResourceWarning treated as error |
+| Python 3.12.10 | 151 run, 150 passed, 1 skipped, 0 failed | 10 pinned fixture metadata records passed | Full suite; ResourceWarning treated as error |
+| Python 3.14.5 | 151 run, 150 passed, 1 skipped, 0 failed | 10 pinned fixture metadata records passed | Full suite; ResourceWarning treated as error |
 
 The single skip is the symlink-boundary test because the Windows test user lacks symlink creation permission. The fixture validator checks pinned metadata/integrity only; it is not an accuracy benchmark. These are local Windows results, not hosted CI.
 
 - Release preflight is intentionally BLOCKED with exit code 3 because publishable_version=false and license_selected=false. External release gates are not verified.
-- Latest hosted Actions run #45562116366, for code commit 6191869, failed before runner assignment: runner_id=0, empty runner name, zero steps. No test failure is evidenced; no hosted test step ran.
+- Latest hosted Actions run #45564520196, for code commit de411ee, failed before runner assignment: runner_id=0, empty runner name, zero steps. No test failure is evidenced; no hosted test step ran.
 - Earlier run #44273955874 had a GitHub annotation stating that recent account payments had failed OR the spending limit needed to be increased. Owner must inspect billing; the specific subcause is not known from that annotation.
 - Native Claude Code 2.1.307 acceptance remains NOT VERIFIED (the prior attempt did not complete an MCP tool call). Antigravity acceptance is NOT RUN.
 - No real model quality benchmark, Linux/macOS test matrix, independent security review or public/commercial release signoff exists.
