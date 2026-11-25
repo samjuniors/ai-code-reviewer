@@ -1,6 +1,6 @@
 # Public release gate — AI Code Reviewer
 
-> **2026-11-25 checkpoint:** Still PRIVATE / NOT READY. PR #12 now includes the PR #10 Unicode parser fix and the Ollama HTTPError cleanup. Windows Python 3.11/3.12/3.14 suites pass (148 run, 147 pass, 1 skip). Hosted Actions still has no runner/steps; release preflight is BLOCKED on version and license. See HANDOFF.md and VERIFICATION.md.
+> **2026-11-25 checkpoint:** Still PRIVATE / NOT READY. PR #12 now includes the PR #10 Unicode parser fix and the Ollama HTTPError cleanup. Windows Python 3.11/3.12/3.14 suites pass (149 run, 148 pass, 1 skip). Hosted Actions still has no runner/steps; release preflight is BLOCKED on version and license. See HANDOFF.md and VERIFICATION.md.
 
 **Decision: BLOCKED.** This file records launch criteria, not consent to
 change visibility or publish. The repository's primary product is currently
@@ -16,8 +16,10 @@ a narrow static checker with experimental, opt-in local AI support. It is
   draft PR #10. The release-preparation branch expanded this to **135
   discovered, 134 passed, 1 skipped**; ten pinned fixture records validated
   offline. The skipped Windows case involves symlink creation rights.
-- The Python 3.15 suite also passed on retry. An earlier run intermittently
-  failed a fake Ollama redirect test; its root cause remains unverified.
+- The Python 3.15 suite also passed on retry. A later Windows run exposed an
+  intermittent loopback 302 test connection abort before the redirect handler
+  ran. That race-prone 302 integration test was replaced with deterministic
+  handler/opener checks; the loopback HTTP 200 transport test remains.
 - Hosted GitHub Actions run [#44257786957](https://github.com/samjuniors/-ai-code-reviewer/actions/runs/44257786957)
   failed with `runner_id=0` and zero executed steps. Owner investigation is
   tracked in [issue #1](https://github.com/samjuniors/-ai-code-reviewer/issues/1).
@@ -25,9 +27,9 @@ a narrow static checker with experimental, opt-in local AI support. It is
 
 ## Latest local QA — 25 November 2026
 
-At code commit 11227c9d79e8a15b0c407701724f37dba5a7640c, the complete Windows suite passed on Python 3.11.15, 3.12.10 and 3.14.5: 148 tests discovered, 147 passed, 1 skipped, 0 failed for each runtime. Python 3.14 was run with -W error::ResourceWarning. The one skip is the symlink-boundary test, because the test user lacks symlink creation permission. Ten pinned fixture metadata records validated offline.
+At code commit f4de8ed0ae9148e15521d08d34b3d35809a22a25, the complete Windows suite passed on Python 3.11.15, 3.12.10 and 3.14.5: 149 tests discovered, 148 passed, 1 skipped, 0 failed for each runtime. Python 3.14 was run with -W error::ResourceWarning. The one skip is the symlink-boundary test, because the test user lacks symlink creation permission. Ten pinned fixture metadata records validated offline.
 
-The offline release preflight remains BLOCKED (exit 3): publishable_version=false and license_selected=false. Latest hosted run #45554562822 still has runner_id=0 and zero steps. Local test success is not hosted CI or release approval.
+The offline release preflight remains BLOCKED (exit 3): publishable_version=false and license_selected=false. Latest hosted run #45555633347 still has runner_id=0 and zero steps. Local test success is not hosted CI or release approval.
 
 ## Required gates before public visibility, tags, or release assets
 
@@ -38,7 +40,7 @@ The offline release preflight remains BLOCKED (exit 3): publishable_version=fals
 | Security disclosure channel, review, dependency/SBOM audit | Draft policy and local hardening only | BLOCKED |
 | Privacy/contact terms and actual provider data-flow audit | Developer data-flow notes only | BLOCKED |
 | Hosted CI (real runner, logs, required tests) | No runner; zero steps | BLOCKED — OWNER/GITHUB |
-| Local Windows regression suite | 147 pass, 1 skipped on Python 3.11.15, 3.12.10 and 3.14.5 at PR #12 head 11227c9 | PARTIAL PASS |
+| Local Windows regression suite | 148 pass, 1 skipped on Python 3.11.15, 3.12.10 and 3.14.5 at PR #12 head f4de8ed | PARTIAL PASS |
 | Linux/macOS path and symlink boundary tests | Not completed | NOT VERIFIED |
 | Native Codex and optional Orbit integration | Synthetic read-only handoff passed | PARTIAL PASS |
 | Native Claude Code and Antigravity integration | Not completed | NOT VERIFIED |

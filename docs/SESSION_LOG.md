@@ -32,3 +32,12 @@ Append a short, factual checkpoint for every development/handoff session. Do not
 - Full Windows suites at 11227c9: Python 3.11.15 — 148 run / 147 pass / 1 skip / 0 fail; Python 3.12.10 — 148 / 147 / 1 / 0; Python 3.14.5 — 148 / 147 / 1 / 0 with -W error::ResourceWarning. Ten pinned fixture metadata records validated on each runtime. The skip remains the Windows symlink privilege limitation.
 - Latest hosted run #45554562822 failed before runner assignment (runner_id=0, zero steps). The earlier #44273955874 billing/spending annotation remains the only explicit cause evidence; owner inspection is still required.
 - No merge, release, billing change, external source upload or paid model call was made.
+
+## 2026-11-25 — deterministic Ollama redirect tests
+
+- Exact-head verification exposed an intermittent Windows loopback 302 test failure. A trace showed a connection-aborted socket error before the redirect handler was invoked; the security behavior itself was not disproved.
+- Replaced the race-prone loopback 302 integration test with deterministic checks of the _NoRedirect handler and the proxyless opener configuration. Kept the separate loopback HTTP 200 transport test and the HTTPError response-close regression.
+- Pushed test-only commit f4de8ed0ae9148e15521d08d34b3d35809a22a25 to PR #12.
+- Full Windows suites at f4de8ed: Python 3.11.15 — 149 run / 148 pass / 1 skip / 0 fail; Python 3.12.10 — 149 / 148 / 1 / 0; Python 3.14.5 — 149 / 148 / 1 / 0 with -W error::ResourceWarning. Ten pinned fixture metadata records validated on all three runtimes.
+- Latest hosted run #45555633347 failed before runner assignment (runner_id=0, zero steps). Owner billing/spending inspection remains required; no test step executed.
+- No merge, release, billing change, external source upload or paid model call was made.

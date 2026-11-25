@@ -87,11 +87,11 @@ contain a shell-execution or model-upload MCP tool.
 
 ## Known GitHub CI blocker
 
-The latest PR validation run #45554562822, for code commit 11227c9, failed before runner assignment: the metadata job has runner_id=0, no runner name and **zero executed steps**. The job-log asset is unavailable, so this run contains no evidence of a Python test failure. Do not edit application code or weaken workflow permissions to treat it as one.
+The latest PR validation run #45555633347, for code commit f4de8ed, failed before runner assignment: the metadata job has runner_id=0, no runner name and **zero executed steps**. The job-log asset is unavailable, so this run contains no evidence of a Python test failure. Do not edit application code or weaken workflow permissions to treat it as one.
 
 Earlier run #44273955874 carried a GitHub annotation stating that recent account payments had failed **or** the spending limit needed to be increased. This establishes a billing/payment-or-spend-cap restriction class for that run, but does not identify which subcause applies. The owner must inspect the paying account's Billing & plans, payment status, Actions usage and spending cap. See ACTIONS_RUNNER_RECOVERY.md and issue #1.
 
-After the owner confirms the restriction is cleared, rerun the existing workflow and verify a real runner ID, executed steps, logs, fixture validation and full test suite. Local Windows results (148 run, 147 pass, 1 symlink skip on Python 3.11/3.12/3.14) do **not** replace hosted CI. Do not change billing, add secrets, broaden token permissions, or execute untrusted PR code as a workaround.
+After the owner confirms the restriction is cleared, rerun the existing workflow and verify a real runner ID, executed steps, logs, fixture validation and full test suite. Local Windows results (149 run, 148 pass, 1 symlink skip on Python 3.11/3.12/3.14) do **not** replace hosted CI. Do not change billing, add secrets, broaden token permissions, or execute untrusted PR code as a workaround.
 
 ## Caller-reported behavior evidence
 

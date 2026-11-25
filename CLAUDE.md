@@ -5,11 +5,11 @@ Start with AGENTS.md, then this file and docs/HANDOFF.md. The structured checkpo
 ## Current checkpoint — 2026-11-25
 
 - Private repository: samjuniors/-ai-code-reviewer.
-- Main feature branch / draft PR #12: feat/reviewer-agent-evidence, head 11227c9d79e8a15b0c407701724f37dba5a7640c.
+- Main feature branch / draft PR #12: feat/reviewer-agent-evidence, head f4de8ed0ae9148e15521d08d34b3d35809a22a25.
 - PR #10's unique Unicode parser fix is included in PR #12 as cherry-pick f80782d; do not re-integrate or reset it.
-- Latest changes: 70b25f3 closes rejected urllib HTTPError response bodies while preserving redirect denial; 11227c9 streams Git output under a hard byte cap and kills oversized producers.
-- Windows full suite: 148 tests, 147 passed, 1 symlink-permission skip on each of Python 3.11.15, 3.12.10 and 3.14.5. Python 3.14 was run with ResourceWarning treated as an error. Ten pinned fixture metadata records validated.
-- Hosted Actions run #45554562822 has runner_id=0 and zero steps. Earlier run #44273955874 explicitly reported a failed-payment-or-spending-limit scheduling restriction. Owner action is required.
+- Latest changes: 70b25f3 closes rejected urllib HTTPError response bodies while preserving redirect denial; 11227c9 streams Git output under a hard byte cap and kills oversized producers; f4de8ed replaces the intermittent loopback 302 test with deterministic redirect-handler and opener-configuration checks.
+- Windows full suite: 149 tests, 148 passed, 1 symlink-permission skip on each of Python 3.11.15, 3.12.10 and 3.14.5. Python 3.14 was run with ResourceWarning treated as an error. Ten pinned fixture metadata records validated.
+- Hosted Actions run #45555633347 has runner_id=0 and zero steps. Earlier run #44273955874 explicitly reported a failed-payment-or-spending-limit scheduling restriction. Owner action is required.
 - Release preflight is BLOCKED: development version and owner-selected license remain unset. No production readiness.
 
 ## Resume procedure
