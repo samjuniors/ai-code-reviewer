@@ -105,6 +105,33 @@ class RepairCycleTests(unittest.TestCase):
         self.assertEqual(r["checks"][0]["status"], "STILL_DETECTED")
         self.assertFalse(r["fix_verified"])
 
+    def test_provider_token_remains_still_detected_on_recheck(self):
+        tokens = [
+            "github_pat_" + "A1b2" * 6,
+            "ghp_" + "C3d4" * 6,
+            "sk-" + "E5f6" * 6,
+        ]
+        for index, token in enumerate(tokens):
+            with self.subTest(prefix=token.split("_", 1)[0][:4]):
+                base = self.git("rev-parse", "HEAD").decode().strip()
+                target = self.repo / f"cfg_{index}.env"
+                target.write_text(f"TOKEN={token}\n", encoding="utf-8")
+                self.git("add", target.name)
+                self.git("commit", "-qm", f"add token {index}")
+                report = review(self.repo, base, "HEAD")
+                self.assertEqual(report["findings"][0]["rule_id"], "SEC001")
+                self.assertNotIn(token, json.dumps(report))
+                recheck = recheck_fixes(self.repo, report, "HEAD")
+                self.assertEqual(recheck["state"], "NEEDS_FIX")
+                self.assertEqual(recheck["checks"][0]["status"], "STILL_DETECTED")
+                self.assertNotIn(token, json.dumps(recheck))
+                target.write_text("TOKEN=\n", encoding="utf-8")
+                self.git("add", target.name)
+                self.git("commit", "-qm", f"remove token {index}")
+                cleared = recheck_fixes(self.repo, report, "HEAD")
+                self.assertEqual(cleared["state"], "NEEDS_VERIFICATION")
+                self.assertEqual(cleared["checks"][0]["status"], "NOT_DETECTED_NEEDS_TESTS")
+
     def test_changed_code_is_not_certified(self):
         (self.repo / "app.py").write_text("x=1\nrun(['date'])\n")
         self.git("add", ".")

@@ -99,6 +99,27 @@ class LocalAdapterTests(unittest.TestCase):
         with self.assertRaises(OllamaError):
             LocalOllamaBackend("gemma4", timeout=900)
 
+    def test_deeply_nested_http_response_is_sanitized(self):
+        body = b'{"a":' + b"[" * 10_000 + b"0" + b"]" * 10_000 + b"}"
+
+        class FakeResponse:
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *args):
+                return False
+
+            def read(self, _limit):
+                return body
+
+        class FakeOpener:
+            def open(self, request, timeout):
+                return FakeResponse()
+
+        with patch("reviewer.ollama.urllib.request.build_opener", return_value=FakeOpener()):
+            with self.assertRaisesRegex(OllamaError, "malformed_provider_response"):
+                _post_local({"model": "gemma4", "prompt": "test"}, timeout=5)
+
     def test_fresh_requests_have_no_old_messages(self):
         calls=[]
         def transport(body, timeout):

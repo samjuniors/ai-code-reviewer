@@ -20,7 +20,10 @@ def _safe_markdown(value: Any) -> str:
     """
     if not isinstance(value, str):
         return ""
-    cleaned = "".join(" " if ord(ch) < 32 or ord(ch) == 127 else ch for ch in value)
+    cleaned = "".join(
+        " " if ord(ch) < 32 or 127 <= ord(ch) <= 159 or ch in ("\u2028", "\u2029") else ch
+        for ch in value
+    )
     # Escape backslashes first so later Markdown escapes remain effective.
     for marker in ("\\", "|", "`", "[", "]", "(", ")", "!", "*", "_"):
         cleaned = cleaned.replace(marker, "\\" + marker)

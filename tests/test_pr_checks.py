@@ -21,15 +21,16 @@ class PRCheckTests(unittest.TestCase):
 
     def test_summary_suppresses_untrusted_links_images_and_terminal_controls(self):
         report = self.sample()
-        report["findings"][0]["path"] = "src/![tracker](https://example.invalid/collect)\x1b[31m.py"
-        report["findings"][0]["summary"] = "[click](https://example.invalid) *urgent*"
+        report["findings"][0]["path"] = "src/![tracker](https://example.invalid/collect)\x1b[31m\x9b\u2028.py"
+        report["findings"][0]["summary"] = "[click](https://example.invalid) *urgent*\u0085\u2029"
         out = summarize(report)
         self.assertIn(r"\!\[tracker\]\(https://example.invalid/collect\)", out)
         self.assertIn(r"\[click\]\(https://example.invalid\)", out)
         self.assertIn(r"\*urgent\*", out)
         self.assertNotIn("![tracker](", out)
         self.assertNotIn("[click](", out)
-        self.assertNotIn("\x1b", out)
+        for forbidden in ("\x1b", "\x9b", "\u0085", "\u2028", "\u2029"):
+            self.assertNotIn(forbidden, out)
         self.assertIn("UNVERIFIED", out)
 
     def test_summary_keeps_normal_filename_location(self):
