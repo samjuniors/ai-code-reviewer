@@ -58,7 +58,7 @@ def validate_agent_findings(
 
     try:
         encoded = json.dumps(record, ensure_ascii=True, separators=(",", ":"), allow_nan=False)
-    except (TypeError, ValueError, UnicodeError):
+    except (TypeError, ValueError, UnicodeError, RecursionError):
         raise AgentReviewError("INVALID_AGENT_REVIEW_RECORD") from None
     if len(encoded.encode("utf-8")) > MAX_RECORD_BYTES:
         raise AgentReviewError("AGENT_REVIEW_TOO_LARGE")
@@ -77,7 +77,7 @@ def validate_agent_findings(
         if len(raw) > MAX_RESPONSE_CHARS:
             raise AgentReviewError("AGENT_REVIEW_TOO_LARGE")
         findings, rejected = _parse_response(raw, packet, record["role"])
-    except (TypeError, UnicodeError, ValueError):
+    except (TypeError, UnicodeError, ValueError, RecursionError):
         raise AgentReviewError("INVALID_AGENT_REVIEW_FINDINGS") from None
     return {
         "schema_version": "agent-review-evidence-v1",

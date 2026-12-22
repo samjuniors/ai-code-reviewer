@@ -117,6 +117,17 @@ class HostAgentEvidenceTests(unittest.TestCase):
                 self.assertNotIn("private-marker", str(captured.exception))
                 self.assertNotIn("app.py", str(captured.exception))
 
+    def test_deeply_nested_findings_record_is_rejected_safely(self):
+        nested: dict[str, object] = {}
+        cursor = nested
+        for _ in range(10_000):
+            child: dict[str, object] = {}
+            cursor["x"] = child
+            cursor = child
+        record = dict(self.record, findings=[nested])
+        with self.assertRaisesRegex(AgentReviewError, "INVALID_AGENT_REVIEW_RECORD"):
+            self.validate(record)
+
     def test_criterion_omission_needs_real_explicit_reference(self):
         policy = TaskPolicy((), (), ("Add a test for empty input",), ("Naming style",))
         packet = prepare_packet(self.repo, "HEAD~1", "HEAD", policy)

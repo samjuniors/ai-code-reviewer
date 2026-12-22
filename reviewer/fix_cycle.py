@@ -10,7 +10,7 @@ import subprocess
 from pathlib import Path
 from typing import Any
 from .gitdiff import GitReviewError, _git, _resolve
-from .rules import PRIVATE_KEY, AWS_ID, SHELL_TRUE, VERIFY_FALSE
+from .rules import PRIVATE_KEY, AWS_ID, MORE_SECRETS, SHELL_TRUE, VERIFY_FALSE
 
 SHA = re.compile(r"^[0-9a-f]{40}(?:[0-9a-f]{24})?$")
 ALLOWED_RULES = {"SEC001", "PY001", "PY002", "POL001", "POL002"}
@@ -23,7 +23,11 @@ FIX_HINTS = {
     "POL001": "Verify this change against owner-approved file scope; obtain approval before expanding the scope.",
     "POL002": "Investigate whether required implementation paths are missing and verify acceptance criteria with the owner.",
 }
-MATCH_RULE = {"SEC001": (PRIVATE_KEY, AWS_ID), "PY001": (SHELL_TRUE,), "PY002": (VERIFY_FALSE,)}
+MATCH_RULE = {
+    "SEC001": (PRIVATE_KEY, AWS_ID, MORE_SECRETS),
+    "PY001": (SHELL_TRUE,),
+    "PY002": (VERIFY_FALSE,),
+}
 
 
 class FixCycleError(Exception):

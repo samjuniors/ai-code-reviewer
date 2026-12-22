@@ -187,7 +187,10 @@ def _safe_text(value: Any, max_chars: int) -> str:
 def _parse_response(raw: str, packet: ReviewPacket, role: str) -> tuple[list[dict[str, Any]], int]:
     if not isinstance(raw, str) or len(raw) > MAX_RESPONSE_CHARS:
         raise ValueError("invalid_model_output_size")
-    obj = json.loads(raw)
+    try:
+        obj = json.loads(raw)
+    except RecursionError:
+        raise ValueError("invalid_model_response_json") from None
     if not isinstance(obj, dict) or set(obj) != {"findings"} or not isinstance(obj["findings"], list):
         raise ValueError("invalid_model_response_shape")
     if len(obj["findings"]) > 10:

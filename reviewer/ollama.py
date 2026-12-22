@@ -60,7 +60,7 @@ def _post_local(payload: dict[str, Any], timeout: int) -> dict[str, Any]:
         raise OllamaError("provider_response_too_large")
     try:
         result = json.loads(body)
-    except (ValueError, UnicodeDecodeError):
+    except (ValueError, UnicodeDecodeError, RecursionError):
         raise OllamaError("malformed_provider_response") from None
     if not isinstance(result, dict):
         raise OllamaError("malformed_provider_response")

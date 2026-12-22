@@ -7,7 +7,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from reviewer.experiment import ExperimentBlocked, prepare_packet, run_experiment
+from reviewer.experiment import ExperimentBlocked, _parse_response, prepare_packet, run_experiment
 from reviewer.policy import TaskPolicy
 
 
@@ -214,6 +214,11 @@ class ExperimentTests(unittest.TestCase):
         backend = FakeBackend({"contextual": '{"findings":[]}' + ' '*300})
         result = run_experiment(self.packet(), backend, mode="single", max_output_chars=100)
         self.assertEqual(result["status"], "FAILED")
+
+    def test_deeply_nested_model_json_is_sanitized(self):
+        raw = "[" * 10_000 + "0" + "]" * 10_000
+        with self.assertRaisesRegex(ValueError, "invalid_model_response_json"):
+            _parse_response(raw, self.packet(), "contextual")
 
 
 if __name__ == "__main__":
