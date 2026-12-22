@@ -84,3 +84,19 @@ Append a short, factual checkpoint for every development/handoff session. Do not
 - Job metadata confirms `runner_id=0`, empty runner name, and zero executed steps. The workflow failed before runner assignment; it provides no hosted test result.
 - The earlier conclusion that no run was observed for 3d26a08 is superseded by this run. Current status is now confirmed: a run exists, but no hosted runner started.
 - Owner action remains to inspect GitHub Billing & plans, payment status and Actions spending cap, then rerun CI after the restriction is resolved. No billing settings were changed by the agent.
+
+## 2026-12-22 — Linux verification, SEC001 recheck parity and input sanitization
+
+- Checked out PR #12 (`feat/reviewer-agent-evidence`) at `3d26a08056890c79cdc6feb4c745cecb6071256d` on Linux (Python 3.12.16, Git 2.56.1).
+- Baseline Linux run at `3d26a08`: `152` run, **`152` passed, `0` skipped** (including `test_disallow_symlink_escape`, previously skipped on Windows), `0` failed with `-W error::ResourceWarning`; 10 pinned fixture metadata records validated offline; `tools/release_preflight.py` exited `3` (`BLOCKED` on `publishable_version` and `license_selected`); `integrations/git-hooks/pre-push.example` passed `sh -n` and disposable-repo hook checks (clean push, `PY002` block, new branch missing/with explicit base).
+- Audit findings fixed and committed as `fedb08ccbcc4edcc6ff56d3ac6a7c4d89b06a6f4` on PR #12:
+  1. `reviewer/fix_cycle.py`: added `MORE_SECRETS` to `MATCH_RULE["SEC001"]` for parity with `reviewer/rules.py` (previously `fix-recheck` reported `NOT_DETECTED_NEEDS_TESTS` even when a flagged GitHub/OpenAI token remained in the file). Added regression test `test_provider_token_remains_still_detected_on_recheck` covering `github_pat_`, `ghp_`, and `sk-`.
+  2. `reviewer/pr_checks.py`: aligned `_safe_markdown()` with `_workflow_sanitize()` to strip C1 controls (`127..159`) and Unicode line/paragraph separators (`U+2028`, `U+2029`). Extended `test_summary_suppresses_untrusted_links_images_and_terminal_controls`.
+  3. `reviewer/agent_review.py`, `reviewer/ollama.py`, `reviewer/experiment.py`: caught `RecursionError` on deeply nested JSON serialization/parsing and returned bounded errors (`AgentReviewError`, `OllamaError`, `ValueError`). Added depth-`10_000` regression tests in `test_agent_review.py`, `test_ollama.py`, and `test_experiment.py`.
+- Re-verification on Linux Python 3.12.16 at `fedb08c`: `python3 tools/validate_fixtures.py` passed (10 metadata records); `python3 -W error::ResourceWarning -m unittest discover -s tests` → **`156` run, `156` passed, `0` skipped, `0` failed** (`9.183s`).
+- Noted minor untouched follow-ups: `integrations/git-hooks/pre-push.example` invokes `python` directly (Linux hosts without a `python` symlink need a `python3` fallback), and `reviewer/worktree.py` decodes `--name-only -z` with `"replace"` vs `reviewer/gitdiff.py`'s `"surrogateescape"`.
+- Merged `fedb08c` into PR #13 (`docs/portable-agent-handoff-20261121`) via merge commit and updated handoff docs.
+- GitHub Actions run `#51103692696` for `fedb08c` completed `failure` before runner assignment (job `157805309841`, `runner_id=0`, empty runner name, 0 steps); prior run `#45565669782` (`3d26a08`) failed the same way. Owner billing/spending-limit resolution remains required.
+- PRs remain draft; no merge to `main`, force-push, release, license selection, billing change, external source upload or paid model call was made.
+- Next: owner resolves GitHub Actions billing/spending restriction and reruns CI, re-run Windows Python 3.11/3.12/3.14 matrix on `fedb08c`, and continue Claude Code/Antigravity MCP acceptance and benchmark work.
+
