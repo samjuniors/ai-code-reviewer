@@ -9,13 +9,13 @@
   "checkpoint_kind": "development_progress_and_cross_agent_handoff",
   "handoff_branch": "docs/portable-agent-handoff-20261121",
   "source_base_branch": "feat/reviewer-agent-evidence",
-  "source_base_head_sha": "6edff2c9278eae95e8952bc39383819edbc9c079",
-  "code_tested_ancestor_sha": "6edff2c9278eae95e8952bc39383819edbc9c079",
+  "source_base_head_sha": "2044e356ceb73ac6884ac732b2742ade61bcf339",
+  "code_tested_ancestor_sha": "2044e356ceb73ac6884ac732b2742ade61bcf339",
   "branch_heads_observed": {
     "main": "db36d5ea188fa01ac8d192041bc6dc2d4bc95956",
     "feat/reviewer-quoted-path-hardening": "900e64aca67e645b6322fd8e8d046245a1c50f59",
     "feat/reviewer-public-beta-preflight": "01d08c142c38cfeb3d99b31fe3872d4676f56bad",
-    "feat/reviewer-agent-evidence": "6edff2c9278eae95e8952bc39383819edbc9c079"
+    "feat/reviewer-agent-evidence": "2044e356ceb73ac6884ac732b2742ade61bcf339"
   },
   "branch_divergence": "PR10 and PR12 retain distinct commit graphs. PR10's only missing Unicode source-line delimiter change was cherry-picked into PR12 as f80782d and is covered by the three-runtime test matrix; do not re-integrate it or force-reset either branch.",
   "draft_prs": [
@@ -113,6 +113,12 @@
       "failed": 0,
       "warnings": "ResourceWarning treated as error",
       "status": "HISTORICAL_PASS_WITH_ONE_SYMLINK_SKIP"
+    },
+    {
+      "subject": "hosted_ci_pr13",
+      "sha": "05c0c0825ff8ac783b6fdfa81e289d4c4a94189a",
+      "run_id": 52114292224,
+      "status": "HOSTED_CI_GREEN"
     }
   ],
   "blockers": [
@@ -209,10 +215,10 @@
   "verified_current": [
     {
       "subject": "python_unittest",
-      "sha": "6edff2c9278eae95e8952bc39383819edbc9c079",
+      "sha": "2044e356ceb73ac6884ac732b2742ade61bcf339",
       "platform": "Linux / Python 3.12.16 (Git 2.56.1)",
-      "discovered": 159,
-      "passed": 159,
+      "discovered": 160,
+      "passed": 160,
       "skipped": 0,
       "failed": 0,
       "status": "PASS_NO_SKIPS_SYMLINK_PASSED",
@@ -220,10 +226,16 @@
     },
     {
       "subject": "fixture_metadata",
-      "sha": "6edff2c9278eae95e8952bc39383819edbc9c079",
+      "sha": "2044e356ceb73ac6884ac732b2742ade61bcf339",
       "platform": "Linux / Python 3.12.16",
       "count": 10,
       "status": "PASS_METADATA_ONLY_NOT_ACCURACY"
+    },
+    {
+      "subject": "pr_workflow_sha_pin",
+      "sha": "2044e356ceb73ac6884ac732b2742ade61bcf339",
+      "test": "test_pr_workflow_pins_actions_to_full_commit_sha",
+      "status": "PASS_CHECKOUT_V4_4_0_AND_SETUP_PYTHON_V5_6_0_PINNED"
     },
     {
       "subject": "non_utf8_paths_and_py3_hook_fallback",
@@ -323,10 +335,10 @@
   "tests_run_for_code_commit": [
     {
       "subject": "python_unittest",
-      "sha": "6edff2c9278eae95e8952bc39383819edbc9c079",
+      "sha": "2044e356ceb73ac6884ac732b2742ade61bcf339",
       "platform": "Linux / Python 3.12.16 (Git 2.56.1)",
-      "discovered": 159,
-      "passed": 159,
+      "discovered": 160,
+      "passed": 160,
       "skipped": 0,
       "failed": 0,
       "status": "PASS_NO_SKIPS_SYMLINK_PASSED",
@@ -334,34 +346,16 @@
     },
     {
       "subject": "fixture_metadata",
-      "sha": "6edff2c9278eae95e8952bc39383819edbc9c079",
+      "sha": "2044e356ceb73ac6884ac732b2742ade61bcf339",
       "platform": "Linux / Python 3.12.16",
       "count": 10,
       "status": "PASS_METADATA_ONLY_NOT_ACCURACY"
     },
     {
-      "subject": "non_utf8_paths_and_py3_hook_fallback",
-      "sha": "6edff2c9278eae95e8952bc39383819edbc9c079",
-      "tests": [
-        "test_lone_surrogates_encode_safely_as_utf8",
-        "test_non_utf8_filename_does_not_crash_cli_or_pr_check",
-        "test_staged_non_utf8_filename_preserves_distinct_paths",
-        "test_hook_requires_owner_install"
-      ],
-      "status": "PASS_UTF8_SAFE_OUTPUT_AND_PY3_FALLBACK"
-    },
-    {
-      "subject": "mcp_8_tool_stdio_smoke",
-      "sha": "6edff2c9278eae95e8952bc39383819edbc9c079",
-      "platform": "Linux / Python 3.12.16",
-      "tools_count": 8,
-      "status": "PASS_ALL_8_TOOLS_AND_SYMLINK_PARENT_DENIALS"
-    },
-    {
-      "subject": "pre_push_and_pr_check_qa_matrix",
-      "sha": "6edff2c9278eae95e8952bc39383819edbc9c079",
-      "platform": "Linux / sh + python3-only PATH + Git 2.56.1",
-      "status": "PASS_CLEAN_BLOCK_MULTIREF_NONFF_DELETE_BYPASS_AND_MALICIOUS_PATH"
+      "subject": "pr_workflow_sha_pin",
+      "sha": "2044e356ceb73ac6884ac732b2742ade61bcf339",
+      "test": "test_pr_workflow_pins_actions_to_full_commit_sha",
+      "status": "PASS_CHECKOUT_V4_4_0_AND_SETUP_PYTHON_V5_6_0_PINNED"
     }
   ],
   "latest_ci_run": {

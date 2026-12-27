@@ -121,4 +121,14 @@ Append a short, factual checkpoint for every development/handoff session. Do not
 - Merged `6edff2c` into PR `#13` (`docs/portable-agent-handoff-20261121`). PRs remain draft; no merge to `main`, force-push, billing/license/visibility change, or external model call was made.
 - Next: confirm PR `#13` CI run and review closing Issue `#1`; re-run Windows Python 3.11/3.12/3.14 matrix + wheel build on `6edff2c`; run native Claude/Antigravity MCP acceptance; SHA-pin third-party actions in `pr-review.yml.example` before real-repo testing.
 
+## 2026-12-27 — SHA-pin `pr-review.yml.example` and verify PR `#13` green CI
+
+- Confirmed PR `#13` (`05c0c08`) hosted GitHub Actions run `#52114292224` also passed (`completed/success`).
+- Looked up real commit SHAs via `gh api`: `actions/checkout` `v4` (`v4.4.0`) → `11d5960a326750d5838078e36cf38b85af677262`; `actions/setup-python` `v5` (`v5.6.0`) → `a26af69be951a213d495a4c3e4e4022e16d87065`.
+- Updated `integrations/github/pr-review.yml.example` to pin all three `uses:` entries to those full 40-char commit SHAs with version comments, and added `test_pr_workflow_pins_actions_to_full_commit_sha` in `tests/test_push_pr_integrations.py`. Left `.github/workflows/validate.yml` untouched for minimal scope.
+- Verified on Linux Python 3.12.16: `python3 tools/validate_fixtures.py` passed (`10` records); `python3 -W error::ResourceWarning -m unittest discover -s tests` → **`160` run, `160` passed, `0` skipped, `0` failed** (`8.644s`).
+- Pushed `2044e356ceb73ac6884ac732b2742ade61bcf339` to PR `#12` (`feat/reviewer-agent-evidence`); hosted run `#52117395322` queued right after push. Merged `2044e35` into PR `#13`.
+- Next: review closing Issue `#1`, check run `#52117395322`, re-run Windows matrix + wheel build on `2044e35`, test `pr-review.yml.example` on a disposable GitHub repo, and continue native host / benchmark QA.
+
+
 
