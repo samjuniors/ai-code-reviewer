@@ -8,8 +8,12 @@
 # The check aborts pushes with high-severity static findings by default.
 # Git's --no-verify may bypass local hooks; server-side policy is separate.
 set -eu
+PY=python
+if ! command -v "$PY" >/dev/null 2>&1; then
+    PY=python3
+fi
 if [ -n "${AICODE_PUSH_BASE:-}" ]; then
-    exec python -m reviewer pre-push-check --repo . --fail-on high --new-branch-base "$AICODE_PUSH_BASE"
+    exec "$PY" -m reviewer pre-push-check --repo . --fail-on high --new-branch-base "$AICODE_PUSH_BASE"
 else
-    exec python -m reviewer pre-push-check --repo . --fail-on high
+    exec "$PY" -m reviewer pre-push-check --repo . --fail-on high
 fi
