@@ -21,7 +21,9 @@ def _safe_markdown(value: Any) -> str:
     if not isinstance(value, str):
         return ""
     cleaned = "".join(
-        " " if ord(ch) < 32 or 127 <= ord(ch) <= 159 or ch in ("\u2028", "\u2029") else ch
+        "\ufffd" if 0xD800 <= ord(ch) <= 0xDFFF
+        else " " if ord(ch) < 32 or 127 <= ord(ch) <= 159 or ch in ("\u2028", "\u2029")
+        else ch
         for ch in value
     )
     # Escape backslashes first so later Markdown escapes remain effective.
@@ -34,12 +36,13 @@ def _workflow_sanitize(value: str) -> str:
     """Remove controls that GitHub's %0A/%0D escaping does not cover.
 
     Untrusted Git paths and finding text must not emit terminal escapes, NUL,
-    C1 controls, or Unicode line separators in GitHub workflow commands.
-    Keep CR/LF for the protocol-specific percent encoding below.
+    C1 controls, Unicode line separators, or lone surrogates in GitHub workflow
+    commands. Keep CR/LF for the protocol-specific percent encoding below.
     """
     return "".join(
-        " " if ((ord(char) < 32 and char not in ("\r", "\n"))
-                or 127 <= ord(char) <= 159 or char in ("\u2028", "\u2029"))
+        "\ufffd" if 0xD800 <= ord(char) <= 0xDFFF
+        else " " if ((ord(char) < 32 and char not in ("\r", "\n"))
+                     or 127 <= ord(char) <= 159 or char in ("\u2028", "\u2029"))
         else char for char in value
     )
 

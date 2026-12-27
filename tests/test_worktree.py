@@ -72,6 +72,22 @@ class WorktreeTests(unittest.TestCase):
         with self.assertRaises(Exception):
             review_worktree(self.repo, "remote")
 
+    def test_staged_non_utf8_filename_preserves_distinct_paths(self):
+        if os.name == "nt":
+            self.skipTest("POSIX non-UTF-8 filename bytes are not supported on Windows")
+        p1 = (b"wt_\xff.py").decode("utf-8", "surrogateescape")
+        p2 = (b"wt_\xfe.py").decode("utf-8", "surrogateescape")
+        (self.repo / p1).write_text("requests.get('u', verify=False)\n")
+        (self.repo / p2).write_text("requests.get('u', verify=False)\n")
+        self.git("add", "--", p1, p2)
+        report = review_worktree(self.repo, "staged")
+        self.assertIn(p1, report["changed_paths"])
+        self.assertIn(p2, report["changed_paths"])
+        self.assertEqual(
+            {f["path"] for f in report["findings"] if f["rule_id"] == "PY002"},
+            {p1, p2},
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

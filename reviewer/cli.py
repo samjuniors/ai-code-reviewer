@@ -17,6 +17,10 @@ from .worktree import review_worktree
 from .prepush import PushGuardError, check_push, MAX_INPUT_CHARS
 from .pr_checks import summarize, annotations, append_summary
 
+def _utf8_safe(text: str) -> str:
+    return "".join("\ufffd" if 0xD800 <= ord(ch) <= 0xDFFF else ch for ch in text)
+
+
 def markdown(report: dict[str, Any]) -> str:
     lines = ["# Local review (static checks only)", "",
              f"Commits: {report['base_sha'][:12]} -> {report['head_sha'][:12]}",
@@ -24,18 +28,18 @@ def markdown(report: dict[str, Any]) -> str:
     if not report["findings"]:
         lines.append("No configured static rules triggered. **This is not a clean-code guarantee.**")
     for finding in report["findings"]:
-        where = finding["path"] or "task policy"
+        where = _utf8_safe(finding["path"] or "task policy")
         if finding["line"] is not None:
             where += f":{finding['line']}"
         lines.extend([f"## {finding['severity'].upper()} — {finding['rule_id']}",
-                      f"- {finding['summary']}",
+                      f"- {_utf8_safe(finding['summary'])}",
                       f"- Location: {where}",
-                      f"- Evidence: {finding['evidence']}",
+                      f"- Evidence: {_utf8_safe(finding['evidence'])}",
                       f"- Status: {finding['verification_status']}", ""])
     if report["acceptance_criteria"]:
         lines.append("## Declared acceptance criteria — NOT VERIFIED")
         for item in report["acceptance_criteria"]:
-            lines.append(f"- {item.replace(chr(10), ' ').replace(chr(13), ' ')}")
+            lines.append(f"- {_utf8_safe(item.replace(chr(10), ' ').replace(chr(13), ' '))}")
         lines.append("")
     lines.extend(["## Limitations", *[f"- {c}" for c in report["caveats"]]])
     return "\n".join(lines)
@@ -125,7 +129,7 @@ def main(argv: list[str] | None = None) -> int:
             incoming = sys.stdin.read(MAX_INPUT_CHARS + 1)
             result = check_push(args.repo, incoming, new_branch_base=args.new_branch_base,
                                 fail_on=args.fail_on)
-            print(json.dumps(result, indent=2, ensure_ascii=False))
+            print(json.dumps(result, indent=2, ensure_ascii=True))
             return 3 if result["status"] == "BLOCKED" else 0
         if args.command == "pr-check":
             report = review(args.repo, args.base, args.head, max_bytes=200_000)
@@ -162,11 +166,11 @@ def main(argv: list[str] | None = None) -> int:
                 _read_review_file(args.agent_report), policy,
                 max_input_chars=args.max_input_chars,
             )
-            print(json.dumps(report, indent=2, ensure_ascii=False))
+            print(json.dumps(report, indent=2, ensure_ascii=True))
             return 4 if report["rejected_count"] else 0
         if args.command == "review-worktree":
             report = review_worktree(args.repo, args.scope, policy, args.max_diff_bytes)
-            print(json.dumps(report, indent=2, ensure_ascii=False))
+            print(json.dumps(report, indent=2, ensure_ascii=True))
             fail = {"none": set(), "high": {"high"}, "medium": {"high", "medium"}}[args.fail_on]
             return 3 if any(f["severity"] in fail for f in report["findings"]) else 0
         if args.command in ("plan-ai", "ai-review-local"):
@@ -175,12 +179,12 @@ def main(argv: list[str] | None = None) -> int:
             packet = prepare_packet(args.repo, args.base, args.head, policy,
                                     max_chars=args.max_input_chars)
             if args.command == "plan-ai":
-                print(json.dumps(packet.metadata(args.mode), indent=2, ensure_ascii=False))
+                print(json.dumps(packet.metadata(args.mode), indent=2, ensure_ascii=True))
                 return 0
             backend = LocalOllamaBackend(args.model, timeout=args.timeout)
             result = run_experiment(packet, backend, mode=args.mode,
                                     max_output_chars=args.max_output_chars)
-            print(json.dumps(result, indent=2, ensure_ascii=False))
+            print(json.dumps(result, indent=2, ensure_ascii=True))
             return 0 if result["status"] == "COMPLETED" else 4
         report = review(args.repo, args.base, args.head, policy, args.max_diff_bytes)
     except (FixCycleError, ValueError, OSError) as exc:
@@ -191,7 +195,7 @@ def main(argv: list[str] | None = None) -> int:
     except (GitReviewError, PolicyError, ExperimentBlocked, OllamaError) as exc:
         print(f"review error: {exc}", file=sys.stderr)
         return 2
-    print(json.dumps(report, indent=2, ensure_ascii=False)
+    print(json.dumps(report, indent=2, ensure_ascii=True)
           if args.format == "json" else markdown(report))
     levels = {"none": set(), "high": {"high"}, "medium": {"high", "medium"}}
     return 3 if any(f["severity"] in levels[args.fail_on] for f in report["findings"]) else 0

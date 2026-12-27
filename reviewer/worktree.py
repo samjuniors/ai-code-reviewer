@@ -22,10 +22,10 @@ def review_worktree(repo: Path, scope: str = "staged", policy: TaskPolicy | None
     args = {"staged": ("--cached",), "unstaged": (), "all": ("HEAD",)}[scope]
     data = _git(repo, *OPTIONS, "--unified=0", *args, "--", max_bytes=max_bytes)
     names = _git(repo, *OPTIONS, "--name-only", "-z", *args, "--", max_bytes=MAX_DIFF_BYTES)
-    paths = tuple(p.decode("utf-8", "replace") for p in names.split(b"\x00") if p)
+    paths = tuple(p.decode("utf-8", "surrogateescape") for p in names.split(b"\x00") if p)
     # Git diff does not include untracked-file contents; make this limitation visible.
     untracked_data = _git(repo, "ls-files", "--others", "--exclude-standard", "-z", max_bytes=MAX_DIFF_BYTES)
-    untracked = tuple(p.decode("utf-8", "replace") for p in untracked_data.split(b"\x00") if p)
+    untracked = tuple(p.decode("utf-8", "surrogateescape") for p in untracked_data.split(b"\x00") if p)
     snap = DiffSnapshot(head, head, hashlib.sha256(data).hexdigest(), paths,
                         parse_unified_diff(data.decode("utf-8", "replace"), paths), len(data))
     findings = [f.as_dict() for f in check_added_lines(snap)]

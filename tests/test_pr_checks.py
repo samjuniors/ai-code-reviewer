@@ -63,6 +63,18 @@ class PRCheckTests(unittest.TestCase):
         self.assertIn("::warning file=", item)
         self.assertNotIn("\n::error::", item)
 
+    def test_lone_surrogates_encode_safely_as_utf8(self):
+        report = self.sample()
+        report["findings"][0]["path"] = "src/bad_\udcff.py"
+        report["findings"][0]["summary"] = "note \udcfe"
+        summary = summarize(report)
+        items = annotations(report)
+        self.assertEqual(len(items), 1)
+        summary.encode("utf-8")
+        items[0].encode("utf-8")
+        self.assertIn("\ufffd", summary)
+        self.assertIn("\ufffd", items[0])
+
     def test_boolean_and_oversized_lines_do_not_generate_annotations(self):
         report = self.sample()
         for invalid in (True, 2147483648, 0):

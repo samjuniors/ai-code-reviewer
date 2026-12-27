@@ -35,7 +35,8 @@ class WorkflowManifestTests(unittest.TestCase):
     def test_hook_requires_owner_install(self):
         s = (ROOT / "integrations/git-hooks/pre-push.example").read_text(encoding="utf-8")
         self.assertIn("OPTIONAL example only", s)
-        self.assertIn("python -m reviewer pre-push-check", s)
+        self.assertIn('-m reviewer pre-push-check', s)
+        self.assertIn("PY=python3", s)
         self.assertIn("AICODE_PUSH_BASE", s)
         self.assertNotIn("git push", s)
         self.assertNotIn("git config core.hooksPath", s)

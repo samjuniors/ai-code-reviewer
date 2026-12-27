@@ -72,6 +72,32 @@ class PushPRCLITests(unittest.TestCase):
             main(["pr-check", "--repo", str(self.repo), "--base", self.base, "--head", self.head])
         self.assertEqual(self.git("status", "--porcelain"), before)
 
+    def test_non_utf8_filename_does_not_crash_cli_or_pr_check(self):
+        import os
+        if os.name == "nt":
+            self.skipTest("POSIX non-UTF-8 filename bytes are not supported on Windows")
+        bad_path = (b"evil_\xff.py").decode("utf-8", "surrogateescape")
+        (self.repo / bad_path).write_text("requests.get('https://example.invalid', verify=False)\n")
+        self.git("add", "-A")
+        self.git("commit", "-qm", "non-utf8 path")
+        head = self.git("rev-parse", "HEAD").strip()
+        for args, expected_rc in (
+            (["review", "--repo", str(self.repo), "--base", self.head, "--head", head, "--format", "json"], 0),
+            (["review", "--repo", str(self.repo), "--base", self.head, "--head", head, "--format", "markdown"], 0),
+            (["pr-check", "--repo", str(self.repo), "--base", self.head, "--head", head, "--emit-annotations"], 3),
+        ):
+            out = StringIO()
+            with self.subTest(cmd=args[0], fmt=args[-1]), redirect_stdout(out):
+                self.assertEqual(main(args), expected_rc)
+                out.getvalue().encode("utf-8")
+        # Confirm JSON output stays lossless and parseable.
+        out = StringIO()
+        with redirect_stdout(out):
+            main(["review", "--repo", str(self.repo), "--base", self.head, "--head", head, "--format", "json"])
+        parsed = json.loads(out.getvalue())
+        self.assertEqual(parsed["changed_paths"], [bad_path])
+        self.assertEqual(parsed["findings"][0]["rule_id"], "PY002")
+
 
 if __name__ == "__main__":
     unittest.main()
