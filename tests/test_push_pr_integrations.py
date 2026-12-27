@@ -41,6 +41,14 @@ class WorkflowManifestTests(unittest.TestCase):
         self.assertNotIn("git push", s)
         self.assertNotIn("git config core.hooksPath", s)
 
+    def test_pr_workflow_pins_actions_to_full_commit_sha(self):
+        import re
+        s = (ROOT / "integrations/github/pr-review.yml.example").read_text(encoding="utf-8")
+        uses_lines = re.findall(r"^\s*uses:\s*([^\s#]+)", s, flags=re.MULTILINE)
+        self.assertGreaterEqual(len(uses_lines), 3)
+        for ref in uses_lines:
+            self.assertRegex(ref, r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+@[0-9a-f]{40}$")
+
 
 if __name__ == "__main__":
     unittest.main()
