@@ -1,6 +1,6 @@
 # Roadmap — bounded v0.1 development and validation gates
 
-> **Current checkpoint (2026-11-25):** PR #12 now includes Unicode parser hardening, bounded Git output, deterministic Ollama redirect tests, provider-token detection and safe nested-JSON handling across MCP and CLI inputs. The 152-test Windows suite passes on Python 3.11.15, 3.12.10 and 3.14.5 (151 pass, 1 symlink skip). Latest Actions run #45565669782 for current head 3d26a08 failed before runner assignment (runner_id=0, zero steps). Release preflight remains blocked on version/license.
+> **Current checkpoint (2026-12-27):** PR `#12` (`6edff2c`) passes **159/159** on Linux Python 3.12.16 (`0` skips) and **hosted GitHub Actions is now GREEN** (run `#52114064516`, runner `1000046176`, all steps passed). Windows matrix + wheel build re-run on `6edff2c`, native Claude/Antigravity MCP acceptance, model benchmarks, and release preflight (version/license) remain open.
 
 This is a proposal, **not** a scheduled delivery plan. No release has been produced.
 
@@ -8,7 +8,7 @@ This is a proposal, **not** a scheduled delivery plan. No release has been produ
 - [x] Source-backed competitor landscape in Notion.
 - [x] Ten curated ReviewBench PR cases with exact base/head commits.
 - [x] Fixture metadata validator and CI specification.
-- [ ] Run CI on GitHub and confirm green.
+- [x] Run CI on GitHub and confirm green. (run `#52114064516` on PR `#12` `6edff2c`, 2026-12-27)
 - [ ] Validate a set of clean-change controls to measure false alarms.
 
 ## R1 — external reviewer baselines

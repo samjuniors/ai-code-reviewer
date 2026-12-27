@@ -100,3 +100,25 @@ Append a short, factual checkpoint for every development/handoff session. Do not
 - PRs remain draft; no merge to `main`, force-push, release, license selection, billing change, external source upload or paid model call was made.
 - Next: owner resolves GitHub Actions billing/spending restriction and reruns CI, re-run Windows Python 3.11/3.12/3.14 matrix on `fedb08c`, and continue Claude Code/Antigravity MCP acceptance and benchmark work.
 
+## 2026-12-27 — non-UTF-8 POSIX path safety, pre-push `python3` fallback, MCP & hook QA
+
+- Re-checked live GitHub state: no external commits or billing resolution since 2026-12-22 (`fedb08c` run `#51103692696` and `4e918a5` run `#51104133405` both failed before runner assignment with `runner_id=0`, `0` steps).
+- Checked available tools in this Linux VM: `claude`, `codex`, `ollama`, and `setuptools` are not installed (so wheel build and native host runs were not attempted).
+- Reproduced a real Linux crash on committed non-UTF-8 POSIX filenames (`b"evil_\xff.py"`): `review --format json` and `review --format markdown` crashed with exit `1` (`UnicodeEncodeError: surrogates not allowed`), and `pr-check --emit-annotations` failed with exit `2`. Also confirmed `pr-review.yml.example` shallow fetch imports candidate commit objects cleanly.
+- Fixed and pushed commit `6edff2c9278eae95e8952bc39383819edbc9c079` to PR `#12` (`feat/reviewer-agent-evidence`):
+  1. `reviewer/pr_checks.py`: replaced lone surrogates (`0xD800..0xDFFF`) with `U+FFFD` in `_safe_markdown()` and `_workflow_sanitize()`.
+  2. `reviewer/cli.py`: added `_utf8_safe()` for `markdown()` output and switched all 6 CLI `json.dumps()` calls to `ensure_ascii=True` (RFC-safe, lossless `\udcXX` escapes, matching `mcp_server.py`).
+  3. `reviewer/worktree.py`: aligned `--name-only -z` and `ls-files --others -z` decoding with `reviewer/gitdiff.py` (`surrogateescape`) so distinct invalid-UTF-8 filenames do not collide.
+  4. `integrations/git-hooks/pre-push.example`: added `python` → `python3` fallback on POSIX.
+  5. Added/updated regression tests in `test_pr_checks.py`, `test_push_pr_cli.py`, `test_worktree.py`, and `test_push_pr_integrations.py`.
+- Verification on Linux Python 3.12.16 / Git 2.56.1 (identical tree as `6edff2c`):
+  - `sh -n integrations/git-hooks/pre-push.example`: PASS.
+  - `python3 tools/validate_fixtures.py`: OK (10 pinned metadata records).
+  - `python3 -W error::ResourceWarning -m unittest discover -s tests`: **`159` run, `159` passed, `0` skipped, `0` failed** (`10.703s`).
+  - Real `python3 -m reviewer.mcp_server` stdio smoke: `initialize`, `tools/list` (`8` tools), all `8` tools succeeded, and `..` + escaping symlink denied with `OUTSIDE_ALLOWED_ROOT`.
+  - Pre-push & PR-check QA matrix with `python3`-only `PATH` (no `python`): clean push, `PY002` block, multi-ref, non-FF block, deletion/no-op skips, `--no-verify` bypass, and non-UTF-8 + `U+2028` `pr-check` summary/annotations all passed.
+- **Hosted GitHub Actions is now GREEN on `6edff2c`:** run `#52114064516`, job `161143476620` (`metadata`), runner `1000046176` (`GitHub Actions 1000046176`), `2026-12-27T13:15:24Z`–`13:15:33Z`, all steps `success` (`actions/checkout@v4`, `actions/setup-python@v5`, `Validate fixture records`, `Unit tests`). Owner may review and close Issue `#1` (not auto-closed here).
+- Merged `6edff2c` into PR `#13` (`docs/portable-agent-handoff-20261121`). PRs remain draft; no merge to `main`, force-push, billing/license/visibility change, or external model call was made.
+- Next: confirm PR `#13` CI run and review closing Issue `#1`; re-run Windows Python 3.11/3.12/3.14 matrix + wheel build on `6edff2c`; run native Claude/Antigravity MCP acceptance; SHA-pin third-party actions in `pr-review.yml.example` before real-repo testing.
+
+
