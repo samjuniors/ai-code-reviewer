@@ -1,11 +1,13 @@
 # Verification and evidence index
 
-**Checkpoint: 2026-12-27.** Results are scoped to exact commits, platforms and runtimes. Local PASS is not hosted CI PASS.
+**Checkpoint: 2026-12-28.** Results are scoped to exact commits, platforms and runtimes. Local PASS is not hosted CI PASS.
 
 | Claim / gate | Evidence | Scope | Status |
 | --- | --- | --- | --- |
-| Full Linux suite — Python 3.12.16 (Git 2.56.1) | 160 tests: 160 passed, 0 skipped, 0 failed at code commit 2044e356ceb73ac6884ac732b2742ade61bcf339 | Disposable Git fixtures; `-W error::ResourceWarning`; symlink-boundary test passed | PASS |
-| PR workflow SHA pinning | Commit 2044e356ceb73ac6884ac732b2742ade61bcf339; `test_pr_workflow_pins_actions_to_full_commit_sha` | `pr-review.yml.example` pins `actions/checkout` (`v4.4.0`) and `actions/setup-python` (`v5.6.0`) to 40-char commit SHAs | PASS |
+| Full Linux suite — Python 3.12.16 (Git 2.56.1) | 160 tests: 160 passed, 0 skipped, 0 failed at code commit 605db6fac626e291d6660748571449eeaed8e9c9 | Disposable Git fixtures; `-W error::ResourceWarning`; symlink-boundary test passed | PASS |
+| Workflow SHA pinning (both workflows) | Commits `2044e35` & `605db6f`; `test_pr_workflow_pins_actions_to_full_commit_sha`; run `#52237411903` (job `161538821592`, runner `1000046603`, `8` steps) | Both `integrations/github/pr-review.yml.example` and `.github/workflows/validate.yml` pin `actions/checkout` (`v4.4.0`) and `actions/setup-python` (`v5.6.0`) to 40-char commit SHAs; pinned `validate.yml` executed and passed | **PASS — HOSTED CI GREEN** |
+| Issue `#1` closed / 4 consecutive green hosted runs | `#52114064516` (`6edff2c`, runner `1000046176`), `#52114292224` (`05c0c08`, runner `1000046177`), `#52117395322` (`2044e35`, runner `1000046178`), `#52117498604` (`7b91b06`, runner `1000046179`) | Each ran 8 steps and passed; Issue `#1` closed as `completed` | CLOSED / GREEN |
+| Prior Linux suite — Python 3.12.16 (Git 2.56.1) | 160 tests: 160 passed, 0 skipped, 0 failed at code commit 2044e356ceb73ac6884ac732b2742ade61bcf339 | Prior head; hosted CI run `#52117395322` passed | HISTORICAL PASS |
 | Prior Linux suite — Python 3.12.16 (Git 2.56.1) | 159 tests: 159 passed, 0 skipped, 0 failed at code commit 6edff2c9278eae95e8952bc39383819edbc9c079 | Disposable Git fixtures; `-W error::ResourceWarning`; symlink-boundary test passed | HISTORICAL PASS |
 | Non-UTF-8 POSIX paths & `python3` hook fallback | Commit 6edff2c9278eae95e8952bc39383819edbc9c079; `test_lone_surrogates_encode_safely_as_utf8`, `test_non_utf8_filename_does_not_crash_cli_or_pr_check`, `test_staged_non_utf8_filename_preserves_distinct_paths`, `test_hook_requires_owner_install` | `cli.py` uses `ensure_ascii=True` + `_utf8_safe()`; `pr_checks.py` replaces lone surrogates with `U+FFFD`; `worktree.py` uses `surrogateescape`; `pre-push.example` falls back to `python3` | PASS |
 | 8-tool MCP stdio smoke (Linux) | `python3 -m reviewer.mcp_server` against disposable synthetic repo at 6edff2c (pre-commit working tree identical to 6edff2c) | `initialize`, `tools/list` (8 tools), all 8 `tools/call` succeeded; `..` and escaping symlink denied with `OUTSIDE_ALLOWED_ROOT` | PASS |

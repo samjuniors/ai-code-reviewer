@@ -130,5 +130,15 @@ Append a short, factual checkpoint for every development/handoff session. Do not
 - Pushed `2044e356ceb73ac6884ac732b2742ade61bcf339` to PR `#12` (`feat/reviewer-agent-evidence`); hosted run `#52117395322` queued right after push. Merged `2044e35` into PR `#13`.
 - Next: review closing Issue `#1`, check run `#52117395322`, re-run Windows matrix + wheel build on `2044e35`, test `pr-review.yml.example` on a disposable GitHub repo, and continue native host / benchmark QA.
 
+## 2026-12-28 — close Issue `#1` and SHA-pin `.github/workflows/validate.yml`
+
+- Confirmed four consecutive green hosted GitHub Actions runs (each with a real runner and 8 passing steps): `#52114064516` (`6edff2c`, runner `1000046176`), `#52114292224` (`05c0c08`, runner `1000046177`), `#52117395322` (`2044e35`, runner `1000046178`), and `#52117498604` (`7b91b06`, runner `1000046179`).
+- Commented with exact evidence and closed Issue `#1` as `completed` per owner authorization.
+- SHA-pinned `.github/workflows/validate.yml` to `actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0` and `actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0`, and extended `test_pr_workflow_pins_actions_to_full_commit_sha` to verify both workflows.
+- Verified on Linux Python 3.12.16: `python3 tools/validate_fixtures.py` passed (`10` records); `python3 -W error::ResourceWarning -m unittest discover -s tests` → **`160` run, `160` passed, `0` skipped, `0` failed** (`8.290s`).
+- Pushed `605db6fac626e291d6660748571449eeaed8e9c9` to PR `#12`; merged into PR `#13`. Hosted run `#52237411903` for `605db6f` (SHA-pinned `validate.yml`) **PASSED** (`completed/success`, job `161538821592`, runner `1000046603`, `8` steps).
+- Next: choose next delivery wrapper (plugin bundle, VS Code extension, or disposable-repo PR workflow test), re-run Windows matrix + wheel build on `605db6f`, and continue native host / benchmark QA.
+
+
 
 
