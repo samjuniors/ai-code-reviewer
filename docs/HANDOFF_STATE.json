@@ -7,8 +7,8 @@
   "project": "AI Code Reviewer",
   "release_status": "PRIVATE_DEVELOPMENT_NOT_PRODUCTION_READY",
   "checkpoint_kind": "development_progress_and_cross_agent_handoff",
-  "handoff_branch": "main",
-  "source_base_branch": "main",
+  "handoff_branch": "feat/phase1-ai-review-core",
+  "source_base_branch": "feat/phase1-ai-review-core",
   "source_base_head_sha": "7871ce2a90ea92934652ea9fa452a8f583ead69a",
   "code_tested_ancestor_sha": "7871ce2a90ea92934652ea9fa452a8f583ead69a",
   "branch_heads_observed": {
@@ -128,43 +128,31 @@
   "next_tasks": [
     {
       "priority": "P1",
-      "task": "Run claude plugin validate ./integrations/claude/plugin and claude --plugin-dir ./integrations/claude/plugin in a real Claude Code CLI session on a disposable repo.",
+      "task": "Test integrations/claude/plugin/ (/ai-code-reviewer:review) in a real Claude Code CLI session on a disposable repo.",
       "owner": "owner_then_agent",
       "state": "OPEN"
     },
     {
       "priority": "P1",
-      "task": "Re-run Windows Python 3.11/3.12/3.14 matrix and wheel/sdist build on 6edff2c (Linux Python 3.12.16 passed 159/159 with 0 skips; setuptools absent on VM).",
-      "owner": "incoming_agent",
-      "state": "OPEN"
-    },
-    {
-      "priority": "P1",
-      "task": "Run synthetic Claude Code and Antigravity MCP acceptance in isolated, permission-scoped disposable roots; do not upload private source or change persistent config without consent.",
-      "owner": "incoming_agent",
-      "state": "OPEN"
-    },
-    {
-      "priority": "P1",
-      "task": "Test integrations/github/pr-review.yml.example on a disposable GitHub repo (same-repo + fork PRs) and SHA-pin third-party actions before activation.",
-      "owner": "owner_and_agent",
-      "state": "NOT_STARTED"
-    },
-    {
-      "priority": "P1",
-      "task": "Design and execute consented, blinded same-snapshot model/CodeRabbit benchmark with clean controls, precision/recall, false positives, cost and latency.",
+      "task": "With explicit API consent/budget, run live ai-review (--provider anthropic or openai-compat) on the 10 ReviewBench PRs + clean controls and compare against CodeRabbit/Codex.",
       "owner": "owner_and_team",
       "state": "NOT_STARTED"
     },
     {
       "priority": "P1",
-      "task": "Complete macOS security/path matrix and independent security/privacy review.",
-      "owner": "owner_and_team",
+      "task": "Build Phase 2 (opt-in wrappers for already-installed static analyzers) and Phase 3 (GitHub Action sticky summary + deduplicated inline PR comments).",
+      "owner": "incoming_agent",
       "state": "NOT_STARTED"
+    },
+    {
+      "priority": "P1",
+      "task": "Re-run Windows Python 3.11/3.12/3.14 matrix and wheel build on feat/phase1-ai-review-core.",
+      "owner": "incoming_agent",
+      "state": "OPEN"
     },
     {
       "priority": "P2",
-      "task": "Owner selects license/distribution model and publishable version; complete release checklist only after all external gates pass.",
+      "task": "Owner selects distribution/license and stable version before any public release or tag.",
       "owner": "owner",
       "state": "BLOCKED_OWNER"
     }
@@ -181,18 +169,18 @@
   "verified_current": [
     {
       "subject": "python_unittest",
-      "sha": "83f94d64b4d4f00e32046ccd7e175dae47a1e88a",
+      "branch": "feat/phase1-ai-review-core",
       "platform": "Linux / Python 3.12.16 (Git 2.56.1)",
-      "discovered": 164,
-      "passed": 164,
+      "discovered": 178,
+      "passed": 178,
       "skipped": 0,
       "failed": 0,
-      "status": "PASS_NO_SKIPS_SYMLINK_PASSED",
+      "status": "PASS_NO_SKIPS_OFFLINE_ONLY",
       "warnings": "ResourceWarning treated as error"
     },
     {
       "subject": "fixture_metadata",
-      "sha": "83f94d64b4d4f00e32046ccd7e175dae47a1e88a",
+      "branch": "feat/phase1-ai-review-core",
       "platform": "Linux / Python 3.12.16",
       "count": 10,
       "status": "PASS_METADATA_ONLY_NOT_ACCURACY"
@@ -307,27 +295,21 @@
   "tests_run_for_code_commit": [
     {
       "subject": "python_unittest",
-      "sha": "83f94d64b4d4f00e32046ccd7e175dae47a1e88a",
+      "branch": "feat/phase1-ai-review-core",
       "platform": "Linux / Python 3.12.16 (Git 2.56.1)",
-      "discovered": 164,
-      "passed": 164,
+      "discovered": 178,
+      "passed": 178,
       "skipped": 0,
       "failed": 0,
-      "status": "PASS_NO_SKIPS_SYMLINK_PASSED",
+      "status": "PASS_NO_SKIPS_OFFLINE_ONLY",
       "warnings": "ResourceWarning treated as error"
     },
     {
       "subject": "fixture_metadata",
-      "sha": "83f94d64b4d4f00e32046ccd7e175dae47a1e88a",
+      "branch": "feat/phase1-ai-review-core",
       "platform": "Linux / Python 3.12.16",
       "count": 10,
       "status": "PASS_METADATA_ONLY_NOT_ACCURACY"
-    },
-    {
-      "subject": "claude_plugin_bundle_offline_and_stdio",
-      "sha": "83f94d64b4d4f00e32046ccd7e175dae47a1e88a",
-      "test": "tests/test_claude_plugin.py",
-      "status": "PASS_OFFLINE_AND_STDIO_NATIVE_NOT_RUN"
     }
   ],
   "latest_ci_run": {

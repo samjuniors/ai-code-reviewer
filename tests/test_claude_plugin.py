@@ -121,6 +121,23 @@ class ClaudePluginTests(unittest.TestCase):
                 self.assertFalse(tool["annotations"]["destructiveHint"])
                 self.assertFalse(tool["annotations"]["openWorldHint"])
 
+    def test_plugin_agents_and_review_skill(self):
+        forbidden_fields = ("hooks:", "mcpServers:", "permissionMode:")
+        for agent_name in ("finder", "verifier"):
+            path = PLUGIN_DIR / "agents" / f"{agent_name}.md"
+            text = path.read_text(encoding="utf-8")
+            self.assertTrue(text.startswith("---\n"), path)
+            frontmatter = text.split("---", 2)[1]
+            self.assertIn(f"name: {agent_name}", frontmatter)
+            self.assertIn("description:", frontmatter)
+            self.assertIn("disallowedTools: Write, Edit, NotebookEdit", frontmatter)
+            for forbidden in forbidden_fields:
+                self.assertNotIn(forbidden, frontmatter)
+        review_skill = (PLUGIN_DIR / "skills" / "review" / "SKILL.md").read_text(encoding="utf-8")
+        self.assertTrue(review_skill.startswith("---\nname: review\n"))
+        for marker in ("ai-code-reviewer:finder", "ai-code-reviewer:verifier", "code_review_validate_agent_findings"):
+            self.assertIn(marker, review_skill)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -166,6 +166,21 @@ Append a short, factual checkpoint for every development/handoff session. Do not
 - Repository stays private, `0.1.0.dev0`, unlicensed, unreleased.
 - Next: test `integrations/claude/plugin/` in real Claude Code CLI, re-run Windows Python 3.11/3.12/3.14 matrix + wheel build on `main`, and resolve license/version/benchmark gates before any public release.
 
+## 2026-12-29 — Phase 1 AI review core (`ai-review` CLI) & Claude `/ai-code-reviewer:review` plugin
+
+- Created branch `feat/phase1-ai-review-core` from `main` (`d3da757`) to close the core gap toward a CodeRabbit CLI / Codex `/review` replacement while keeping MCP strictly read-only and zero external dependencies (stdlib only).
+- Added:
+  - `reviewer/context_builder.py` (`commit`/`staged`/`unstaged`/`worktree` scopes, `--unified=3`, bounded surrounding file excerpts with symlink-escape denial, `AGENTS.md`/`CLAUDE.md`/`.ai-code-reviewer.md` guidance, static pre-checks, and `SEC001` secret blocking before upload).
+  - `reviewer/providers.py` (`AnthropicProvider`, `OpenAICompatProvider`, `OllamaProvider`; HTTPS enforced for non-loopback, redirect denial, `HTTPError` body closure, sanitized errors).
+  - `reviewer/ai_reviewer.py` (two-stage Finder → Verifier → Grounder pipeline reusing `experiment._parse_response`, honest `FAILED_UNVERIFIED` degradation on verifier failure, Markdown formatter).
+  - `reviewer/cli.py` `ai-review` subcommand (`--plan`, `--no-verifier`, `--confirm-upload`, `--confirm-share-with-local-model`, `--format markdown|json`, `--fail-on`).
+  - Upgraded `integrations/claude/plugin/` with read-only `agents/finder.md`, `agents/verifier.md` (`disallowedTools: Write, Edit, NotebookEdit`, no unsupported plugin agent fields), `skills/review/SKILL.md` (`/ai-code-reviewer:review`), and updated `README.md`.
+  - `tests/test_ai_reviewer.py` (13 offline tests) and extended `tests/test_claude_plugin.py` (1 new test).
+- Verified on Linux Python 3.12.16: `python3 tools/validate_fixtures.py` (`10` records OK); `python3 -W error::ResourceWarning -m unittest discover -s tests` → **`178` run, `178` passed, `0` skipped, `0` failed** (`11.218s`).
+- Live LLM API calls and native Claude Code CLI plugin validation remain **NOT RUN** (no live spend or `claude` CLI in this VM).
+- Next: review draft PR for `feat/phase1-ai-review-core`, test `/ai-code-reviewer:review` in real Claude Code CLI, run a consented live BYOK benchmark vs CodeRabbit/Codex, and proceed to Phase 2 (installed static linter wrappers) / Phase 3 (GitHub Action PR comments).
+
+
 
 
 
