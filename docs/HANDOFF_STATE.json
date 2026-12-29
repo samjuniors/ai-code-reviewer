@@ -7,36 +7,18 @@
   "project": "AI Code Reviewer",
   "release_status": "PRIVATE_DEVELOPMENT_NOT_PRODUCTION_READY",
   "checkpoint_kind": "development_progress_and_cross_agent_handoff",
-  "handoff_branch": "feat/phase3-github-pr-publisher",
-  "source_base_branch": "feat/phase2-static-analyzers",
-  "source_base_head_sha": "19dba260b9fac1f004d8f07d8a25e5d7c598c25a",
-  "code_tested_ancestor_sha": "19dba260b9fac1f004d8f07d8a25e5d7c598c25a",
+  "handoff_branch": "main",
+  "source_base_branch": "main",
+  "source_base_head_sha": "08dbf5d71c46b91440e5b54efa5570d91dd63ad5",
+  "code_tested_ancestor_sha": "08dbf5d71c46b91440e5b54efa5570d91dd63ad5",
   "branch_heads_observed": {
-    "main": "d3da75753814d59a32b0b6bf7b1ef6234a298b1e",
+    "main": "08dbf5d71c46b91440e5b54efa5570d91dd63ad5",
     "feat/phase1-ai-review-core": "c60eab929d51e1157329aed2265ff1a938f621da",
-    "feat/phase2-static-analyzers": "19dba260b9fac1f004d8f07d8a25e5d7c598c25a"
+    "feat/phase2-static-analyzers": "19dba260b9fac1f004d8f07d8a25e5d7c598c25a",
+    "feat/phase3-github-pr-publisher": "1052a653ba8f9a114edf41b4ec892d368e0979c2"
   },
-  "branch_divergence": "Stacked draft PRs: PR #14 (Phase 1) -> main; PR #15 (Phase 2) -> Phase 1; Phase 3 branches cleanly from Phase 2.",
-  "draft_prs": [
-    {
-      "number": 14,
-      "branch": "feat/phase1-ai-review-core",
-      "base": "main",
-      "head_sha": "c60eab929d51e1157329aed2265ff1a938f621da",
-      "ci_run_id": 52529254977,
-      "ci_status": "success",
-      "url": "https://github.com/samjuniors/ai-code-reviewer/pull/14"
-    },
-    {
-      "number": 15,
-      "branch": "feat/phase2-static-analyzers",
-      "base": "feat/phase1-ai-review-core",
-      "head_sha": "19dba260b9fac1f004d8f07d8a25e5d7c598c25a",
-      "ci_run_id": 52550863511,
-      "ci_status": "success",
-      "url": "https://github.com/samjuniors/ai-code-reviewer/pull/15"
-    }
-  ],
+  "branch_divergence": "PRs #14 (30ed2b3), #15 (e566f2e), and #16 (08dbf5d) all merged cleanly into main; 0 open PRs.",
+  "draft_prs": [],
   "verified_historical": [
     {
       "subject": "python_unittest",
@@ -190,21 +172,35 @@
   "verified_current": [
     {
       "subject": "python_unittest",
-      "branch": "feat/phase3-github-pr-publisher",
+      "branch": "main",
+      "sha": "08dbf5d71c46b91440e5b54efa5570d91dd63ad5",
       "platform": "Linux / Python 3.12.16 (Git 2.56.1)",
       "discovered": 197,
       "passed": 197,
       "skipped": 0,
       "failed": 0,
-      "status": "PASS_NO_SKIPS_OFFLINE_PLUS_LOOPBACK",
+      "status": "PASS_NO_SKIPS_MAIN_MERGED",
       "warnings": "ResourceWarning treated as error"
     },
     {
       "subject": "fixture_metadata",
-      "branch": "feat/phase3-github-pr-publisher",
+      "branch": "main",
+      "sha": "08dbf5d71c46b91440e5b54efa5570d91dd63ad5",
       "platform": "Linux / Python 3.12.16",
       "count": 10,
       "status": "PASS_METADATA_ONLY_NOT_ACCURACY"
+    },
+    {
+      "subject": "hosted_ci_main_merge_pr16",
+      "sha": "08dbf5d71c46b91440e5b54efa5570d91dd63ad5",
+      "run_id": 52577328210,
+      "status": "HOSTED_CI_GREEN"
+    },
+    {
+      "subject": "hosted_ci_pr16_phase3",
+      "sha": "1052a653ba8f9a114edf41b4ec892d368e0979c2",
+      "run_id": 52552754533,
+      "status": "HOSTED_CI_GREEN"
     },
     {
       "subject": "hosted_ci_pr15_phase2",
@@ -328,29 +324,31 @@
   "tests_run_for_code_commit": [
     {
       "subject": "python_unittest",
-      "branch": "feat/phase3-github-pr-publisher",
+      "branch": "main",
+      "sha": "08dbf5d71c46b91440e5b54efa5570d91dd63ad5",
       "platform": "Linux / Python 3.12.16 (Git 2.56.1)",
       "discovered": 197,
       "passed": 197,
       "skipped": 0,
       "failed": 0,
-      "status": "PASS_NO_SKIPS_OFFLINE_PLUS_LOOPBACK",
+      "status": "PASS_NO_SKIPS_MAIN_MERGED",
       "warnings": "ResourceWarning treated as error"
     },
     {
       "subject": "fixture_metadata",
-      "branch": "feat/phase3-github-pr-publisher",
+      "branch": "main",
+      "sha": "08dbf5d71c46b91440e5b54efa5570d91dd63ad5",
       "platform": "Linux / Python 3.12.16",
       "count": 10,
       "status": "PASS_METADATA_ONLY_NOT_ACCURACY"
     }
   ],
   "latest_ci_run": {
-    "run_id": 52550863511,
-    "commit": "19dba260b9fac1f004d8f07d8a25e5d7c598c25a",
+    "run_id": 52577328210,
+    "commit": "08dbf5d71c46b91440e5b54efa5570d91dd63ad5",
     "conclusion": "success",
-    "current_head": "19dba260b9fac1f004d8f07d8a25e5d7c598c25a",
-    "current_head_ci_status": "HOSTED_CI_GREEN_PR15",
-    "url": "https://github.com/samjuniors/ai-code-reviewer/actions/runs/52550863511"
+    "current_head": "08dbf5d71c46b91440e5b54efa5570d91dd63ad5",
+    "current_head_ci_status": "HOSTED_CI_GREEN_MAIN",
+    "url": "https://github.com/samjuniors/ai-code-reviewer/actions/runs/52577328210"
   }
 }

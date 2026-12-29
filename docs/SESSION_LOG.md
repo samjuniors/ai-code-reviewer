@@ -209,6 +209,17 @@ Append a short, factual checkpoint for every development/handoff session. Do not
 - Not run: live GitHub PR comment posting, live BYOK LLM calls, native `claude` CLI validation, Windows matrix/wheel build, and Phase 4 ReviewBench scoring.
 - Next: live-test PRs `#14`/`#15`/`#16` on a disposable repo (Issues `#3`, `#6`, `#8`) and run Phase 4 ReviewBench vs CodeRabbit/Codex.
 
+## 2026-12-29 — Merged PRs `#14`, `#15`, and `#16` into `main`
+
+- Per explicit owner authorization ("Merge it"), marked ready, retargeted `#15` and `#16` to `main`, and merged all three cleanly in order:
+  - PR `#14` (`feat/phase1-ai-review-core` @ `c60eab9`) → `30ed2b335c0e821c1a795228b97654f3f84ab38a` (CI run `#52577283082` **success**)
+  - PR `#15` (`feat/phase2-static-analyzers` @ `19dba26`) → `e566f2e7eea9683eec18dce2d3100fccca07facb` (CI run `#52577306236` **success**)
+  - PR `#16` (`feat/phase3-github-pr-publisher` @ `1052a65`) → `08dbf5d71c46b91440e5b54efa5570d91dd63ad5` (CI run `#52577328210` **success**)
+- Pulled `main` (`08dbf5d`) and verified locally on Linux Python 3.12.16: `python3 tools/validate_fixtures.py` (`10` records OK); `python3 -W error::ResourceWarning -m unittest discover -s tests` → **`197` run, `197` passed, `0` skipped, `0` failed** (`11.543s`).
+- `0` open PRs remain. Merged feature branches left intact pending owner decision.
+- `python3 tools/release_preflight.py` remains `BLOCKED` (exit `3`: `0.1.0.dev0`, no license selected).
+- Next: live smoke testing on a disposable repo (Issues `#3`, `#6`, `#8`), Phase 4 ReviewBench evaluation vs CodeRabbit/Codex, Windows matrix/wheel build, and owner license/version decision before any publish.
+
 
 
 
