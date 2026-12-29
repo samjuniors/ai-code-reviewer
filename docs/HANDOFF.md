@@ -11,62 +11,49 @@
 
 ## Live branch and PR state (checked 2026-12-29)
 
-- **Only branch remaining (local and remote): `main`** (merged stack at `7871ce2a90ea92934652ea9fa452a8f583ead69a`; hosted CI run `#52520947546` green).
-- **All 9 PRs resolved:** PR `#2` auto-marked `MERGED`; PRs `#4`, `#5`, `#7`, `#9`, `#11`, `#12`, `#13` closed as consolidated ancestors of `main`; PR `#10` closed as superseded after byte-for-byte code/test verification of cherry-pick `f80782d` vs `900e64a`.
-- All 9 non-`main` local and remote branches were deleted after verifying `main` passed `164/164` locally and hosted CI run `#52520947546`.
-- **0 open PRs, 0 Git tags/releases.** Repository remains private, unlicensed (`0.1.0.dev0`), and NOT production-ready. No public visibility change, tag, license selection, paid model call, or external source upload is authorized.
+- `main`: `d3da75753814d59a32b0b6bf7b1ef6234a298b1e` (previous stack consolidated at `7871ce2`, CI run `#52520947546` green; all prior extra branches deleted).
+- Active draft feature branch: **`feat/phase1-ai-review-core`** (branched from `main` `d3da757`; adds Phase 1 AI review engine + upgraded Claude Code plugin `/ai-code-reviewer:review`).
+- Repository remains private, unlicensed (`0.1.0.dev0`), and NOT production-ready. No public visibility change, tag, license selection, paid model call, or external source upload is authorized.
 
 ## Product state and boundaries
 
-- Python 3.11+ local-first standalone reviewer with deterministic Git/static checks, staged/unstaged tracked-worktree review, explicit task-scope policy, optional Ollama CLI experiment, host-authored finding grounding, repair/CI guidance, opt-in hook/PR examples, eight read-only MCP tools, and a draft Claude Code plugin bundle (`integrations/claude/plugin/`).
-- The reviewer itself does not invoke an LLM through MCP, edit source, execute project tests, write Orbit state, approve a review, or authorize a merge.
-- Host-supplied AI findings remain hypotheses. Exact SHA/diff/path/line grounding does not establish semantic correctness, model provenance, independent review roles or a verified fix.
-- Ollama is still mock-tested and tested against a fake local HTTP server. No trusted real model has been used and no review-quality score has been established.
+- Python 3.11+ local-first standalone reviewer with deterministic Git/static checks, staged/unstaged tracked-worktree review, explicit task-scope policy, optional Ollama CLI experiment, host-authored finding grounding, repair/CI guidance, opt-in hook/PR examples, eight read-only MCP tools, a **two-stage BYOK AI review core (`ai-review`)**, and a draft **Claude Code plugin bundle** (`integrations/claude/plugin/`) with isolated `finder`/`verifier` subagents and `/ai-code-reviewer:review`.
+- The MCP server itself remains strictly read-only: it does not invoke an LLM, edit source, execute project tests, write Orbit state, approve a review, or authorize a merge.
+- External BYOK calls via `ai-code-reviewer ai-review` (`anthropic`, `openai-compat`, `ollama`) require explicit `--confirm-upload` (or `--confirm-share-with-local-model` for local Ollama/loopback), deny HTTP redirects, block detected secrets before sending, and are tested **offline with fake transports only** (zero live API calls run).
+- All AI findings remain grounded hypotheses. Exact SHA/diff/path/line grounding does not establish semantic correctness or a verified fix without tests.
 - Orbit is optional. No production Orbit ledger or task state is mutated by the reviewer.
-- No GitHub App, authenticated PR commenting, autonomous repair/test loop, cloud model adapter or measured CodeRabbit superiority is established.
+- No GitHub App, automated PR inline commenting, multi-language external linter wrappers, or measured CodeRabbit/Codex benchmark score exists yet.
 
-## Latest code changes
+## Latest code changes (on `feat/phase1-ai-review-core`)
 
-1. PR #10 Unicode line-separator hardening was applied to PR #12 as f80782d. The Git diff parser treats LF as the patch record delimiter and preserves U+0085, U+2028/U+2029, vertical tab, form feed and embedded CR within one added source line. Regression tests cover direct parsing, committed diffs and staged worktree reviews.
-2. Commit 70b25f3 closes urllib HTTPError response bodies on all error paths while preserving redirect denial. A regression test verifies that the response stream is closed. This removes Python 3.14's implicit-cleanup ResourceWarning without weakening the redirect boundary.
-3. Commit 11227c9 streams Git command output into a bounded temporary file and kills the producer before writing beyond the configured cap. Regression coverage asserts that oversized output is stopped and temporary storage stays within the limit.
-4. Commit f4de8ed replaces the flaky loopback 302 redirect test with deterministic redirect-handler and opener-configuration tests. The loopback HTTP 200 transport test remains, and the no-redirect behavior is now tested without a race-prone socket response.
-5. Commit 6191869 shares the known-provider token patterns between the static engine and the AI-input safety gate. SEC001 now flags GitHub fine-grained/legacy token shapes and OpenAI `sk-` keys on added lines; report evidence withholds matched source text. Regression tests cover detection, short-placeholder controls and input-packet blocking.
-6. Commit de411ee hardens MCP stdio parsing: a size-bounded, deeply nested JSON frame that triggers `RecursionError` is returned as a JSON-RPC parse error instead of terminating the server. A regression confirms the next valid ping still succeeds.
-7. Commit 3d26a08 sanitizes the same recursion-depth failure across policy JSON, CI-triage JSON and saved review-report loaders. Each CLI path now returns its bounded error instead of exposing a traceback.
-8. Commit fedb08c closes the `SEC001` parity bug in `reviewer/fix_cycle.py` by adding `MORE_SECRETS` to `MATCH_RULE["SEC001"]` (so `fix-recheck` continues reporting `STILL_DETECTED` when GitHub/OpenAI tokens remain in the file), aligns `reviewer/pr_checks.py`'s `_safe_markdown()` to strip C1 controls (`127..159`) and Unicode line/paragraph separators (`U+2028`, `U+2029`), and catches `RecursionError` in `reviewer/agent_review.py`, `reviewer/ollama.py`, and `reviewer/experiment.py`. Four regression tests were added/extended (156 total tests).
-9. Commit 6edff2c fixes non-UTF-8 POSIX filename handling across CLI JSON/Markdown output (`reviewer/cli.py` uses `ensure_ascii=True` for JSON and `_utf8_safe()` for Markdown) and PR summaries/annotations (`reviewer/pr_checks.py` replaces lone surrogates with `U+FFFD`), aligns `reviewer/worktree.py` NUL-delimited path decoding with `reviewer/gitdiff.py` (`surrogateescape` so distinct invalid-UTF-8 filenames do not collide), and adds a `python3` fallback to `integrations/git-hooks/pre-push.example`. Three regression tests added (159 total tests).
-10. Commit 2044e35 SHA-pins all `uses:` action references in `integrations/github/pr-review.yml.example` (`actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0` and `actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0`) and adds `test_pr_workflow_pins_actions_to_full_commit_sha` (160 total tests).
-11. Commit 605db6f SHA-pins `.github/workflows/validate.yml` with the same verified full commit SHAs (`v4.4.0` / `v5.6.0`) and extends `test_pr_workflow_pins_actions_to_full_commit_sha` to verify both workflows.
-12. Commit 83f94d6 adds a draft **Claude Code plugin bundle** at `integrations/claude/plugin/` (`.claude-plugin/plugin.json` with strict `userConfig.python_executable` and no fabricated license, `.mcp.json` scoped to `${CLAUDE_PROJECT_DIR}`, bundled `skills/ai-code-review/SKILL.md`, `README.md`), links it from `integrations/README.md`, and adds 4 tests in `tests/test_claude_plugin.py` including a real MCP stdio 8-tool launch test (164 total tests).
+- `reviewer/context_builder.py`: rich, bounded, secret-checked context builder supporting `commit`, `staged`, `unstaged`, and `worktree` scopes; `--unified=3` hunk context; bounded surrounding file excerpts (with symlink-escape denial); repository guidance (`AGENTS.md`, `CLAUDE.md`, `.ai-code-reviewer.md`); static pre-check summary; and `metadata()` dry-run view.
+- `reviewer/providers.py`: stdlib-only BYOK adapters (`AnthropicProvider`, `OpenAICompatProvider`, `OllamaProvider`) with HTTPS enforcement for non-loopback hosts, redirect denial, `HTTPError` body closure, response size/timeout caps, and sanitized errors that never echo API keys or payloads.
+- `reviewer/ai_reviewer.py`: two-stage **Finder → Verifier → Grounder** pipeline reusing `experiment._parse_response` / `_safe_text`, stripping harmless JSON code fences, filtering false positives in the verifier pass, degrading honestly to `PARTIAL` / `FAILED_UNVERIFIED` when the verifier fails, and rendering clean UTF-8-safe Markdown (`format_ai_review_markdown`).
+- `reviewer/cli.py`: new `ai-review` subcommand with `--scope`, `--provider`, `--model`, `--base-url`, `--api-key-env`, `--no-verifier`, `--plan`, `--confirm-upload`, `--confirm-share-with-local-model`, `--format {markdown,json}`, and `--fail-on`.
+- `integrations/claude/plugin/`: added isolated read-only subagents `agents/finder.md` and `agents/verifier.md` (`disallowedTools: Write, Edit, NotebookEdit`, no unsupported plugin agent fields) and `/ai-code-reviewer:review` (`skills/review/SKILL.md`); updated plugin `README.md`.
+- `tests/test_ai_reviewer.py` (13 new offline tests) and extended `tests/test_claude_plugin.py` (1 new test) → **178 total tests**.
 
-## Verification (exact code commits)
+## Verification (exact commits)
 
-| Runtime | Code commit | Full suite | Fixture validator | Notes |
+| Runtime | Target | Full suite | Fixture validator | Notes |
 | --- | --- | --- | --- | --- |
-| Linux / Python 3.12.16 (Git 2.56.1) | 83f94d6 | 164 run, 164 passed, 0 skipped, 0 failed | 10 pinned fixture metadata records passed | Full suite; `-W error::ResourceWarning`; Claude plugin manifest, skill-drift, and `.mcp.json` stdio 8-tool launch tests passed |
-| Linux / Python 3.12.16 (Git 2.56.1) | 605db6f | 160 run, 160 passed, 0 skipped, 0 failed | 10 pinned fixture metadata records passed | Prior head; hosted CI run `#52237411903` passed |
-| Linux / Python 3.12.16 (Git 2.56.1) | 2044e35 | 160 run, 160 passed, 0 skipped, 0 failed | 10 pinned fixture metadata records passed | Prior head; hosted CI run `#52117395322` passed |
-| Linux / Python 3.12.16 (Git 2.56.1) | 6edff2c | 159 run, 159 passed, 0 skipped, 0 failed | 10 pinned fixture metadata records passed | Prior head; 8-tool MCP stdio smoke + boundary denials; `python3`-only hook & non-UTF-8 `pr-check` matrix passed |
-| Linux / Python 3.12.16 (Git 2.56.1) | fedb08c | 156 run, 156 passed, 0 skipped, 0 failed | 10 pinned fixture metadata records passed | Prior head; `test_disallow_symlink_escape` passed |
-| Windows / Python 3.11.15 | 3d26a08 | 152 run, 151 passed, 1 skipped, 0 failed | 10 pinned fixture metadata records passed | Historical prior-head matrix; ResourceWarning treated as error |
-| Windows / Python 3.12.10 | 3d26a08 | 152 run, 151 passed, 1 skipped, 0 failed | 10 pinned fixture metadata records passed | Historical prior-head matrix; ResourceWarning treated as error |
-| Windows / Python 3.14.5 | 3d26a08 | 152 run, 151 passed, 1 skipped, 0 failed | 10 pinned fixture metadata records passed | Historical prior-head matrix; ResourceWarning treated as error |
+| Linux / Python 3.12.16 (Git 2.56.1) | `feat/phase1-ai-review-core` (Phase 1 commit) | 178 run, 178 passed, 0 skipped, 0 failed | 10 pinned fixture metadata records passed | Full suite; `-W error::ResourceWarning`; offline fake transports only (no live LLM calls) |
+| Linux / Python 3.12.16 (Git 2.56.1) | `main` (`7871ce2`) | 164 run, 164 passed, 0 skipped, 0 failed | 10 pinned fixture metadata records passed | Hosted CI run `#52520947546` green |
+| Windows / Python 3.11/3.12/3.14 | `3d26a08` | 152 run, 151 passed, 1 skipped, 0 failed | 10 pinned fixture metadata records passed | Historical prior-head matrix; symlink skip on Windows |
 
-The Windows skip is the symlink-boundary test because the Windows test user lacks symlink creation permission; that test passes on Linux. Wheel build was **not run** on Linux because `setuptools` is not installed in the system Python environment. The fixture validator checks pinned metadata/integrity only; it is not an accuracy benchmark. These are local results, not hosted CI.
-
-- Release preflight (`python3 tools/release_preflight.py`, re-run 2026-12-29) is intentionally BLOCKED with exit code 3 because `publishable_version=false` (`0.1.0.dev0`) and `license_selected=false`. External release gates are not verified.
-- **Issue `#1` is CLOSED (`completed`)**; nine consecutive hosted GitHub Actions runs passed, including `main` (`7871ce2`, run `#52520947546`, runner `1000048168`, 8 steps) and prior `83f94d6` (run `#52520234284`) / `057b5e7` (run `#52520364622`).
-- Windows runtime matrix (Python 3.11/3.12/3.14) has not yet been re-run on `main` (`7871ce2`).
-- Native `claude plugin validate ./integrations/claude/plugin` and `claude --plugin-dir ./integrations/claude/plugin` have **NOT** been run (`claude`, `codex`, and `ollama` CLIs are not installed in this Linux VM). Antigravity acceptance is NOT RUN.
-- No real model quality benchmark, macOS test matrix, independent security review, real-repo test of `pr-review.yml.example`, or public/commercial release signoff exists.
+- Release preflight (`python3 tools/release_preflight.py`) remains intentionally BLOCKED (`exit 3`: `0.1.0.dev0`, no license selected).
+- **Live BYOK LLM calls** (`ai-review` against real Anthropic/OpenAI/Ollama APIs): **NOT RUN** (offline tests only).
+- **Native Claude Code CLI** (`claude plugin validate`, `claude --plugin-dir`, `/ai-code-reviewer:review`): **NOT RUN** (`claude` CLI absent on this VM).
+- Windows matrix / wheel build have not yet been re-run on `feat/phase1-ai-review-core`.
+- No Phase 2 external linter wrappers (`ruff`, `semgrep`, `gitleaks`, etc.), Phase 3 GitHub PR commenting Action, or Phase 4 CodeRabbit/Codex benchmark scores yet.
 
 ## Next safe work
 
-1. Validate and test `integrations/claude/plugin/` in a real Claude Code CLI host (`claude plugin validate ./integrations/claude/plugin` and `claude --plugin-dir ./integrations/claude/plugin` on a disposable repo).
-2. Re-run the Windows Python 3.11/3.12/3.14 matrix and wheel/sdist build on `main`.
-3. Only after privacy/cost approval, run real-model and blinded same-snapshot benchmarks against CodeRabbit/Codex/Claude, including clean controls and false-positive scoring.
-4. Owner selects distribution/license, stable version (e.g. `0.1.0`), privacy/security obligations and release strategy before any public release or tag.
+1. Test `integrations/claude/plugin/` in a real Claude Code CLI session (`claude plugin validate ./integrations/claude/plugin`, `claude --plugin-dir ./integrations/claude/plugin`, and `/ai-code-reviewer:review` on a disposable repo).
+2. With owner-approved API key/budget on a non-sensitive repo, test `ai-code-reviewer ai-review --plan` then live `ai-review --confirm-upload` and compare Finder-only vs. Finder+Verifier precision/noise.
+3. Build Phase 2 (opt-in read-only wrappers for installed linters: `ruff`, `mypy`, `semgrep`, `gitleaks`, `eslint`/`tsc`, `go vet`) and/or Phase 3 (GitHub Action posting 1 sticky PR summary + deduplicated inline comments).
+4. Run the 10 pinned ReviewBench cases + clean controls against CodeRabbit/Codex to measure real detection & false-positive rates.
+5. Owner reviews and merges the draft Phase 1 PR when ready; owner selects license/version before any public release or tag.
 
 ## Session-close rule
 

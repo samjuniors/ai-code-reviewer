@@ -16,6 +16,9 @@ from .fix_cycle import FixCycleError, plan_repairs, recheck_fixes
 from .worktree import review_worktree
 from .prepush import PushGuardError, check_push, MAX_INPUT_CHARS
 from .pr_checks import summarize, annotations, append_summary
+from .context_builder import build_review_context
+from .providers import ProviderError, build_provider
+from .ai_reviewer import format_ai_review_markdown, run_ai_review
 
 def _utf8_safe(text: str) -> str:
     return "".join("\ufffd" if 0xD800 <= ord(ch) <= 0xDFFF else ch for ch in text)
@@ -123,6 +126,26 @@ def main(argv: list[str] | None = None) -> int:
     pr.add_argument("--fail-on", choices=("none", "high", "medium"), default="high")
     pr.add_argument("--summary-file", type=Path, help="trusted existing absolute Actions summary file")
     pr.add_argument("--emit-annotations", action="store_true")
+    ai = sub.add_parser("ai-review", help="two-stage BYOK AI code review (Finder -> Verifier -> Grounder)")
+    ai.add_argument("--repo", type=Path, default=Path("."))
+    ai.add_argument("--scope", choices=("commit", "staged", "unstaged", "worktree"), default="commit")
+    ai.add_argument("--base", default="HEAD~1")
+    ai.add_argument("--head", default="HEAD")
+    ai.add_argument("--provider", choices=("anthropic", "openai-compat", "ollama"), default="anthropic")
+    ai.add_argument("--model", required=True, help="model ID for the selected provider")
+    ai.add_argument("--base-url", help="optional base URL for openai-compat providers")
+    ai.add_argument("--api-key-env", help="env var holding provider API key")
+    ai.add_argument("--policy", type=Path, help="optional explicit task policy JSON")
+    ai.add_argument("--max-diff-bytes", type=int, default=80_000)
+    ai.add_argument("--max-context-chars", type=int, default=24_000)
+    ai.add_argument("--max-output-chars", type=int, default=12_000)
+    ai.add_argument("--timeout", type=int, default=60)
+    ai.add_argument("--no-verifier", action="store_true", help="skip falsification/verifier pass")
+    ai.add_argument("--plan", action="store_true", help="print metadata-only plan without calling any model")
+    ai.add_argument("--confirm-upload", action="store_true", help="approve sending diff/context to external provider")
+    ai.add_argument("--confirm-share-with-local-model", action="store_true", help="approve sending diff/context to local Ollama")
+    ai.add_argument("--format", choices=("markdown", "json"), default="markdown")
+    ai.add_argument("--fail-on", choices=("none", "high", "medium"), default="none")
     args = parser.parse_args(argv)
     try:
         if args.command == "pre-push-check":
@@ -160,6 +183,48 @@ def main(argv: list[str] | None = None) -> int:
                                           behavior_evidence=evidence), indent=2))
             return 0
         policy = load_policy(args.policy) if args.policy else None
+        if args.command == "ai-review":
+            ctx = build_review_context(
+                args.repo,
+                scope=args.scope,
+                base=args.base if args.scope == "commit" else None,
+                head=args.head if args.scope == "commit" else None,
+                policy=policy,
+                max_diff_bytes=args.max_diff_bytes,
+                max_context_chars=args.max_context_chars,
+            )
+            if args.plan:
+                print(json.dumps(ctx.metadata(), indent=2, ensure_ascii=True))
+                return 0
+            if args.provider == "ollama" and not args.confirm_share_with_local_model:
+                raise ExperimentBlocked("local_code_share_not_authorized")
+            client = build_provider(
+                args.provider,
+                args.model,
+                base_url=args.base_url,
+                api_key_env=args.api_key_env,
+                timeout=args.timeout,
+            )
+            if client.destination == "local" and args.provider == "openai-compat" and not (
+                args.confirm_share_with_local_model or args.confirm_upload
+            ):
+                raise ExperimentBlocked("local_code_share_not_authorized")
+            result = run_ai_review(
+                ctx,
+                client,
+                verify_findings=not args.no_verifier,
+                confirm_upload=args.confirm_upload,
+                max_output_chars=args.max_output_chars,
+            )
+            print(
+                json.dumps(result, indent=2, ensure_ascii=True)
+                if args.format == "json"
+                else format_ai_review_markdown(result)
+            )
+            if result["status"] != "COMPLETED":
+                return 4
+            levels = {"none": set(), "high": {"high"}, "medium": {"high", "medium"}}
+            return 3 if any(f["severity"] in levels[args.fail_on] for f in result["findings"]) else 0
         if args.command == "validate-agent-findings":
             report = validate_agent_findings(
                 args.repo, args.base, args.head,
@@ -192,7 +257,7 @@ def main(argv: list[str] | None = None) -> int:
         code = str(exc) if isinstance(exc, (FixCycleError, ValueError)) else "FILE_READ_FAILED"
         print(f"review blocked: {code}", file=sys.stderr)
         return 2
-    except (GitReviewError, PolicyError, ExperimentBlocked, OllamaError) as exc:
+    except (GitReviewError, PolicyError, ExperimentBlocked, OllamaError, ProviderError) as exc:
         print(f"review error: {exc}", file=sys.stderr)
         return 2
     print(json.dumps(report, indent=2, ensure_ascii=True)

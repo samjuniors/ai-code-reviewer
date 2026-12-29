@@ -4,6 +4,7 @@
 
 | Claim / gate | Evidence | Scope | Status |
 | --- | --- | --- | --- |
+| Phase 1 AI review core & Claude `/review` plugin (offline) | Branch `feat/phase1-ai-review-core` (from `main` `d3da757`); `178/178` tests (`11.218s`, `0` skips, `-W error::ResourceWarning`); `10/10` fixture metadata records | `context_builder.py`, `providers.py`, `ai_reviewer.py`, `ai-review` CLI, plugin `agents/finder.md`, `agents/verifier.md`, `skills/review/SKILL.md` tested offline with fake transports only. Live LLM calls & native Claude CLI load **NOT RUN** | PASS — OFFLINE ONLY |
 | `main` consolidation & branch cleanup | Merge commit `7871ce2a90ea92934652ea9fa452a8f583ead69a`; local `164/164` (`8.028s`, `0` skips); hosted CI run `#52520947546` (job `162489961494`, runner `1000048168`, `8` steps) | All non-`main` branches deleted (local & remote); PR `#2` `MERGED`, PRs `#4/#5/#7/#9/#10/#11/#12/#13` closed with consolidation notes; `0` open PRs | **PASS — MAIN GREEN** |
 | Full Linux suite — Python 3.12.16 (Git 2.56.1) | 164 tests: 164 passed, 0 skipped, 0 failed at code commit 83f94d64b4d4f00e32046ccd7e175dae47a1e88a | Disposable Git fixtures; `-W error::ResourceWarning`; symlink-boundary test passed | PASS |
 | Draft Claude Code plugin bundle (offline + stdio) | Commit `83f94d6`; 4 tests in `tests/test_claude_plugin.py` | Manifest schema, no reserved name/fabricated license, strict `userConfig`, skill parity, and `.mcp.json` stdio 8-tool launch passed. Native `claude plugin validate` / interactive load NOT RUN (`claude` CLI absent) | PARTIAL PASS — NATIVE NOT RUN |
