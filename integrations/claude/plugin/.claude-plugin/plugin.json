@@ -1,0 +1,25 @@
+{
+  "name": "ai-code-reviewer",
+  "displayName": "AI Code Reviewer",
+  "version": "0.1.0.dev0",
+  "description": "Local-first, read-only Git static reviewer, task-scope checker, fix planner/rechecker, CI triage, and host-finding evidence grounding via MCP stdio. Does not run models, edit source, or approve merges.",
+  "author": {
+    "name": "samjuniors"
+  },
+  "repository": "https://github.com/samjuniors/-ai-code-reviewer",
+  "keywords": [
+    "code-review",
+    "static-analysis",
+    "mcp",
+    "read-only",
+    "git"
+  ],
+  "userConfig": {
+    "python_executable": {
+      "type": "string",
+      "title": "Python executable",
+      "description": "Python 3.11+ interpreter with samjuniors-ai-code-reviewer installed (use an absolute venv path if preferred).",
+      "default": "python3"
+    }
+  }
+}

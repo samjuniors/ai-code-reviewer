@@ -99,6 +99,14 @@ exists. For a reusable skill, copy the portable
 `.claude/skills/ai-code-review/SKILL.md`. Do not overwrite existing
 `.mcp.json` or skill files without inspecting them.
 
+Alternatively, a draft **Claude Code plugin bundle** that packages
+`.claude-plugin/plugin.json`, `.mcp.json`, and `skills/ai-code-review/SKILL.md`
+lives at [`integrations/claude/plugin/`](claude/plugin/README.md). Validate and
+test it manually with `claude plugin validate ./integrations/claude/plugin` and
+`claude --plugin-dir ./integrations/claude/plugin` after installing this
+package into the configured Python interpreter (native Claude Code plugin load
+is **not yet verified**).
+
 Source: [Claude Code MCP documentation](https://code.claude.com/docs/en/mcp).
 
 ## 4. Antigravity
