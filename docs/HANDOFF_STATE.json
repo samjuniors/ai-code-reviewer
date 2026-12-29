@@ -7,15 +7,26 @@
   "project": "AI Code Reviewer",
   "release_status": "PRIVATE_DEVELOPMENT_NOT_PRODUCTION_READY",
   "checkpoint_kind": "development_progress_and_cross_agent_handoff",
-  "handoff_branch": "feat/phase1-ai-review-core",
+  "handoff_branch": "feat/phase2-static-analyzers",
   "source_base_branch": "feat/phase1-ai-review-core",
-  "source_base_head_sha": "7871ce2a90ea92934652ea9fa452a8f583ead69a",
-  "code_tested_ancestor_sha": "7871ce2a90ea92934652ea9fa452a8f583ead69a",
+  "source_base_head_sha": "c60eab929d51e1157329aed2265ff1a938f621da",
+  "code_tested_ancestor_sha": "c60eab929d51e1157329aed2265ff1a938f621da",
   "branch_heads_observed": {
-    "main": "7871ce2a90ea92934652ea9fa452a8f583ead69a"
+    "main": "d3da75753814d59a32b0b6bf7b1ef6234a298b1e",
+    "feat/phase1-ai-review-core": "c60eab929d51e1157329aed2265ff1a938f621da"
   },
-  "branch_divergence": "Resolved: all non-main branches deleted after consolidating onto main at 7871ce2 (PR #10 commit 900e64a verified byte-for-byte identical in code/tests to cherry-pick f80782d).",
-  "draft_prs": [],
+  "branch_divergence": "Resolved: prior stack deleted after consolidating onto main at 7871ce2; Phase 1 sits on feat/phase1-ai-review-core (PR #14, CI green) and Phase 2 branches cleanly from it.",
+  "draft_prs": [
+    {
+      "number": 14,
+      "branch": "feat/phase1-ai-review-core",
+      "base": "main",
+      "head_sha": "c60eab929d51e1157329aed2265ff1a938f621da",
+      "ci_run_id": 52529254977,
+      "ci_status": "success",
+      "url": "https://github.com/samjuniors/ai-code-reviewer/pull/14"
+    }
+  ],
   "verified_historical": [
     {
       "subject": "python_unittest",
@@ -169,21 +180,27 @@
   "verified_current": [
     {
       "subject": "python_unittest",
-      "branch": "feat/phase1-ai-review-core",
+      "branch": "feat/phase2-static-analyzers",
       "platform": "Linux / Python 3.12.16 (Git 2.56.1)",
-      "discovered": 178,
-      "passed": 178,
+      "discovered": 190,
+      "passed": 190,
       "skipped": 0,
       "failed": 0,
-      "status": "PASS_NO_SKIPS_OFFLINE_ONLY",
+      "status": "PASS_NO_SKIPS_OFFLINE_PLUS_RUFF_MYPY_SMOKE",
       "warnings": "ResourceWarning treated as error"
     },
     {
       "subject": "fixture_metadata",
-      "branch": "feat/phase1-ai-review-core",
+      "branch": "feat/phase2-static-analyzers",
       "platform": "Linux / Python 3.12.16",
       "count": 10,
       "status": "PASS_METADATA_ONLY_NOT_ACCURACY"
+    },
+    {
+      "subject": "hosted_ci_pr14_phase1",
+      "sha": "c60eab929d51e1157329aed2265ff1a938f621da",
+      "run_id": 52529254977,
+      "status": "HOSTED_CI_GREEN"
     },
     {
       "subject": "claude_plugin_bundle_offline_and_stdio",
@@ -295,33 +312,29 @@
   "tests_run_for_code_commit": [
     {
       "subject": "python_unittest",
-      "branch": "feat/phase1-ai-review-core",
+      "branch": "feat/phase2-static-analyzers",
       "platform": "Linux / Python 3.12.16 (Git 2.56.1)",
-      "discovered": 178,
-      "passed": 178,
+      "discovered": 190,
+      "passed": 190,
       "skipped": 0,
       "failed": 0,
-      "status": "PASS_NO_SKIPS_OFFLINE_ONLY",
+      "status": "PASS_NO_SKIPS_OFFLINE_PLUS_RUFF_MYPY_SMOKE",
       "warnings": "ResourceWarning treated as error"
     },
     {
       "subject": "fixture_metadata",
-      "branch": "feat/phase1-ai-review-core",
+      "branch": "feat/phase2-static-analyzers",
       "platform": "Linux / Python 3.12.16",
       "count": 10,
       "status": "PASS_METADATA_ONLY_NOT_ACCURACY"
     }
   ],
   "latest_ci_run": {
-    "run_id": 52520947546,
-    "job_id": 162489961494,
-    "commit": "7871ce2a90ea92934652ea9fa452a8f583ead69a",
+    "run_id": 52529254977,
+    "commit": "c60eab929d51e1157329aed2265ff1a938f621da",
     "conclusion": "success",
-    "runner_id": 1000048168,
-    "runner_name": "GitHub Actions 1000048168",
-    "steps": 8,
-    "current_head": "7871ce2a90ea92934652ea9fa452a8f583ead69a",
-    "current_head_ci_status": "HOSTED_CI_GREEN_MAIN",
-    "url": "https://github.com/samjuniors/ai-code-reviewer/actions/runs/52520947546"
+    "current_head": "c60eab929d51e1157329aed2265ff1a938f621da",
+    "current_head_ci_status": "HOSTED_CI_GREEN_PR14",
+    "url": "https://github.com/samjuniors/ai-code-reviewer/actions/runs/52529254977"
   }
 }

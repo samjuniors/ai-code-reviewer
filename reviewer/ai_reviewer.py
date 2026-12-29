@@ -82,6 +82,15 @@ def _format_context_block(ctx: ReviewContext) -> str:
         )
         or "(no static warnings triggered)"
     )
+    analyzer_block = (
+        "\n".join(
+            f"- {f['severity'].upper()} {f['analyzer']}:{f['rule_id']} "
+            f"{f.get('path') or 'unknown'}:{f.get('line') or '-'} "
+            f"({'in diff' if f.get('in_diff') else 'changed file'}) — {f['summary']}"
+            for f in ctx.analyzer_findings[:40]
+        )
+        or "(no external analyzer findings)"
+    )
     return (
         f"Scope: {ctx.scope}\n"
         f"Base SHA: {ctx.base_sha}\n"
@@ -90,6 +99,7 @@ def _format_context_block(ctx: ReviewContext) -> str:
         f"\n[BEGIN UNTRUSTED REPOSITORY GUIDANCE]\n{guidance}\n[END UNTRUSTED REPOSITORY GUIDANCE]\n"
         f"\n[BEGIN UNTRUSTED TASK POLICY]\nStandards:\n{standards}\nAcceptance criteria:\n{criteria}\n[END UNTRUSTED TASK POLICY]\n"
         f"\n[BEGIN STATIC PRE-CHECK SUMMARY]\n{static_block}\n[END STATIC PRE-CHECK SUMMARY]\n"
+        f"\n[BEGIN EXTERNAL ANALYZER EVIDENCE]\n{analyzer_block}\n[END EXTERNAL ANALYZER EVIDENCE]\n"
         f"\n[BEGIN UNTRUSTED GIT DIFF]\n{ctx.diff_text}\n[END UNTRUSTED GIT DIFF]\n"
         f"\n[BEGIN UNTRUSTED SURROUNDING FILE CONTEXT]\n{excerpts}\n[END UNTRUSTED SURROUNDING FILE CONTEXT]"
     )
@@ -201,6 +211,8 @@ def run_ai_review(
             "guidance_sources": [name for name, _ in ctx.guidance],
             "context_truncated": ctx.context_truncated,
             "static_findings": list(ctx.static_findings),
+            "analyzer_results": list(ctx.analyzer_results),
+            "analyzer_findings": list(ctx.analyzer_findings),
             "findings": [],
             "dropped_findings": [],
             "model_calls": model_calls,
@@ -272,6 +284,8 @@ def run_ai_review(
         "guidance_sources": [name for name, _ in ctx.guidance],
         "context_truncated": ctx.context_truncated,
         "static_findings": list(ctx.static_findings),
+        "analyzer_results": list(ctx.analyzer_results),
+        "analyzer_findings": list(ctx.analyzer_findings),
         "findings": kept,
         "dropped_findings": dropped,
         "model_calls": model_calls,
@@ -286,7 +300,7 @@ def run_ai_review(
         "merge_authorized": False,
         "caveats": [
             "AI findings are hypotheses grounded to diff locations; semantic correctness is not proven without tests.",
-            "No repository code or tests were executed, and no files were modified.",
+            "No repository tests were executed, and no files were modified.",
             "Zero findings is not a guarantee that the change is defect-free.",
         ],
     }
@@ -316,6 +330,24 @@ def format_ai_review_markdown(report: dict[str, Any]) -> str:
         f"{report['rejected_ungrounded_count']} rejected ungrounded",
         "",
     ]
+    if report.get("analyzer_results"):
+        lines.extend(["## External analyzers", ""])
+        for res in report["analyzer_results"]:
+            err = f" (`{res['error_code']}`)" if res.get("error_code") else ""
+            lines.append(
+                f"- **`{_safe_line(res['analyzer'])}`:** {res['status']}{err} "
+                f"({res['findings_count']} findings, {res['in_diff_count']} in diff)"
+            )
+        for af in report.get("analyzer_findings") or []:
+            loc = _safe_line(af.get("path") or "unknown")
+            if af.get("line") is not None:
+                loc += f":{af['line']}"
+            diff_tag = "in diff" if af.get("in_diff") else "changed file"
+            lines.append(
+                f"  - **{af['severity'].upper()} `{_safe_line(af['analyzer'])}:{_safe_line(af['rule_id'])}`** "
+                f"({loc}, {diff_tag}): {_safe_line(af['summary'])}"
+            )
+        lines.append("")
     if report.get("static_findings"):
         lines.extend(["## Static warnings", ""])
         for sf in report["static_findings"]:

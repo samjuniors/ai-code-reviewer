@@ -180,6 +180,21 @@ Append a short, factual checkpoint for every development/handoff session. Do not
 - Live LLM API calls and native Claude Code CLI plugin validation remain **NOT RUN** (no live spend or `claude` CLI in this VM).
 - Next: review draft PR for `feat/phase1-ai-review-core`, test `/ai-code-reviewer:review` in real Claude Code CLI, run a consented live BYOK benchmark vs CodeRabbit/Codex, and proceed to Phase 2 (installed static linter wrappers) / Phase 3 (GitHub Action PR comments).
 
+## 2026-12-29 — Phase 2 opt-in external static analyzer wrappers (`analyze` CLI & `ai-review --analyzers`)
+
+- Verified Phase 1 PR `#14` (`feat/phase1-ai-review-core` @ `c60eab9`) passed hosted GitHub Actions run `#52529254977`.
+- Created branch `feat/phase2-static-analyzers` from `feat/phase1-ai-review-core` (`c60eab9`).
+- Added:
+  - `reviewer/analyzers.py`: opt-in read-only wrappers for `ruff`, `mypy`, `bandit`, `semgrep`, `gitleaks`, `eslint`, `tsc`, and `go_vet` with `shell=False`, strict timeouts, bounded output spooling, symlink-escape rejection, `gitleaks` secret redaction, `semgrep` offline/no-metrics local-config requirement, `--allow-repo-tools` trust gate for `mypy`/`eslint`/`tsc`/`go_vet`, and `in_diff` line tagging.
+  - `reviewer/context_builder.py`: added `read_diff_identity()` (for standalone `analyze` without `_sensitive()` aborting `gitleaks`) and optional analyzer execution/fields on `ReviewContext`.
+  - `reviewer/ai_reviewer.py`: feeds `[BEGIN EXTERNAL ANALYZER EVIDENCE]` into Finder & Verifier prompts and renders `## External analyzers` in Markdown/JSON reports.
+  - `reviewer/cli.py`: added `analyze` subcommand (zero AI calls) and `--analyzers` / `--allow-repo-tools` / `--semgrep-config` / `--analyzer-timeout` on `ai-review`.
+  - `integrations/claude/plugin/README.md`: documented optional `analyze` and `--analyzers` CLI usage.
+  - `tests/test_analyzers.py`: 12 offline tests covering all 8 parsers (including `go vet -json` stderr preamble), trust/config/symlink gates, deep-JSON recursion, timeout/output caps, AI-review integration, and `analyze` CLI.
+- Verified on Linux Python 3.12.16: `python3 tools/validate_fixtures.py` (`10` records OK); `python3 -W error::ResourceWarning -m unittest discover -s tests` → **`190` run, `190` passed, `0` skipped, `0` failed** (`12.436s`); real `ruff 0.17.5` and `mypy 2.4.1` smoke test passed on a disposable snippet (`bandit`/`gitleaks` honestly reported `NOT_INSTALLED`).
+- Not run: native `claude` CLI validation, live BYOK LLM calls, Windows matrix/wheel build, and live `bandit`/`semgrep`/`gitleaks`/`tsc` binaries (absent in VM).
+- Next: review draft PR `#14` and the draft Phase 2 PR, test in real Claude Code CLI / live BYOK run with owner consent, and build Phase 3 (GitHub Action sticky PR summary + deduplicated inline comments).
+
 
 
 
