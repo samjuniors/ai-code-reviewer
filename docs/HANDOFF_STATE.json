@@ -7,55 +7,15 @@
   "project": "AI Code Reviewer",
   "release_status": "PRIVATE_DEVELOPMENT_NOT_PRODUCTION_READY",
   "checkpoint_kind": "development_progress_and_cross_agent_handoff",
-  "handoff_branch": "docs/portable-agent-handoff-20261121",
-  "source_base_branch": "feat/reviewer-agent-evidence",
-  "source_base_head_sha": "83f94d64b4d4f00e32046ccd7e175dae47a1e88a",
-  "code_tested_ancestor_sha": "83f94d64b4d4f00e32046ccd7e175dae47a1e88a",
+  "handoff_branch": "main",
+  "source_base_branch": "main",
+  "source_base_head_sha": "7871ce2a90ea92934652ea9fa452a8f583ead69a",
+  "code_tested_ancestor_sha": "7871ce2a90ea92934652ea9fa452a8f583ead69a",
   "branch_heads_observed": {
-    "main": "db36d5ea188fa01ac8d192041bc6dc2d4bc95956",
-    "feat/reviewer-quoted-path-hardening": "900e64aca67e645b6322fd8e8d046245a1c50f59",
-    "feat/reviewer-public-beta-preflight": "01d08c142c38cfeb3d99b31fe3872d4676f56bad",
-    "feat/reviewer-agent-evidence": "83f94d64b4d4f00e32046ccd7e175dae47a1e88a"
+    "main": "7871ce2a90ea92934652ea9fa452a8f583ead69a"
   },
-  "branch_divergence": "PR10 and PR12 retain distinct commit graphs. PR10's only missing Unicode source-line delimiter change was cherry-picked into PR12 as f80782d and is covered by the three-runtime test matrix; do not re-integrate it or force-reset either branch.",
-  "draft_prs": [
-    {
-      "number": 2,
-      "branch": "dev/v0.1.0-local-reviewer"
-    },
-    {
-      "number": 4,
-      "branch": "dev/v0.1.0-agent-interop"
-    },
-    {
-      "number": 5,
-      "branch": "dev/v0.2.0-repair-ci-recovery"
-    },
-    {
-      "number": 7,
-      "branch": "dev/v0.3.0-push-pr-gates"
-    },
-    {
-      "number": 9,
-      "branch": "feat/review-evidence"
-    },
-    {
-      "number": 10,
-      "branch": "feat/reviewer-quoted-path-hardening"
-    },
-    {
-      "number": 11,
-      "branch": "feat/reviewer-public-beta-preflight"
-    },
-    {
-      "number": 12,
-      "branch": "feat/reviewer-agent-evidence"
-    },
-    {
-      "number": 13,
-      "branch": "docs/portable-agent-handoff-20261121"
-    }
-  ],
+  "branch_divergence": "Resolved: all non-main branches deleted after consolidating onto main at 7871ce2 (PR #10 commit 900e64a verified byte-for-byte identical in code/tests to cherry-pick f80782d).",
+  "draft_prs": [],
   "verified_historical": [
     {
       "subject": "python_unittest",
@@ -371,15 +331,15 @@
     }
   ],
   "latest_ci_run": {
-    "run_id": 52237411903,
-    "job_id": 161538821592,
-    "commit": "605db6fac626e291d6660748571449eeaed8e9c9",
+    "run_id": 52520947546,
+    "job_id": 162489961494,
+    "commit": "7871ce2a90ea92934652ea9fa452a8f583ead69a",
     "conclusion": "success",
-    "runner_id": 1000046603,
-    "runner_name": "GitHub Actions 1000046603",
+    "runner_id": 1000048168,
+    "runner_name": "GitHub Actions 1000048168",
     "steps": 8,
-    "current_head": "605db6fac626e291d6660748571449eeaed8e9c9",
-    "current_head_ci_status": "HOSTED_CI_GREEN_PINNED_WORKFLOW",
-    "url": "https://github.com/samjuniors/ai-code-reviewer/actions/runs/52237411903"
+    "current_head": "7871ce2a90ea92934652ea9fa452a8f583ead69a",
+    "current_head_ci_status": "HOSTED_CI_GREEN_MAIN",
+    "url": "https://github.com/samjuniors/ai-code-reviewer/actions/runs/52520947546"
   }
 }

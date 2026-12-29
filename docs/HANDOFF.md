@@ -11,15 +11,10 @@
 
 ## Live branch and PR state (checked 2026-12-29)
 
-- main: db36d5ea188fa01ac8d192041bc6dc2d4bc95956.
-- PR #10 feat/reviewer-quoted-path-hardening: head 900e64aca67e645b6322fd8e8d046245a1c50f59, draft/open.
-- PR #11 feat/reviewer-public-beta-preflight: head 01d08c142c38cfeb3d99b31fe3872d4676f56bad, draft/open.
-- PR #12 feat/reviewer-agent-evidence: head 83f94d64b4d4f00e32046ccd7e175dae47a1e88a, draft/open.
-- PR #13 docs/portable-agent-handoff-20261121: draft/open, based on PR #12. The docs branch is being advanced with merge commits so the handoff remains current.
-
-**PR #10 / #12 history note:** The unique PR #10 Unicode source-line fix was applied to PR #12 as cherry-pick f80782d04d2dac9dbdf9389dbbcfdc236acfefd3. The code fix is present and tested in PR #12. The Git commit graphs remain distinct because it was cherry-picked; do not describe the code change as still missing, and do not force-push or reset either branch.
-
-No draft PR has been merged into main. All 9 PRs (`#2`, `#4`, `#5`, `#7`, `#9`, `#10`, `#11`, `#12`, `#13`) remain **open drafts**; 0 merged, 0 closed, 0 Git tags/releases. No release, public visibility change, tag, license selection, paid model call, or external source upload is authorized.
+- **Only branch remaining (local and remote): `main`** (merged stack at `7871ce2a90ea92934652ea9fa452a8f583ead69a`; hosted CI run `#52520947546` green).
+- **All 9 PRs resolved:** PR `#2` auto-marked `MERGED`; PRs `#4`, `#5`, `#7`, `#9`, `#11`, `#12`, `#13` closed as consolidated ancestors of `main`; PR `#10` closed as superseded after byte-for-byte code/test verification of cherry-pick `f80782d` vs `900e64a`.
+- All 9 non-`main` local and remote branches were deleted after verifying `main` passed `164/164` locally and hosted CI run `#52520947546`.
+- **0 open PRs, 0 Git tags/releases.** Repository remains private, unlicensed (`0.1.0.dev0`), and NOT production-ready. No public visibility change, tag, license selection, paid model call, or external source upload is authorized.
 
 ## Product state and boundaries
 
@@ -61,20 +56,17 @@ No draft PR has been merged into main. All 9 PRs (`#2`, `#4`, `#5`, `#7`, `#9`, 
 The Windows skip is the symlink-boundary test because the Windows test user lacks symlink creation permission; that test passes on Linux. Wheel build was **not run** on Linux because `setuptools` is not installed in the system Python environment. The fixture validator checks pinned metadata/integrity only; it is not an accuracy benchmark. These are local results, not hosted CI.
 
 - Release preflight (`python3 tools/release_preflight.py`, re-run 2026-12-29) is intentionally BLOCKED with exit code 3 because `publishable_version=false` (`0.1.0.dev0`) and `license_selected=false`. External release gates are not verified.
-- **Issue `#1` is CLOSED (`completed`)**; six consecutive hosted GitHub Actions runs passed (`#52114064516`, `#52114292224`, `#52117395322`, `#52117498604`, `#52237411903`, `#52237598276`).
-- Run `#52520234284` for `83f94d6` was `queued` when checked right after push.
-- Windows runtime matrix (Python 3.11/3.12/3.14) has not yet been re-run on `83f94d6`.
+- **Issue `#1` is CLOSED (`completed`)**; nine consecutive hosted GitHub Actions runs passed, including `main` (`7871ce2`, run `#52520947546`, runner `1000048168`, 8 steps) and prior `83f94d6` (run `#52520234284`) / `057b5e7` (run `#52520364622`).
+- Windows runtime matrix (Python 3.11/3.12/3.14) has not yet been re-run on `main` (`7871ce2`).
 - Native `claude plugin validate ./integrations/claude/plugin` and `claude --plugin-dir ./integrations/claude/plugin` have **NOT** been run (`claude`, `codex`, and `ollama` CLIs are not installed in this Linux VM). Antigravity acceptance is NOT RUN.
 - No real model quality benchmark, macOS test matrix, independent security review, real-repo test of `pr-review.yml.example`, or public/commercial release signoff exists.
 
 ## Next safe work
 
-1. Validate and test the new plugin bundle in a real Claude Code CLI host (`claude plugin validate ./integrations/claude/plugin` and `claude --plugin-dir ./integrations/claude/plugin` on a disposable repo).
-2. Confirm hosted Actions run `#52520234284` (`83f94d6`) completes green.
-3. Re-run the Windows Python 3.11/3.12/3.14 matrix and wheel/sdist build on `83f94d6`.
-4. Decide whether to merge the stacked draft PRs (`#2` → `#4` → `#5` → `#7` → `#9` → `#11` → `#12` → `#13`, noting `#10` diverged by already-cherry-picked `900e64a`) into `main` for an **internal** dev baseline.
-5. Only after privacy/cost approval, run real-model and blinded same-snapshot benchmarks against CodeRabbit/Codex/Claude, including clean controls and false-positive scoring.
-6. Owner selects distribution/license, stable version (e.g. `0.1.0`), privacy/security obligations and release strategy before any public release or tag.
+1. Validate and test `integrations/claude/plugin/` in a real Claude Code CLI host (`claude plugin validate ./integrations/claude/plugin` and `claude --plugin-dir ./integrations/claude/plugin` on a disposable repo).
+2. Re-run the Windows Python 3.11/3.12/3.14 matrix and wheel/sdist build on `main`.
+3. Only after privacy/cost approval, run real-model and blinded same-snapshot benchmarks against CodeRabbit/Codex/Claude, including clean controls and false-positive scoring.
+4. Owner selects distribution/license, stable version (e.g. `0.1.0`), privacy/security obligations and release strategy before any public release or tag.
 
 ## Session-close rule
 

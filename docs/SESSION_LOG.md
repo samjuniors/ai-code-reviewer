@@ -154,6 +154,19 @@ Append a short, factual checkpoint for every development/handoff session. Do not
 - Pushed `83f94d64b4d4f00e32046ccd7e175dae47a1e88a` to PR `#12`; merged into PR `#13`. Run `#52520234284` queued right after push.
 - Next: validate and test the plugin inside a real Claude Code CLI session, confirm run `#52520234284` green, re-run Windows matrix + wheel build on `83f94d6`, and decide on merging the draft PR stack to `main` (and license/version decisions).
 
+## 2026-12-29 — consolidate stack onto `main` and delete all extra branches
+
+- Per explicit owner authorization, verified every branch's ancestry against `docs/portable-agent-handoff-20261121` (`057b5e7`, hosted CI run `#52520364622` green):
+  - `main`, `#2`, `#4`, `#5`, `#7`, `#9`, `#11`, `#12` were all strictly `0` commits ahead (pure ancestors).
+  - PR `#10` (`900e64a`) diffed against cherry-pick `f80782d`: `reviewer/gitdiff.py`, `tests/test_local_reviewer.py`, and `tests/test_worktree.py` are byte-for-byte identical (only 1-word phrasing/blank-line delta in `docs/REPAIR_AND_CI.md`).
+- Merged `docs/portable-agent-handoff-20261121` into `main` with `--no-ff` as `7871ce2a90ea92934652ea9fa452a8f583ead69a` and pushed `main` (no force-push).
+- Verified `main` (`7871ce2`): `python3 tools/validate_fixtures.py` passed (`10` records); `python3 -W error::ResourceWarning -m unittest discover -s tests` → **`164` run, `164` passed, `0` skipped, `0` failed** (`8.028s`); hosted GitHub Actions run `#52520947546` (job `162489961494`, runner `1000048168`, `8` steps) → **`completed/success`**.
+- PR `#2` auto-marked `MERGED`; closed PRs `#4`, `#5`, `#7`, `#9`, `#10`, `#11`, `#12`, `#13` with consolidation comments referencing `7871ce2`.
+- Deleted all 9 non-`main` remote branches and 2 non-`main` local branches. Verified only `main` remains locally and on GitHub, with `0` open PRs.
+- Repository stays private, `0.1.0.dev0`, unlicensed, unreleased.
+- Next: test `integrations/claude/plugin/` in real Claude Code CLI, re-run Windows Python 3.11/3.12/3.14 matrix + wheel build on `main`, and resolve license/version/benchmark gates before any public release.
+
+
 
 
 
