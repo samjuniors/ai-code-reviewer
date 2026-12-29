@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "ai-code-reviewer": {
+      "type": "stdio",
+      "command": "${user_config.python_executable}",
+      "args": [
+        "-m",
+        "reviewer.mcp_server"
+      ],
+      "env": {
+        "AICODE_REVIEW_ROOT": "${CLAUDE_PROJECT_DIR}"
+      }
+    }
+  }
+}
