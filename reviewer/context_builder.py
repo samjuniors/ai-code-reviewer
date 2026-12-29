@@ -12,6 +12,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Literal
 
+from .analyzers import run_analyzers
 from .experiment import ExperimentBlocked, _sensitive
 from .gitdiff import DiffSnapshot, GitReviewError, _git, _resolve, parse_unified_diff
 from .policy import TaskPolicy, check_task_scope
@@ -45,6 +46,8 @@ class ReviewContext:
     criteria: tuple[str, ...] = field(repr=False)
     standards: tuple[str, ...] = field(repr=False)
     context_truncated: bool = False
+    analyzer_results: tuple[dict[str, Any], ...] = field(default=(), repr=False)
+    analyzer_findings: tuple[dict[str, Any], ...] = field(default=(), repr=False)
 
     def metadata(self) -> dict[str, Any]:
         return {
@@ -58,6 +61,8 @@ class ReviewContext:
             "file_context_count": len(self.file_context),
             "guidance_sources": [name for name, _ in self.guidance],
             "static_findings_count": len(self.static_findings),
+            "analyzer_results": list(self.analyzer_results),
+            "analyzer_findings_count": len(self.analyzer_findings),
             "criteria_count": len(self.criteria),
             "standards_count": len(self.standards),
             "context_truncated": self.context_truncated,
@@ -146,6 +151,50 @@ def _format_numbered_lines(text: str, focus_lines: set[int], radius: int = 12, m
     return "\n".join(out)
 
 
+def read_diff_identity(
+    repo: Path,
+    *,
+    scope: Scope = "commit",
+    base: str | None = None,
+    head: str | None = None,
+    max_diff_bytes: int = DEFAULT_MAX_DIFF_BYTES,
+) -> tuple[Path, str, str, str, tuple[str, ...], frozenset[tuple[str, int]]]:
+    """Read immutable commit/worktree diff identity and added line positions without calling _sensitive."""
+    if scope not in ("commit", "staged", "unstaged", "worktree"):
+        raise ExperimentBlocked("invalid_review_scope")
+    if type(max_diff_bytes) is not int or not 256 <= max_diff_bytes <= MAX_DIFF_BYTES_CAP:
+        raise ExperimentBlocked("invalid_diff_budget")
+    root = Path(repo).expanduser().resolve()
+    if not root.is_dir():
+        raise GitReviewError("REPO_NOT_FOUND")
+    if scope == "commit":
+        if not base or not head:
+            raise ExperimentBlocked("base_and_head_required")
+        base_sha = _resolve(root, base)
+        head_sha = _resolve(root, head)
+        if base_sha == head_sha:
+            raise GitReviewError("base and head resolve to the same commit")
+        diff_args: tuple[str, ...] = (base_sha, head_sha)
+    else:
+        head_sha = _resolve(root, "HEAD")
+        base_sha = head_sha
+        diff_args = {"staged": ("--cached",), "unstaged": (), "worktree": ("HEAD",)}[scope]
+    try:
+        zero_diff = _git(root, *DIFF_OPTIONS, "--unified=0", *diff_args, "--", max_bytes=max_diff_bytes)
+        names = _git(root, *DIFF_OPTIONS, "--name-only", "-z", *diff_args, "--", max_bytes=MAX_DIFF_BYTES_CAP)
+    except GitReviewError as exc:
+        if "exceeds limit" in str(exc):
+            raise ExperimentBlocked("diff_exceeds_budget") from exc
+        raise
+    paths = tuple(p.decode("utf-8", "surrogateescape") for p in names.split(b"\x00") if p)
+    if not paths:
+        raise ExperimentBlocked("no_changed_paths")
+    added_lines = parse_unified_diff(zero_diff.decode("utf-8", "replace"), paths)
+    diff_sha256 = hashlib.sha256(zero_diff).hexdigest()
+    added_positions = frozenset((x.path, x.number) for x in added_lines)
+    return root, base_sha, head_sha, diff_sha256, paths, added_positions
+
+
 def build_review_context(
     repo: Path,
     *,
@@ -156,6 +205,10 @@ def build_review_context(
     max_diff_bytes: int = DEFAULT_MAX_DIFF_BYTES,
     max_context_chars: int = DEFAULT_MAX_CONTEXT_CHARS,
     unified: int = 3,
+    analyzers: tuple[str, ...] = (),
+    allow_repo_tools: bool = False,
+    semgrep_config: Path | None = None,
+    analyzer_timeout: int = 30,
 ) -> ReviewContext:
     """Build bounded, secret-checked review context for commit or worktree scopes."""
     if scope not in ("commit", "staged", "unstaged", "worktree"):
@@ -267,6 +320,20 @@ def build_review_context(
     if len(paths) > MAX_FILES_IN_CONTEXT:
         truncated = True
 
+    added_positions = frozenset((x.path, x.number) for x in added_lines)
+    analyzer_results: tuple[dict[str, Any], ...] = ()
+    analyzer_findings: tuple[dict[str, Any], ...] = ()
+    if analyzers:
+        analyzer_results, analyzer_findings = run_analyzers(
+            root,
+            paths,
+            added_positions,
+            analyzers,
+            allow_repo_tools=allow_repo_tools,
+            semgrep_config=semgrep_config,
+            timeout=analyzer_timeout,
+        )
+
     return ReviewContext(
         scope=scope,
         base_sha=base_sha,
@@ -274,7 +341,7 @@ def build_review_context(
         diff_sha256=snap.diff_sha256,
         changed_paths=paths,
         untracked_paths=untracked,
-        added_positions=frozenset((x.path, x.number) for x in added_lines),
+        added_positions=added_positions,
         diff_text=diff_text,
         file_context=tuple(file_context),
         guidance=guidance,
@@ -282,4 +349,6 @@ def build_review_context(
         criteria=criteria,
         standards=standards,
         context_truncated=truncated,
+        analyzer_results=analyzer_results,
+        analyzer_findings=analyzer_findings,
     )

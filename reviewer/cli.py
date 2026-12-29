@@ -16,7 +16,8 @@ from .fix_cycle import FixCycleError, plan_repairs, recheck_fixes
 from .worktree import review_worktree
 from .prepush import PushGuardError, check_push, MAX_INPUT_CHARS
 from .pr_checks import summarize, annotations, append_summary
-from .context_builder import build_review_context
+from .context_builder import build_review_context, read_diff_identity
+from .analyzers import AnalyzerError, format_analyzer_markdown, parse_analyzer_selection, run_analyzers
 from .providers import ProviderError, build_provider
 from .ai_reviewer import format_ai_review_markdown, run_ai_review
 
@@ -144,10 +145,68 @@ def main(argv: list[str] | None = None) -> int:
     ai.add_argument("--plan", action="store_true", help="print metadata-only plan without calling any model")
     ai.add_argument("--confirm-upload", action="store_true", help="approve sending diff/context to external provider")
     ai.add_argument("--confirm-share-with-local-model", action="store_true", help="approve sending diff/context to local Ollama")
+    ai.add_argument("--analyzers", default="none",
+                    help="opt-in external analyzers: none, auto, or comma-separated list (ruff,mypy,bandit,semgrep,gitleaks,eslint,tsc,go_vet)")
+    ai.add_argument("--allow-repo-tools", action="store_true",
+                    help="permit repo-config analyzers (mypy, eslint, tsc, go_vet)")
+    ai.add_argument("--semgrep-config", type=Path, help="local semgrep rules path (network downloads disabled)")
+    ai.add_argument("--analyzer-timeout", type=int, default=30)
     ai.add_argument("--format", choices=("markdown", "json"), default="markdown")
     ai.add_argument("--fail-on", choices=("none", "high", "medium"), default="none")
+    an = sub.add_parser("analyze", help="run opt-in installed external static analyzers on changed files (no AI call)")
+    an.add_argument("--repo", type=Path, default=Path("."))
+    an.add_argument("--scope", choices=("commit", "staged", "unstaged", "worktree"), default="worktree")
+    an.add_argument("--base", default="HEAD~1")
+    an.add_argument("--head", default="HEAD")
+    an.add_argument("--analyzers", default="auto",
+                    help="auto or comma-separated list (ruff,mypy,bandit,semgrep,gitleaks,eslint,tsc,go_vet)")
+    an.add_argument("--allow-repo-tools", action="store_true",
+                    help="permit repo-config analyzers (mypy, eslint, tsc, go_vet)")
+    an.add_argument("--semgrep-config", type=Path, help="local semgrep rules path (network downloads disabled)")
+    an.add_argument("--analyzer-timeout", type=int, default=30)
+    an.add_argument("--max-diff-bytes", type=int, default=80_000)
+    an.add_argument("--format", choices=("markdown", "json"), default="markdown")
+    an.add_argument("--fail-on", choices=("none", "high", "medium"), default="none")
     args = parser.parse_args(argv)
     try:
+        if args.command == "analyze":
+            selected = parse_analyzer_selection(args.analyzers)
+            root, base_sha, head_sha, diff_sha256, paths, added_positions = read_diff_identity(
+                args.repo,
+                scope=args.scope,
+                base=args.base if args.scope == "commit" else None,
+                head=args.head if args.scope == "commit" else None,
+                max_diff_bytes=args.max_diff_bytes,
+            )
+            results, findings = run_analyzers(
+                root,
+                paths,
+                added_positions,
+                selected,
+                allow_repo_tools=args.allow_repo_tools,
+                semgrep_config=args.semgrep_config,
+                timeout=args.analyzer_timeout,
+            )
+            report = {
+                "schema_version": "analyzer-report-v1",
+                "scope": args.scope,
+                "base_sha": base_sha,
+                "head_sha": head_sha,
+                "diff_sha256": diff_sha256,
+                "changed_paths": list(paths),
+                "analyzer_results": list(results),
+                "findings": list(findings),
+                "model_calls": 0,
+                "semantic_correctness_verified": False,
+                "merge_authorized": False,
+            }
+            print(
+                json.dumps(report, indent=2, ensure_ascii=True)
+                if args.format == "json"
+                else format_analyzer_markdown(report)
+            )
+            levels = {"none": set(), "high": {"high"}, "medium": {"high", "medium"}}
+            return 3 if any(f["severity"] in levels[args.fail_on] for f in findings) else 0
         if args.command == "pre-push-check":
             incoming = sys.stdin.read(MAX_INPUT_CHARS + 1)
             result = check_push(args.repo, incoming, new_branch_base=args.new_branch_base,
@@ -184,6 +243,7 @@ def main(argv: list[str] | None = None) -> int:
             return 0
         policy = load_policy(args.policy) if args.policy else None
         if args.command == "ai-review":
+            selected = parse_analyzer_selection(args.analyzers)
             ctx = build_review_context(
                 args.repo,
                 scope=args.scope,
@@ -192,6 +252,10 @@ def main(argv: list[str] | None = None) -> int:
                 policy=policy,
                 max_diff_bytes=args.max_diff_bytes,
                 max_context_chars=args.max_context_chars,
+                analyzers=selected,
+                allow_repo_tools=args.allow_repo_tools,
+                semgrep_config=args.semgrep_config,
+                analyzer_timeout=args.analyzer_timeout,
             )
             if args.plan:
                 print(json.dumps(ctx.metadata(), indent=2, ensure_ascii=True))
@@ -257,7 +321,7 @@ def main(argv: list[str] | None = None) -> int:
         code = str(exc) if isinstance(exc, (FixCycleError, ValueError)) else "FILE_READ_FAILED"
         print(f"review blocked: {code}", file=sys.stderr)
         return 2
-    except (GitReviewError, PolicyError, ExperimentBlocked, OllamaError, ProviderError) as exc:
+    except (GitReviewError, PolicyError, ExperimentBlocked, OllamaError, ProviderError, AnalyzerError) as exc:
         print(f"review error: {exc}", file=sys.stderr)
         return 2
     print(json.dumps(report, indent=2, ensure_ascii=True)

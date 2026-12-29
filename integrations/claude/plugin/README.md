@@ -48,6 +48,11 @@ ai-code-reviewer ai-review --repo . --scope worktree --provider anthropic --mode
 export ANTHROPIC_API_KEY="..."
 ai-code-reviewer ai-review --repo . --scope commit --base main --head HEAD \
   --provider anthropic --model claude-sonnet-4-5 --confirm-upload
+
+# Optional Phase 2 external analyzer wrappers (no AI call; never installs tools)
+ai-code-reviewer analyze --repo . --scope worktree --analyzers ruff,bandit,gitleaks
+ai-code-reviewer ai-review --repo . --scope worktree --provider anthropic --model claude-sonnet-4-5 \
+  --analyzers auto --plan
 ```
 
 ## Security and privacy notes
@@ -57,3 +62,4 @@ ai-code-reviewer ai-review --repo . --scope commit --base main --head HEAD \
 - `userConfig.python_executable` defaults to `python3`; if your package is installed in a virtualenv, configure the full path to that virtualenv's Python binary instead of installing globally.
 - Zero findings is **not** a clean semantic review or approval to merge.
 - External BYOK calls via the standalone CLI require explicit `--confirm-upload` (local Ollama requires `--confirm-share-with-local-model`).
+- Repo-config external analyzers (`mypy`, `eslint`, `tsc`, `go_vet`) are skipped unless `--allow-repo-tools` is explicitly passed; `semgrep` requires a local `--semgrep-config` (network rule downloads are disabled).
