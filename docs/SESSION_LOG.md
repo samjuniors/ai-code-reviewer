@@ -195,6 +195,20 @@ Append a short, factual checkpoint for every development/handoff session. Do not
 - Not run: native `claude` CLI validation, live BYOK LLM calls, Windows matrix/wheel build, and live `bandit`/`semgrep`/`gitleaks`/`tsc` binaries (absent in VM).
 - Next: review draft PR `#14` and the draft Phase 2 PR, test in real Claude Code CLI / live BYOK run with owner consent, and build Phase 3 (GitHub Action sticky PR summary + deduplicated inline comments).
 
+## 2026-12-29 — Phase 3 GitHub PR publisher (`pr-publish` CLI & `pr-ai-review.yml.example`)
+
+- Verified Phase 2 PR `#15` (`feat/phase2-static-analyzers` @ `19dba26`) passed hosted GitHub Actions run `#52550863511`.
+- Created branch `feat/phase3-github-pr-publisher` from `feat/phase2-static-analyzers` (`19dba26`).
+- Added:
+  - `reviewer/github_pr.py`: stdlib-only sticky PR summary (`<!-- ai-code-reviewer:summary:v1 -->`) + fingerprinted inline review comment deduplication (`<!-- ai-code-reviewer:fp:<hex16> -->`), always submitting `event: "COMMENT"` (never `APPROVE`/`REQUEST_CHANGES`), denying redirects, enforcing HTTPS for non-loopback, scrubbing secret/sensitive text, and defaulting to dry-run (`api_calls=0`).
+  - `reviewer/cli.py`: added `pr-publish` subcommand (dry-run by default; requires `--publish` and `GITHUB_TOKEN`), expanded `_read_review_file(..., max_bytes=256_000)` for `pr-publish`, and caught `GitHubPublishError`.
+  - `integrations/github/pr-ai-review.yml.example`: SHA-pinned, fork-safe `pull_request` (never `pull_request_target`) workflow example running strictly from trusted base checkout; NOT enabled in `.github/workflows/`.
+  - `integrations/README.md`: added pointer to `pr-ai-review.yml.example` and `pr-publish`.
+  - `tests/test_github_pr.py` (6 offline tests incl. disposable loopback HTTP server) + extended `tests/test_push_pr_integrations.py` (1 new test + SHA-pin check).
+- Verified on Linux Python 3.12.16: `python3 tools/validate_fixtures.py` (`10` records OK); `python3 -W error::ResourceWarning -m unittest discover -s tests` → **`197` run, `197` passed, `0` skipped, `0` failed** (`14.286s`).
+- Not run: live GitHub PR comment posting, live BYOK LLM calls, native `claude` CLI validation, Windows matrix/wheel build, and Phase 4 ReviewBench scoring.
+- Next: live-test PRs `#14`/`#15`/`#16` on a disposable repo (Issues `#3`, `#6`, `#8`) and run Phase 4 ReviewBench vs CodeRabbit/Codex.
+
 
 
 

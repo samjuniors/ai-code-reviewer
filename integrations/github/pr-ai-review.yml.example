@@ -1,0 +1,93 @@
+# EXAMPLE ONLY; not automatically installed as a GitHub Actions workflow.
+# Copy to .github/workflows/ai-code-review-pr.yml ONLY after reviewing source,
+# testing on a disposable repository, approving API spend, and configuring
+# the ANTHROPIC_API_KEY repository secret.
+#
+# Security design:
+# - Uses `pull_request` (NEVER `pull_request_target`).
+# - Restricts execution to same-repo PRs so secrets and write tokens never run
+#   on untrusted fork pull requests.
+# - Checks out untrusted PR head as DATA ONLY and executes reviewer code from
+#   the pinned trusted base commit.
+# - Posts ONE sticky summary comment (updated in place on push) plus
+#   deduplicated inline comments via `event: "COMMENT"` (never APPROVE/REQUEST_CHANGES).
+name: AI Code Reviewer — PR summary & inline comments (opt-in)
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: ai-review-pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  ai-review:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout trusted base implementation
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: trusted
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Checkout untrusted PR as DATA ONLY
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: candidate
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Setup Python for trusted reviewer
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: "3.12"
+      - name: Run two-stage AI review and publish sticky summary + inline comments
+        shell: bash
+        env:
+          EXPECTED_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          EXPECTED_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          REPOSITORY: ${{ github.repository }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          MODEL_ID: "claude-sonnet-4-5"
+        run: |
+          set -euo pipefail
+          test "$(git -C trusted rev-parse HEAD)" = "$EXPECTED_BASE_SHA"
+          test "$(git -C candidate rev-parse HEAD)" = "$EXPECTED_HEAD_SHA"
+          git -C trusted fetch --no-tags --no-write-fetch-head ../candidate "$EXPECTED_HEAD_SHA"
+          REPORT_FILE="$RUNNER_TEMP/ai-review-report.json"
+          # Run reviewer strictly from trusted base; exit 4 = PARTIAL/FAILED reported honestly.
+          set +e
+          (cd trusted && python -m reviewer ai-review \
+            --repo . \
+            --scope commit \
+            --base "$EXPECTED_BASE_SHA" \
+            --head "$EXPECTED_HEAD_SHA" \
+            --provider anthropic \
+            --model "$MODEL_ID" \
+            --confirm-upload \
+            --format json) > "$REPORT_FILE"
+          REVIEW_RC=$?
+          set -e
+          if [ "$REVIEW_RC" -ne 0 ] && [ "$REVIEW_RC" -ne 3 ] && [ "$REVIEW_RC" -ne 4 ]; then
+            echo "AI review aborted with exit code $REVIEW_RC" >&2
+            exit "$REVIEW_RC"
+          fi
+          (cd trusted && python -m reviewer pr-publish \
+            --review "$REPORT_FILE" \
+            --repo "$REPOSITORY" \
+            --pr "$PR_NUMBER" \
+            --min-severity medium \
+            --max-inline 15 \
+            --publish)
+          rm -f "$REPORT_FILE"
+          exit "$REVIEW_RC"
