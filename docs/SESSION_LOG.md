@@ -1,0 +1,160 @@
+# Cross-agent session log (append-only)
+
+Append a short, factual checkpoint for every development/handoff session. Do not erase older results; correct them with a new dated note and source. For per-session required fields see [CHECKPOINT_PROTOCOL.md](CHECKPOINT_PROTOCOL.md).
+
+## 2026-11-21 — ChatGPT handoff foundation
+
+- Repository: `samjuniors/-ai-code-reviewer`; private. Base feature branch `feat/reviewer-agent-evidence`, head `be720885b327eea92145571d7f012a3a92b98152`; source code-tested ancestor `f5afe2e0e2423c5638db8f9eaf8831522a7d231b`.
+- Created docs-only branch `docs/portable-agent-handoff-20261121` for independent ChatGPT ↔ Claude Code ↔ Codex/Antigravity continuity; added root agent instructions, dated checkpoint, decisions, verification and protocol docs. Do not infer any runtime feature completion from documentation.
+- Live PR scan: draft PRs #2/#4/#5/#7/#9/#10/#11/#12; PR #10 latest head `900e64aca67e645b6322fd8e8d046245a1c50f59` diverges from PR #12. No merge, release, license, visibility or owner-billing changes.
+- GitHub Actions previously blocked before runner assignment by account payments/spending limit (issue #1). Native Claude remains unverified after an unsuccessful API retry attempt. Owner decisions remain pending.
+- **Tests executed in this session:** NONE (GitHub docs-only change). Previous Python/Codex/packaging results are **historical** and recorded in [VERIFICATION.md](VERIFICATION.md).
+- **Next:** inspect and safely reconcile PR #10 extra commit against top stack, then run full local regression and preserve exact evidence. Do not blindly rebase or force push; keep PRs draft and repo private.
+
+## 2026-11-25 — parser integration, Ollama cleanup and runtime matrix
+
+- Resumed from PR #12 and created an isolated Windows checkout at the exact saved SHA. No pre-existing user worktree was overwritten.
+- Audited PR #10/#11/#12. PR #10's unique Unicode source-line delimiter fix (900e64a) was cherry-picked into PR #12 as f80782d; the PR #12 feature branch now contains that fix. No PR was merged to main.
+- Found Python 3.14 emitted an implicit HTTPError cleanup ResourceWarning in the Ollama redirect error path. Updated reviewer/ollama.py to close HTTPError response bodies and extended the regression test to assert closure. Redirects remain denied.
+- Pushed code commits to PR #12: f80782d04d2dac9dbdf9389dbbcfdc236acfefd3 and 70b25f3f9c19e4473364db182fc816efe3b69b7f.
+- Full Windows suites at 70b25f3: Python 3.11.15 — 147 run / 146 pass / 1 skip / 0 fail; Python 3.12.10 — 147 / 146 / 1 / 0; Python 3.14.5 — 147 / 146 / 1 / 0, with -W error::ResourceWarning. Ten pinned fixture metadata records validated on all three runtimes. The skip is the Windows symlink privilege limitation.
+- tools/release_preflight.py returned exit 3 / BLOCKED because the development version is not publishable and no license has been selected. This is expected; no release action was taken.
+- Latest hosted run #45553375817 for 70b25f3 failed before runner assignment (runner_id=0, zero steps). Earlier run #44273955874 explicitly reported failed payment OR insufficient spending cap. Owner billing inspection remains required.
+- Native Claude and Antigravity acceptance, real-model accuracy, hosted CI, Linux/macOS, licensing and release remain open. No source upload, paid model call, billing change, merge or release was made.
+- Next: owner resolves the Actions billing/spending restriction and reruns CI; meanwhile continue isolated cross-host QA and product-quality review. Keep PRs draft and repository private.
+
+## 2026-11-25 — bounded Git output streaming
+
+- Continued the security review of the Git diff pipeline and found that its byte cap was checked only after Git had written all stdout to a temporary file. This could allow a very large diff to consume disk space before rejection.
+- Replaced unbounded subprocess.run-to-temp output with a streaming Popen reader. The reader checks each chunk before writing, terminates Git when the next chunk would exceed max_bytes, preserves stderr suppression, and keeps the 40-second process timeout.
+- Added a regression test proving that an oversized producer is killed and the temporary file never exceeds the configured cap; updated the stderr-suppression test for the streaming process.
+- Pushed commit 11227c9d79e8a15b0c407701724f37dba5a7640c to PR #12.
+- Full Windows suites at 11227c9: Python 3.11.15 — 148 run / 147 pass / 1 skip / 0 fail; Python 3.12.10 — 148 / 147 / 1 / 0; Python 3.14.5 — 148 / 147 / 1 / 0 with -W error::ResourceWarning. Ten pinned fixture metadata records validated on each runtime. The skip remains the Windows symlink privilege limitation.
+- Latest hosted run #45554562822 failed before runner assignment (runner_id=0, zero steps). The earlier #44273955874 billing/spending annotation remains the only explicit cause evidence; owner inspection is still required.
+- No merge, release, billing change, external source upload or paid model call was made.
+
+## 2026-11-25 — deterministic Ollama redirect tests
+
+- Exact-head verification exposed an intermittent Windows loopback 302 test failure. A trace showed a connection-aborted socket error before the redirect handler was invoked; the security behavior itself was not disproved.
+- Replaced the race-prone loopback 302 integration test with deterministic checks of the _NoRedirect handler and the proxyless opener configuration. Kept the separate loopback HTTP 200 transport test and the HTTPError response-close regression.
+- Pushed test-only commit f4de8ed0ae9148e15521d08d34b3d35809a22a25 to PR #12.
+- Full Windows suites at f4de8ed: Python 3.11.15 — 149 run / 148 pass / 1 skip / 0 fail; Python 3.12.10 — 149 / 148 / 1 / 0; Python 3.14.5 — 149 / 148 / 1 / 0 with -W error::ResourceWarning. Ten pinned fixture metadata records validated on all three runtimes.
+- Latest hosted run #45555633347 failed before runner assignment (runner_id=0, zero steps). Owner billing/spending inspection remains required; no test step executed.
+- No merge, release, billing change, external source upload or paid model call was made.
+
+## 2026-11-25 — provider-token static detection parity
+
+- Audited the static review and AI-input safety paths. Found that the AI packet gate rejected selected GitHub/OpenAI token formats, but the normal static review did not report them.
+- Added one shared `MORE_SECRETS` pattern in `reviewer/rules.py` and reused it from `reviewer/experiment.py`. SEC001 now flags GitHub fine-grained/legacy token shapes and OpenAI `sk-` keys on added lines, without echoing matched source text. The pattern set is intentionally limited and is not comprehensive secret scanning.
+- Added regression coverage for token detection, output non-disclosure, short-placeholder controls and packet blocking.
+- Pushed code commit `6191869af3a87c66e177cfba038c975cf732e052` to PR #12 (`feat/reviewer-agent-evidence`).
+- Full Windows suites at 6191869: Python 3.11.15 — 150 run / 149 pass / 1 skip / 0 fail; Python 3.12.10 — 150 / 149 / 1 / 0; Python 3.14.5 — 150 / 149 / 1 / 0. All three ran with `-W error::ResourceWarning`. The skip remains the Windows symlink privilege limitation.
+- Ten pinned fixture metadata records validated offline on Python 3.11.15, 3.12.10 and 3.14.5. These are metadata checks, not review-accuracy scores.
+- Latest hosted Actions run #45562116366 for 6191869 again failed before runner assignment (runner_id=0, empty runner name, zero steps). No hosted test step ran; owner billing/spending inspection remains required.
+- Updated the docs branch by merging the new PR #12 code head; PRs remain draft. No merge to main, release, billing change, external source upload or paid model call was made.
+- Next: continue the broader static-rule and host-authored finding evidence audit; native Claude Code and Antigravity acceptance and benchmark work remain open.
+
+## 2026-11-25 — MCP nested-JSON parse resilience
+
+- Audited the MCP stdio request parser and found that deeply nested JSON within the 32 KB frame limit can raise `RecursionError` on Python 3.11/3.12. The serve loop previously caught only `ValueError` and `UnicodeDecodeError`, so this malformed request could terminate the MCP process.
+- Added `RecursionError` to the fail-closed parse-error path. The regression sends a 20 KB nested JSON frame followed by a valid ping and verifies that the server returns a safe error/rejection for the first frame and still serves the ping.
+- Python 3.14's JSON decoder accepts the same nesting depth and the JSON-RPC layer rejects its top-level array as Invalid Request; the test accepts either safe rejection while requiring the next request to succeed.
+- Pushed code commit `de411eebe6b3bf62cdf5005297e001c9ab326916` to PR #12 (`feat/reviewer-agent-evidence`).
+- Full Windows suites at de411ee: Python 3.11.15 — 151 run / 150 pass / 1 skip / 0 fail; Python 3.12.10 — 151 / 150 / 1 / 0; Python 3.14.5 — 151 / 150 / 1 / 0. All three ran with `-W error::ResourceWarning`. The skip remains the Windows symlink privilege limitation.
+- Ten pinned fixture metadata records validated offline on Python 3.11.15, 3.12.10 and 3.14.5.
+- Latest hosted Actions run #45564520196 for de411ee failed before runner assignment (runner_id=0, empty runner name, zero steps). No hosted test step ran; owner billing/spending inspection remains required.
+- PR #12 and PR #13 remain draft. No merge to main, release, billing change, external source upload or paid model call was made.
+- Next: continue static-rule and host-authored evidence quality audit; native Claude Code and Antigravity acceptance, Linux/macOS validation and model benchmark remain open.
+
+## 2026-11-25 — file-based JSON recursion error handling
+
+- Continued the input-boundary audit after MCP stdio hardening. Found the same uncaught `RecursionError` possibility in three local JSON loaders: task-policy files, CI-triage files and saved review reports.
+- Added recursion-error handling to `load_policy`, `diagnose_ci_file` and the CLI review-file loader. The CLI now emits bounded error codes rather than a Python traceback for deeply nested input.
+- Added a regression that exercises all three CLI paths with a 20 KB nested JSON file; it verifies exit code 2 and no traceback.
+- Pushed code commit `3d26a08056890c79cdc6feb4c745cecb6071256d` to PR #12 (`feat/reviewer-agent-evidence`).
+- Full Windows suites at 3d26a08: Python 3.11.15 — 152 run / 151 pass / 1 skip / 0 fail; Python 3.12.10 — 152 / 151 / 1 / 0; Python 3.14.5 — 152 / 151 / 1 / 0. All three ran with `-W error::ResourceWarning`. The skip remains the Windows symlink privilege limitation.
+- Ten pinned fixture metadata records validated offline on Python 3.11.15, 3.12.10 and 3.14.5.
+- No new hosted Actions run is observed for 3d26a08 at this checkpoint. The latest observed run #45564520196 is for prior commit de411ee and failed before runner assignment (runner_id=0, empty runner name, zero steps).
+- PR #12 and PR #13 remain draft. No merge to main, release, billing change, external source upload or paid model call was made.
+- Next: continue broader static-rule and agent-evidence quality audit; hosted CI recovery and native Claude/Antigravity acceptance remain open.
+
+## 2026-11-25 — hosted CI recheck
+
+- GitHub Actions run #45565669782 was observed for current code head `3d26a08056890c79cdc6feb4c745cecb6071256d`.
+- Job metadata confirms `runner_id=0`, empty runner name, and zero executed steps. The workflow failed before runner assignment; it provides no hosted test result.
+- The earlier conclusion that no run was observed for 3d26a08 is superseded by this run. Current status is now confirmed: a run exists, but no hosted runner started.
+- Owner action remains to inspect GitHub Billing & plans, payment status and Actions spending cap, then rerun CI after the restriction is resolved. No billing settings were changed by the agent.
+
+## 2026-12-22 — Linux verification, SEC001 recheck parity and input sanitization
+
+- Checked out PR #12 (`feat/reviewer-agent-evidence`) at `3d26a08056890c79cdc6feb4c745cecb6071256d` on Linux (Python 3.12.16, Git 2.56.1).
+- Baseline Linux run at `3d26a08`: `152` run, **`152` passed, `0` skipped** (including `test_disallow_symlink_escape`, previously skipped on Windows), `0` failed with `-W error::ResourceWarning`; 10 pinned fixture metadata records validated offline; `tools/release_preflight.py` exited `3` (`BLOCKED` on `publishable_version` and `license_selected`); `integrations/git-hooks/pre-push.example` passed `sh -n` and disposable-repo hook checks (clean push, `PY002` block, new branch missing/with explicit base).
+- Audit findings fixed and committed as `fedb08ccbcc4edcc6ff56d3ac6a7c4d89b06a6f4` on PR #12:
+  1. `reviewer/fix_cycle.py`: added `MORE_SECRETS` to `MATCH_RULE["SEC001"]` for parity with `reviewer/rules.py` (previously `fix-recheck` reported `NOT_DETECTED_NEEDS_TESTS` even when a flagged GitHub/OpenAI token remained in the file). Added regression test `test_provider_token_remains_still_detected_on_recheck` covering `github_pat_`, `ghp_`, and `sk-`.
+  2. `reviewer/pr_checks.py`: aligned `_safe_markdown()` with `_workflow_sanitize()` to strip C1 controls (`127..159`) and Unicode line/paragraph separators (`U+2028`, `U+2029`). Extended `test_summary_suppresses_untrusted_links_images_and_terminal_controls`.
+  3. `reviewer/agent_review.py`, `reviewer/ollama.py`, `reviewer/experiment.py`: caught `RecursionError` on deeply nested JSON serialization/parsing and returned bounded errors (`AgentReviewError`, `OllamaError`, `ValueError`). Added depth-`10_000` regression tests in `test_agent_review.py`, `test_ollama.py`, and `test_experiment.py`.
+- Re-verification on Linux Python 3.12.16 at `fedb08c`: `python3 tools/validate_fixtures.py` passed (10 metadata records); `python3 -W error::ResourceWarning -m unittest discover -s tests` → **`156` run, `156` passed, `0` skipped, `0` failed** (`9.183s`).
+- Noted minor untouched follow-ups: `integrations/git-hooks/pre-push.example` invokes `python` directly (Linux hosts without a `python` symlink need a `python3` fallback), and `reviewer/worktree.py` decodes `--name-only -z` with `"replace"` vs `reviewer/gitdiff.py`'s `"surrogateescape"`.
+- Merged `fedb08c` into PR #13 (`docs/portable-agent-handoff-20261121`) via merge commit and updated handoff docs.
+- GitHub Actions run `#51103692696` for `fedb08c` completed `failure` before runner assignment (job `157805309841`, `runner_id=0`, empty runner name, 0 steps); prior run `#45565669782` (`3d26a08`) failed the same way. Owner billing/spending-limit resolution remains required.
+- PRs remain draft; no merge to `main`, force-push, release, license selection, billing change, external source upload or paid model call was made.
+- Next: owner resolves GitHub Actions billing/spending restriction and reruns CI, re-run Windows Python 3.11/3.12/3.14 matrix on `fedb08c`, and continue Claude Code/Antigravity MCP acceptance and benchmark work.
+
+## 2026-12-27 — non-UTF-8 POSIX path safety, pre-push `python3` fallback, MCP & hook QA
+
+- Re-checked live GitHub state: no external commits or billing resolution since 2026-12-22 (`fedb08c` run `#51103692696` and `4e918a5` run `#51104133405` both failed before runner assignment with `runner_id=0`, `0` steps).
+- Checked available tools in this Linux VM: `claude`, `codex`, `ollama`, and `setuptools` are not installed (so wheel build and native host runs were not attempted).
+- Reproduced a real Linux crash on committed non-UTF-8 POSIX filenames (`b"evil_\xff.py"`): `review --format json` and `review --format markdown` crashed with exit `1` (`UnicodeEncodeError: surrogates not allowed`), and `pr-check --emit-annotations` failed with exit `2`. Also confirmed `pr-review.yml.example` shallow fetch imports candidate commit objects cleanly.
+- Fixed and pushed commit `6edff2c9278eae95e8952bc39383819edbc9c079` to PR `#12` (`feat/reviewer-agent-evidence`):
+  1. `reviewer/pr_checks.py`: replaced lone surrogates (`0xD800..0xDFFF`) with `U+FFFD` in `_safe_markdown()` and `_workflow_sanitize()`.
+  2. `reviewer/cli.py`: added `_utf8_safe()` for `markdown()` output and switched all 6 CLI `json.dumps()` calls to `ensure_ascii=True` (RFC-safe, lossless `\udcXX` escapes, matching `mcp_server.py`).
+  3. `reviewer/worktree.py`: aligned `--name-only -z` and `ls-files --others -z` decoding with `reviewer/gitdiff.py` (`surrogateescape`) so distinct invalid-UTF-8 filenames do not collide.
+  4. `integrations/git-hooks/pre-push.example`: added `python` → `python3` fallback on POSIX.
+  5. Added/updated regression tests in `test_pr_checks.py`, `test_push_pr_cli.py`, `test_worktree.py`, and `test_push_pr_integrations.py`.
+- Verification on Linux Python 3.12.16 / Git 2.56.1 (identical tree as `6edff2c`):
+  - `sh -n integrations/git-hooks/pre-push.example`: PASS.
+  - `python3 tools/validate_fixtures.py`: OK (10 pinned metadata records).
+  - `python3 -W error::ResourceWarning -m unittest discover -s tests`: **`159` run, `159` passed, `0` skipped, `0` failed** (`10.703s`).
+  - Real `python3 -m reviewer.mcp_server` stdio smoke: `initialize`, `tools/list` (`8` tools), all `8` tools succeeded, and `..` + escaping symlink denied with `OUTSIDE_ALLOWED_ROOT`.
+  - Pre-push & PR-check QA matrix with `python3`-only `PATH` (no `python`): clean push, `PY002` block, multi-ref, non-FF block, deletion/no-op skips, `--no-verify` bypass, and non-UTF-8 + `U+2028` `pr-check` summary/annotations all passed.
+- **Hosted GitHub Actions is now GREEN on `6edff2c`:** run `#52114064516`, job `161143476620` (`metadata`), runner `1000046176` (`GitHub Actions 1000046176`), `2026-12-27T13:15:24Z`–`13:15:33Z`, all steps `success` (`actions/checkout@v4`, `actions/setup-python@v5`, `Validate fixture records`, `Unit tests`). Owner may review and close Issue `#1` (not auto-closed here).
+- Merged `6edff2c` into PR `#13` (`docs/portable-agent-handoff-20261121`). PRs remain draft; no merge to `main`, force-push, billing/license/visibility change, or external model call was made.
+- Next: confirm PR `#13` CI run and review closing Issue `#1`; re-run Windows Python 3.11/3.12/3.14 matrix + wheel build on `6edff2c`; run native Claude/Antigravity MCP acceptance; SHA-pin third-party actions in `pr-review.yml.example` before real-repo testing.
+
+## 2026-12-27 — SHA-pin `pr-review.yml.example` and verify PR `#13` green CI
+
+- Confirmed PR `#13` (`05c0c08`) hosted GitHub Actions run `#52114292224` also passed (`completed/success`).
+- Looked up real commit SHAs via `gh api`: `actions/checkout` `v4` (`v4.4.0`) → `11d5960a326750d5838078e36cf38b85af677262`; `actions/setup-python` `v5` (`v5.6.0`) → `a26af69be951a213d495a4c3e4e4022e16d87065`.
+- Updated `integrations/github/pr-review.yml.example` to pin all three `uses:` entries to those full 40-char commit SHAs with version comments, and added `test_pr_workflow_pins_actions_to_full_commit_sha` in `tests/test_push_pr_integrations.py`. Left `.github/workflows/validate.yml` untouched for minimal scope.
+- Verified on Linux Python 3.12.16: `python3 tools/validate_fixtures.py` passed (`10` records); `python3 -W error::ResourceWarning -m unittest discover -s tests` → **`160` run, `160` passed, `0` skipped, `0` failed** (`8.644s`).
+- Pushed `2044e356ceb73ac6884ac732b2742ade61bcf339` to PR `#12` (`feat/reviewer-agent-evidence`); hosted run `#52117395322` queued right after push. Merged `2044e35` into PR `#13`.
+- Next: review closing Issue `#1`, check run `#52117395322`, re-run Windows matrix + wheel build on `2044e35`, test `pr-review.yml.example` on a disposable GitHub repo, and continue native host / benchmark QA.
+
+## 2026-12-28 — close Issue `#1` and SHA-pin `.github/workflows/validate.yml`
+
+- Confirmed four consecutive green hosted GitHub Actions runs (each with a real runner and 8 passing steps): `#52114064516` (`6edff2c`, runner `1000046176`), `#52114292224` (`05c0c08`, runner `1000046177`), `#52117395322` (`2044e35`, runner `1000046178`), and `#52117498604` (`7b91b06`, runner `1000046179`).
+- Commented with exact evidence and closed Issue `#1` as `completed` per owner authorization.
+- SHA-pinned `.github/workflows/validate.yml` to `actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0` and `actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0`, and extended `test_pr_workflow_pins_actions_to_full_commit_sha` to verify both workflows.
+- Verified on Linux Python 3.12.16: `python3 tools/validate_fixtures.py` passed (`10` records); `python3 -W error::ResourceWarning -m unittest discover -s tests` → **`160` run, `160` passed, `0` skipped, `0` failed** (`8.290s`).
+- Pushed `605db6fac626e291d6660748571449eeaed8e9c9` to PR `#12`; merged into PR `#13`. Hosted run `#52237411903` for `605db6f` (SHA-pinned `validate.yml`) **PASSED** (`completed/success`, job `161538821592`, runner `1000046603`, `8` steps).
+- Next: choose next delivery wrapper (plugin bundle, VS Code extension, or disposable-repo PR workflow test), re-run Windows matrix + wheel build on `605db6f`, and continue native host / benchmark QA.
+
+## 2026-12-29 — draft Claude Code plugin bundle & full PR/release audit
+
+- Audited all GitHub PRs, issues, tags, and releases: all 9 PRs (`#2`, `#4`, `#5`, `#7`, `#9`, `#10`, `#11`, `#12`, `#13`) remain **OPEN drafts** (0 merged, 0 closed, 0 tags/releases). Issue `#1` is CLOSED; Issues `#3`, `#6`, and `#8` remain OPEN. Hosted CI run `#52237598276` (`ccfd836`) also passed (6th consecutive green run).
+- Re-ran `python3 tools/release_preflight.py`: exit `3` / `BLOCKED` (`publishable_version=false`, `license_selected=false`). No version is ready for public release yet.
+- Built self-contained draft Claude Code plugin bundle at `integrations/claude/plugin/` following the official Claude Code plugin manifest specification:
+  - `.claude-plugin/plugin.json` (`name`: `ai-code-reviewer`, `version`: `0.1.0.dev0`, strict `userConfig.python_executable`, no fabricated `license`, no `CLAUDE.md` at plugin root).
+  - `.mcp.json` launching `${user_config.python_executable} -m reviewer.mcp_server` with `AICODE_REVIEW_ROOT=${CLAUDE_PROJECT_DIR}`.
+  - `skills/ai-code-review/SKILL.md` (synced with `skills/ai-code-review/SKILL.md`, using absolute repo doc link) and `README.md`.
+  - Updated `integrations/README.md` Section 3 with a pointer to the plugin bundle.
+  - Added `tests/test_claude_plugin.py` (4 tests covering manifest/userConfig schema, skill drift, and a real MCP stdio 8-tool launch test).
+- Verified on Linux Python 3.12.16: `python3 tools/validate_fixtures.py` passed (`10` records); `python3 -W error::ResourceWarning -m unittest discover -s tests` → **`164` run, `164` passed, `0` skipped, `0` failed** (`8.544s`).
+- Native `claude plugin validate` / `claude --plugin-dir` is **NOT RUN** (`claude` CLI not installed in this VM).
+- Pushed `83f94d64b4d4f00e32046ccd7e175dae47a1e88a` to PR `#12`; merged into PR `#13`. Run `#52520234284` queued right after push.
+- Next: validate and test the plugin inside a real Claude Code CLI session, confirm run `#52520234284` green, re-run Windows matrix + wheel build on `83f94d6`, and decide on merging the draft PR stack to `main` (and license/version decisions).
+
+
+
+
+

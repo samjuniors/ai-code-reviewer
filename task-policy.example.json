@@ -1,0 +1,11 @@
+{
+  "expected_paths": [
+    "src/*.py"
+  ],
+  "forbidden_paths": [
+    ".github/workflows/*"
+  ],
+  "acceptance_criteria": [
+    "Authentication checks must be enforced"
+  ]
+}

@@ -1,0 +1,8 @@
+# Example only — do NOT paste without editing absolute paths.
+# Add to ~/.codex/config.toml after a human-approved local installation.
+# The Python interpreter must have samjuniors-ai-code-reviewer installed.
+[mcp_servers.ai-code-reviewer]
+command = "/ABSOLUTE/PATH/TO/python"
+args = ["-m", "reviewer.mcp_server"]
+cwd = "/ABSOLUTE/PATH/TO/YOUR/PROJECT"
+env = { AICODE_REVIEW_ROOT = "/ABSOLUTE/PATH/TO/YOUR/PROJECT" }

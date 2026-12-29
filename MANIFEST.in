@@ -1,0 +1,12 @@
+include README.md
+include SECURITY.md
+include task-policy.example.json
+recursive-include docs *.md
+recursive-include integrations *.md *.example
+recursive-include skills *.md
+recursive-include benchmarks *.json *.md
+recursive-include tools *.py
+prune .github
+prune dist
+prune build
+global-exclude __pycache__ *.py[cod]

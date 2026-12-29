@@ -1,0 +1,385 @@
+{
+  "schema_version": 1,
+  "recorded_date": "2026-12-29",
+  "timezone": "Asia/Kolkata",
+  "repository": "samjuniors/-ai-code-reviewer",
+  "visibility": "private",
+  "project": "AI Code Reviewer",
+  "release_status": "PRIVATE_DEVELOPMENT_NOT_PRODUCTION_READY",
+  "checkpoint_kind": "development_progress_and_cross_agent_handoff",
+  "handoff_branch": "docs/portable-agent-handoff-20261121",
+  "source_base_branch": "feat/reviewer-agent-evidence",
+  "source_base_head_sha": "83f94d64b4d4f00e32046ccd7e175dae47a1e88a",
+  "code_tested_ancestor_sha": "83f94d64b4d4f00e32046ccd7e175dae47a1e88a",
+  "branch_heads_observed": {
+    "main": "db36d5ea188fa01ac8d192041bc6dc2d4bc95956",
+    "feat/reviewer-quoted-path-hardening": "900e64aca67e645b6322fd8e8d046245a1c50f59",
+    "feat/reviewer-public-beta-preflight": "01d08c142c38cfeb3d99b31fe3872d4676f56bad",
+    "feat/reviewer-agent-evidence": "83f94d64b4d4f00e32046ccd7e175dae47a1e88a"
+  },
+  "branch_divergence": "PR10 and PR12 retain distinct commit graphs. PR10's only missing Unicode source-line delimiter change was cherry-picked into PR12 as f80782d and is covered by the three-runtime test matrix; do not re-integrate it or force-reset either branch.",
+  "draft_prs": [
+    {
+      "number": 2,
+      "branch": "dev/v0.1.0-local-reviewer"
+    },
+    {
+      "number": 4,
+      "branch": "dev/v0.1.0-agent-interop"
+    },
+    {
+      "number": 5,
+      "branch": "dev/v0.2.0-repair-ci-recovery"
+    },
+    {
+      "number": 7,
+      "branch": "dev/v0.3.0-push-pr-gates"
+    },
+    {
+      "number": 9,
+      "branch": "feat/review-evidence"
+    },
+    {
+      "number": 10,
+      "branch": "feat/reviewer-quoted-path-hardening"
+    },
+    {
+      "number": 11,
+      "branch": "feat/reviewer-public-beta-preflight"
+    },
+    {
+      "number": 12,
+      "branch": "feat/reviewer-agent-evidence"
+    },
+    {
+      "number": 13,
+      "branch": "docs/portable-agent-handoff-20261121"
+    }
+  ],
+  "verified_historical": [
+    {
+      "subject": "python_unittest",
+      "sha": "f5afe2e0e2423c5638db8f9eaf8831522a7d231b",
+      "platform": "Windows Python 3.12",
+      "discovered": 144,
+      "passed": 143,
+      "skipped": 1,
+      "failed": 0,
+      "status": "HISTORICAL_PASS_WITH_SKIP"
+    },
+    {
+      "subject": "fixture_metadata",
+      "count": 10,
+      "status": "HISTORICAL_PASS_NOT_SCORED"
+    },
+    {
+      "subject": "native_codex_synthetic_mcp",
+      "host_version": "0.166.0",
+      "status": "HISTORICAL_PASS_NOT_SEMANTIC_ACCURACY"
+    },
+    {
+      "subject": "packaging_wheel_sdist",
+      "status": "HISTORICAL_PASS_UNPUBLISHED"
+    },
+    {
+      "subject": "python_unittest",
+      "sha": "3d26a08056890c79cdc6feb4c745cecb6071256d",
+      "platform": "Windows / Python 3.11.15",
+      "discovered": 152,
+      "passed": 151,
+      "skipped": 1,
+      "failed": 0,
+      "status": "HISTORICAL_PASS_WITH_ONE_SYMLINK_SKIP",
+      "warnings": "ResourceWarning treated as error"
+    },
+    {
+      "subject": "python_unittest",
+      "sha": "3d26a08056890c79cdc6feb4c745cecb6071256d",
+      "platform": "Windows / Python 3.12.10",
+      "discovered": 152,
+      "passed": 151,
+      "skipped": 1,
+      "failed": 0,
+      "status": "HISTORICAL_PASS_WITH_ONE_SYMLINK_SKIP",
+      "warnings": "ResourceWarning treated as error"
+    },
+    {
+      "subject": "python_unittest",
+      "sha": "3d26a08056890c79cdc6feb4c745cecb6071256d",
+      "platform": "Windows / Python 3.14.5",
+      "discovered": 152,
+      "passed": 151,
+      "skipped": 1,
+      "failed": 0,
+      "warnings": "ResourceWarning treated as error",
+      "status": "HISTORICAL_PASS_WITH_ONE_SYMLINK_SKIP"
+    },
+    {
+      "subject": "hosted_ci_pr13",
+      "sha": "05c0c0825ff8ac783b6fdfa81e289d4c4a94189a",
+      "run_id": 52114292224,
+      "status": "HOSTED_CI_GREEN"
+    },
+    {
+      "subject": "hosted_ci_pr13",
+      "sha": "ccfd836caebe47a4920ddf062fd8b4ebe307d9a9",
+      "run_id": 52237598276,
+      "status": "HOSTED_CI_GREEN"
+    }
+  ],
+  "blockers": [
+    {
+      "id": "actions_account",
+      "status": "CLOSED_ISSUE_1_VERIFIED_GREEN",
+      "note": "Issue #1 closed as completed citing 4 consecutive green runs (#52114064516, #52114292224, #52117395322, #52117498604); 5th run #52237411903 with SHA-pinned validate.yml also passed.",
+      "issue": 1,
+      "run_id": 52237411903,
+      "prior_evidence_run_id": 44273955874,
+      "prior_failed_run_id": 45565669782,
+      "job_id": 161538821592,
+      "runner_id": 1000046603
+    },
+    {
+      "id": "claude_native",
+      "status": "NOT_VERIFIED",
+      "note": "Claude Code 2.1.307 attempt on 2026-11-19 did not complete a reviewer MCP tool call."
+    },
+    {
+      "id": "antigravity_native",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "public_license",
+      "status": "BLOCKED_OWNER",
+      "note": "No distribution license/EULA selected; release preflight blocked."
+    },
+    {
+      "id": "publishable_version",
+      "status": "BLOCKED_OWNER",
+      "note": "Current project version remains 0.1.0.dev0; release version not selected."
+    },
+    {
+      "id": "semantics_benchmarks_security_release",
+      "status": "NOT_VERIFIED",
+      "note": "No scored real-model benchmark, macOS matrix, Windows re-run on fedb08c, independent security/privacy signoff or production PR integration. Linux Python 3.12.16 passed 156/156 (0 skips) on fedb08c."
+    }
+  ],
+  "tests_run_for_this_handoff_commit": [],
+  "next_tasks": [
+    {
+      "priority": "P1",
+      "task": "Run claude plugin validate ./integrations/claude/plugin and claude --plugin-dir ./integrations/claude/plugin in a real Claude Code CLI session on a disposable repo.",
+      "owner": "owner_then_agent",
+      "state": "OPEN"
+    },
+    {
+      "priority": "P1",
+      "task": "Re-run Windows Python 3.11/3.12/3.14 matrix and wheel/sdist build on 6edff2c (Linux Python 3.12.16 passed 159/159 with 0 skips; setuptools absent on VM).",
+      "owner": "incoming_agent",
+      "state": "OPEN"
+    },
+    {
+      "priority": "P1",
+      "task": "Run synthetic Claude Code and Antigravity MCP acceptance in isolated, permission-scoped disposable roots; do not upload private source or change persistent config without consent.",
+      "owner": "incoming_agent",
+      "state": "OPEN"
+    },
+    {
+      "priority": "P1",
+      "task": "Test integrations/github/pr-review.yml.example on a disposable GitHub repo (same-repo + fork PRs) and SHA-pin third-party actions before activation.",
+      "owner": "owner_and_agent",
+      "state": "NOT_STARTED"
+    },
+    {
+      "priority": "P1",
+      "task": "Design and execute consented, blinded same-snapshot model/CodeRabbit benchmark with clean controls, precision/recall, false positives, cost and latency.",
+      "owner": "owner_and_team",
+      "state": "NOT_STARTED"
+    },
+    {
+      "priority": "P1",
+      "task": "Complete macOS security/path matrix and independent security/privacy review.",
+      "owner": "owner_and_team",
+      "state": "NOT_STARTED"
+    },
+    {
+      "priority": "P2",
+      "task": "Owner selects license/distribution model and publishable version; complete release checklist only after all external gates pass.",
+      "owner": "owner",
+      "state": "BLOCKED_OWNER"
+    }
+  ],
+  "explicit_denials": [
+    "Do not merge draft PRs, force-push, tag, publish, change visibility or release.",
+    "Do not change billing, stored secrets, licenses or external service permissions.",
+    "Do not upload private source to external model providers or incur costs without owner consent.",
+    "Do not equate static/grounded findings with semantic correctness or PR approval."
+  ],
+  "worktree_status": "CLEAN_AFTER_CHECKPOINT_COMMIT; VERIFY_LIVE_BEFORE_RESUMING",
+  "checkpoint_owner": "agent_neutral",
+  "required_before_resuming": "Read AGENTS.md, CLAUDE.md and docs/HANDOFF.md; verify current PR refs, branch heads and local worktree; compare against this dated checkpoint.",
+  "verified_current": [
+    {
+      "subject": "python_unittest",
+      "sha": "83f94d64b4d4f00e32046ccd7e175dae47a1e88a",
+      "platform": "Linux / Python 3.12.16 (Git 2.56.1)",
+      "discovered": 164,
+      "passed": 164,
+      "skipped": 0,
+      "failed": 0,
+      "status": "PASS_NO_SKIPS_SYMLINK_PASSED",
+      "warnings": "ResourceWarning treated as error"
+    },
+    {
+      "subject": "fixture_metadata",
+      "sha": "83f94d64b4d4f00e32046ccd7e175dae47a1e88a",
+      "platform": "Linux / Python 3.12.16",
+      "count": 10,
+      "status": "PASS_METADATA_ONLY_NOT_ACCURACY"
+    },
+    {
+      "subject": "claude_plugin_bundle_offline_and_stdio",
+      "sha": "83f94d64b4d4f00e32046ccd7e175dae47a1e88a",
+      "test": "tests/test_claude_plugin.py",
+      "status": "PASS_OFFLINE_AND_STDIO_NATIVE_NOT_RUN"
+    },
+    {
+      "subject": "workflow_sha_pin_both",
+      "sha": "605db6fac626e291d6660748571449eeaed8e9c9",
+      "test": "test_pr_workflow_pins_actions_to_full_commit_sha",
+      "status": "PASS_BOTH_PR_EXAMPLE_AND_VALIDATE_YML_PINNED"
+    },
+    {
+      "subject": "non_utf8_paths_and_py3_hook_fallback",
+      "sha": "6edff2c9278eae95e8952bc39383819edbc9c079",
+      "tests": [
+        "test_lone_surrogates_encode_safely_as_utf8",
+        "test_non_utf8_filename_does_not_crash_cli_or_pr_check",
+        "test_staged_non_utf8_filename_preserves_distinct_paths",
+        "test_hook_requires_owner_install"
+      ],
+      "status": "PASS_UTF8_SAFE_OUTPUT_AND_PY3_FALLBACK"
+    },
+    {
+      "subject": "mcp_8_tool_stdio_smoke",
+      "sha": "6edff2c9278eae95e8952bc39383819edbc9c079",
+      "platform": "Linux / Python 3.12.16",
+      "tools_count": 8,
+      "status": "PASS_ALL_8_TOOLS_AND_SYMLINK_PARENT_DENIALS"
+    },
+    {
+      "subject": "pre_push_and_pr_check_qa_matrix",
+      "sha": "6edff2c9278eae95e8952bc39383819edbc9c079",
+      "platform": "Linux / sh + python3-only PATH + Git 2.56.1",
+      "status": "PASS_CLEAN_BLOCK_MULTIREF_NONFF_DELETE_BYPASS_AND_MALICIOUS_PATH"
+    },
+    {
+      "subject": "sec001_recheck_parity",
+      "sha": "fedb08ccbcc4edcc6ff56d3ac6a7c4d89b06a6f4",
+      "test": "test_provider_token_remains_still_detected_on_recheck",
+      "status": "PASS_MORE_SECRETS_FLAGGED_ON_RECHECK_WITHOUT_ECHO"
+    },
+    {
+      "subject": "markdown_control_sanitization",
+      "sha": "fedb08ccbcc4edcc6ff56d3ac6a7c4d89b06a6f4",
+      "test": "test_summary_suppresses_untrusted_links_images_and_terminal_controls",
+      "status": "PASS_C1_AND_UNICODE_SEPARATORS_STRIPPED"
+    },
+    {
+      "subject": "deep_json_recursion_agent_ollama_experiment",
+      "sha": "fedb08ccbcc4edcc6ff56d3ac6a7c4d89b06a6f4",
+      "tests": [
+        "test_deeply_nested_findings_record_is_rejected_safely",
+        "test_deeply_nested_http_response_is_sanitized",
+        "test_deeply_nested_model_json_is_sanitized"
+      ],
+      "status": "PASS_BOUNDED_ERRORS_NO_TRACEBACK"
+    },
+    {
+      "subject": "ollama_http_error_cleanup",
+      "sha": "f4de8ed0ae9148e15521d08d34b3d35809a22a25",
+      "test": "test_http_error_redirect_is_still_denied_and_closed",
+      "status": "PASS_REDIRECT_DENIED_RESPONSE_CLOSED"
+    },
+    {
+      "subject": "release_preflight",
+      "sha": "f4de8ed0ae9148e15521d08d34b3d35809a22a25",
+      "exit_code": 3,
+      "status": "BLOCKED_DEV_VERSION_AND_LICENSE"
+    },
+    {
+      "subject": "git_output_stream_limit",
+      "sha": "f4de8ed0ae9148e15521d08d34b3d35809a22a25",
+      "test": "test_git_output_limit_kills_producer_before_spooling_over_cap",
+      "status": "PASS_PRODUCER_TERMINATED_TEMP_FILE_WITHIN_CAP"
+    },
+    {
+      "subject": "ollama_redirect_test_stability",
+      "sha": "f4de8ed0ae9148e15521d08d34b3d35809a22a25",
+      "tests": [
+        "test_redirect_handler_rejects_remote_destination",
+        "test_post_local_uses_proxyless_no_redirect_opener"
+      ],
+      "status": "PASS_DETERMINISTIC_NO_REDIRECT_HANDLER_AND_OPENER"
+    },
+    {
+      "subject": "static_provider_token_detection",
+      "sha": "6191869af3a87c66e177cfba038c975cf732e052",
+      "tests": [
+        "test_known_provider_tokens_are_flagged_without_echoing_values",
+        "test_known_input_secret_blocks_packet_creation"
+      ],
+      "status": "PASS_SELECTED_GITHUB_OPENAI_PATTERNS_FLAGGED_AND_SOURCE_WITHHELD"
+    },
+    {
+      "subject": "mcp_nested_json_resilience",
+      "sha": "de411eebe6b3bf62cdf5005297e001c9ab326916",
+      "test": "test_stdio_rejects_deeply_nested_json_and_keeps_serving",
+      "status": "PASS_SAFE_REJECTION_AND_NEXT_REQUEST_SERVICED"
+    },
+    {
+      "subject": "deep_json_file_inputs",
+      "sha": "3d26a08056890c79cdc6feb4c745cecb6071256d",
+      "test": "test_deeply_nested_json_files_are_sanitized",
+      "status": "PASS_POLICY_CI_AND_REVIEW_FILE_ERRORS_SANITIZED"
+    }
+  ],
+  "tests_run_for_code_commit": [
+    {
+      "subject": "python_unittest",
+      "sha": "83f94d64b4d4f00e32046ccd7e175dae47a1e88a",
+      "platform": "Linux / Python 3.12.16 (Git 2.56.1)",
+      "discovered": 164,
+      "passed": 164,
+      "skipped": 0,
+      "failed": 0,
+      "status": "PASS_NO_SKIPS_SYMLINK_PASSED",
+      "warnings": "ResourceWarning treated as error"
+    },
+    {
+      "subject": "fixture_metadata",
+      "sha": "83f94d64b4d4f00e32046ccd7e175dae47a1e88a",
+      "platform": "Linux / Python 3.12.16",
+      "count": 10,
+      "status": "PASS_METADATA_ONLY_NOT_ACCURACY"
+    },
+    {
+      "subject": "claude_plugin_bundle_offline_and_stdio",
+      "sha": "83f94d64b4d4f00e32046ccd7e175dae47a1e88a",
+      "test": "tests/test_claude_plugin.py",
+      "status": "PASS_OFFLINE_AND_STDIO_NATIVE_NOT_RUN"
+    }
+  ],
+  "latest_ci_run": {
+    "run_id": 52237411903,
+    "job_id": 161538821592,
+    "commit": "605db6fac626e291d6660748571449eeaed8e9c9",
+    "conclusion": "success",
+    "runner_id": 1000046603,
+    "runner_name": "GitHub Actions 1000046603",
+    "steps": 8,
+    "current_head": "605db6fac626e291d6660748571449eeaed8e9c9",
+    "current_head_ci_status": "HOSTED_CI_GREEN_PINNED_WORKFLOW",
+    "url": "https://github.com/samjuniors/ai-code-reviewer/actions/runs/52237411903"
+  }
+}
