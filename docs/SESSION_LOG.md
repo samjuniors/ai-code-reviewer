@@ -139,6 +139,22 @@ Append a short, factual checkpoint for every development/handoff session. Do not
 - Pushed `605db6fac626e291d6660748571449eeaed8e9c9` to PR `#12`; merged into PR `#13`. Hosted run `#52237411903` for `605db6f` (SHA-pinned `validate.yml`) **PASSED** (`completed/success`, job `161538821592`, runner `1000046603`, `8` steps).
 - Next: choose next delivery wrapper (plugin bundle, VS Code extension, or disposable-repo PR workflow test), re-run Windows matrix + wheel build on `605db6f`, and continue native host / benchmark QA.
 
+## 2026-12-29 — draft Claude Code plugin bundle & full PR/release audit
+
+- Audited all GitHub PRs, issues, tags, and releases: all 9 PRs (`#2`, `#4`, `#5`, `#7`, `#9`, `#10`, `#11`, `#12`, `#13`) remain **OPEN drafts** (0 merged, 0 closed, 0 tags/releases). Issue `#1` is CLOSED; Issues `#3`, `#6`, and `#8` remain OPEN. Hosted CI run `#52237598276` (`ccfd836`) also passed (6th consecutive green run).
+- Re-ran `python3 tools/release_preflight.py`: exit `3` / `BLOCKED` (`publishable_version=false`, `license_selected=false`). No version is ready for public release yet.
+- Built self-contained draft Claude Code plugin bundle at `integrations/claude/plugin/` following the official Claude Code plugin manifest specification:
+  - `.claude-plugin/plugin.json` (`name`: `ai-code-reviewer`, `version`: `0.1.0.dev0`, strict `userConfig.python_executable`, no fabricated `license`, no `CLAUDE.md` at plugin root).
+  - `.mcp.json` launching `${user_config.python_executable} -m reviewer.mcp_server` with `AICODE_REVIEW_ROOT=${CLAUDE_PROJECT_DIR}`.
+  - `skills/ai-code-review/SKILL.md` (synced with `skills/ai-code-review/SKILL.md`, using absolute repo doc link) and `README.md`.
+  - Updated `integrations/README.md` Section 3 with a pointer to the plugin bundle.
+  - Added `tests/test_claude_plugin.py` (4 tests covering manifest/userConfig schema, skill drift, and a real MCP stdio 8-tool launch test).
+- Verified on Linux Python 3.12.16: `python3 tools/validate_fixtures.py` passed (`10` records); `python3 -W error::ResourceWarning -m unittest discover -s tests` → **`164` run, `164` passed, `0` skipped, `0` failed** (`8.544s`).
+- Native `claude plugin validate` / `claude --plugin-dir` is **NOT RUN** (`claude` CLI not installed in this VM).
+- Pushed `83f94d64b4d4f00e32046ccd7e175dae47a1e88a` to PR `#12`; merged into PR `#13`. Run `#52520234284` queued right after push.
+- Next: validate and test the plugin inside a real Claude Code CLI session, confirm run `#52520234284` green, re-run Windows matrix + wheel build on `83f94d6`, and decide on merging the draft PR stack to `main` (and license/version decisions).
+
+
 
 
 

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "recorded_date": "2026-12-28",
+  "recorded_date": "2026-12-29",
   "timezone": "Asia/Kolkata",
   "repository": "samjuniors/-ai-code-reviewer",
   "visibility": "private",
@@ -9,13 +9,13 @@
   "checkpoint_kind": "development_progress_and_cross_agent_handoff",
   "handoff_branch": "docs/portable-agent-handoff-20261121",
   "source_base_branch": "feat/reviewer-agent-evidence",
-  "source_base_head_sha": "605db6fac626e291d6660748571449eeaed8e9c9",
-  "code_tested_ancestor_sha": "605db6fac626e291d6660748571449eeaed8e9c9",
+  "source_base_head_sha": "83f94d64b4d4f00e32046ccd7e175dae47a1e88a",
+  "code_tested_ancestor_sha": "83f94d64b4d4f00e32046ccd7e175dae47a1e88a",
   "branch_heads_observed": {
     "main": "db36d5ea188fa01ac8d192041bc6dc2d4bc95956",
     "feat/reviewer-quoted-path-hardening": "900e64aca67e645b6322fd8e8d046245a1c50f59",
     "feat/reviewer-public-beta-preflight": "01d08c142c38cfeb3d99b31fe3872d4676f56bad",
-    "feat/reviewer-agent-evidence": "605db6fac626e291d6660748571449eeaed8e9c9"
+    "feat/reviewer-agent-evidence": "83f94d64b4d4f00e32046ccd7e175dae47a1e88a"
   },
   "branch_divergence": "PR10 and PR12 retain distinct commit graphs. PR10's only missing Unicode source-line delimiter change was cherry-picked into PR12 as f80782d and is covered by the three-runtime test matrix; do not re-integrate it or force-reset either branch.",
   "draft_prs": [
@@ -119,6 +119,12 @@
       "sha": "05c0c0825ff8ac783b6fdfa81e289d4c4a94189a",
       "run_id": 52114292224,
       "status": "HOSTED_CI_GREEN"
+    },
+    {
+      "subject": "hosted_ci_pr13",
+      "sha": "ccfd836caebe47a4920ddf062fd8b4ebe307d9a9",
+      "run_id": 52237598276,
+      "status": "HOSTED_CI_GREEN"
     }
   ],
   "blockers": [
@@ -162,7 +168,7 @@
   "next_tasks": [
     {
       "priority": "P1",
-      "task": "Choose and build next delivery wrapper (Claude/Codex plugin bundle, VS Code extension, or disposable-repo PR workflow test).",
+      "task": "Run claude plugin validate ./integrations/claude/plugin and claude --plugin-dir ./integrations/claude/plugin in a real Claude Code CLI session on a disposable repo.",
       "owner": "owner_then_agent",
       "state": "OPEN"
     },
@@ -215,10 +221,10 @@
   "verified_current": [
     {
       "subject": "python_unittest",
-      "sha": "605db6fac626e291d6660748571449eeaed8e9c9",
+      "sha": "83f94d64b4d4f00e32046ccd7e175dae47a1e88a",
       "platform": "Linux / Python 3.12.16 (Git 2.56.1)",
-      "discovered": 160,
-      "passed": 160,
+      "discovered": 164,
+      "passed": 164,
       "skipped": 0,
       "failed": 0,
       "status": "PASS_NO_SKIPS_SYMLINK_PASSED",
@@ -226,10 +232,16 @@
     },
     {
       "subject": "fixture_metadata",
-      "sha": "605db6fac626e291d6660748571449eeaed8e9c9",
+      "sha": "83f94d64b4d4f00e32046ccd7e175dae47a1e88a",
       "platform": "Linux / Python 3.12.16",
       "count": 10,
       "status": "PASS_METADATA_ONLY_NOT_ACCURACY"
+    },
+    {
+      "subject": "claude_plugin_bundle_offline_and_stdio",
+      "sha": "83f94d64b4d4f00e32046ccd7e175dae47a1e88a",
+      "test": "tests/test_claude_plugin.py",
+      "status": "PASS_OFFLINE_AND_STDIO_NATIVE_NOT_RUN"
     },
     {
       "subject": "workflow_sha_pin_both",
@@ -335,10 +347,10 @@
   "tests_run_for_code_commit": [
     {
       "subject": "python_unittest",
-      "sha": "605db6fac626e291d6660748571449eeaed8e9c9",
+      "sha": "83f94d64b4d4f00e32046ccd7e175dae47a1e88a",
       "platform": "Linux / Python 3.12.16 (Git 2.56.1)",
-      "discovered": 160,
-      "passed": 160,
+      "discovered": 164,
+      "passed": 164,
       "skipped": 0,
       "failed": 0,
       "status": "PASS_NO_SKIPS_SYMLINK_PASSED",
@@ -346,16 +358,16 @@
     },
     {
       "subject": "fixture_metadata",
-      "sha": "605db6fac626e291d6660748571449eeaed8e9c9",
+      "sha": "83f94d64b4d4f00e32046ccd7e175dae47a1e88a",
       "platform": "Linux / Python 3.12.16",
       "count": 10,
       "status": "PASS_METADATA_ONLY_NOT_ACCURACY"
     },
     {
-      "subject": "workflow_sha_pin_both",
-      "sha": "605db6fac626e291d6660748571449eeaed8e9c9",
-      "test": "test_pr_workflow_pins_actions_to_full_commit_sha",
-      "status": "PASS_BOTH_PR_EXAMPLE_AND_VALIDATE_YML_PINNED"
+      "subject": "claude_plugin_bundle_offline_and_stdio",
+      "sha": "83f94d64b4d4f00e32046ccd7e175dae47a1e88a",
+      "test": "tests/test_claude_plugin.py",
+      "status": "PASS_OFFLINE_AND_STDIO_NATIVE_NOT_RUN"
     }
   ],
   "latest_ci_run": {

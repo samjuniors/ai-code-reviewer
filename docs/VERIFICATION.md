@@ -1,10 +1,12 @@
 # Verification and evidence index
 
-**Checkpoint: 2026-12-28.** Results are scoped to exact commits, platforms and runtimes. Local PASS is not hosted CI PASS.
+**Checkpoint: 2026-12-29.** Results are scoped to exact commits, platforms and runtimes. Local PASS is not hosted CI PASS.
 
 | Claim / gate | Evidence | Scope | Status |
 | --- | --- | --- | --- |
-| Full Linux suite — Python 3.12.16 (Git 2.56.1) | 160 tests: 160 passed, 0 skipped, 0 failed at code commit 605db6fac626e291d6660748571449eeaed8e9c9 | Disposable Git fixtures; `-W error::ResourceWarning`; symlink-boundary test passed | PASS |
+| Full Linux suite — Python 3.12.16 (Git 2.56.1) | 164 tests: 164 passed, 0 skipped, 0 failed at code commit 83f94d64b4d4f00e32046ccd7e175dae47a1e88a | Disposable Git fixtures; `-W error::ResourceWarning`; symlink-boundary test passed | PASS |
+| Draft Claude Code plugin bundle (offline + stdio) | Commit `83f94d6`; 4 tests in `tests/test_claude_plugin.py` | Manifest schema, no reserved name/fabricated license, strict `userConfig`, skill parity, and `.mcp.json` stdio 8-tool launch passed. Native `claude plugin validate` / interactive load NOT RUN (`claude` CLI absent) | PARTIAL PASS — NATIVE NOT RUN |
+| Prior Linux suite — Python 3.12.16 (Git 2.56.1) | 160 tests: 160 passed, 0 skipped, 0 failed at code commit 605db6fac626e291d6660748571449eeaed8e9c9 | Prior head; hosted CI run `#52237411903` passed; PR `#13` `ccfd836` run `#52237598276` passed | HISTORICAL PASS |
 | Workflow SHA pinning (both workflows) | Commits `2044e35` & `605db6f`; `test_pr_workflow_pins_actions_to_full_commit_sha`; run `#52237411903` (job `161538821592`, runner `1000046603`, `8` steps) | Both `integrations/github/pr-review.yml.example` and `.github/workflows/validate.yml` pin `actions/checkout` (`v4.4.0`) and `actions/setup-python` (`v5.6.0`) to 40-char commit SHAs; pinned `validate.yml` executed and passed | **PASS — HOSTED CI GREEN** |
 | Issue `#1` closed / 4 consecutive green hosted runs | `#52114064516` (`6edff2c`, runner `1000046176`), `#52114292224` (`05c0c08`, runner `1000046177`), `#52117395322` (`2044e35`, runner `1000046178`), `#52117498604` (`7b91b06`, runner `1000046179`) | Each ran 8 steps and passed; Issue `#1` closed as `completed` | CLOSED / GREEN |
 | Prior Linux suite — Python 3.12.16 (Git 2.56.1) | 160 tests: 160 passed, 0 skipped, 0 failed at code commit 2044e356ceb73ac6884ac732b2742ade61bcf339 | Prior head; hosted CI run `#52117395322` passed | HISTORICAL PASS |
