@@ -18,6 +18,7 @@ from .prepush import PushGuardError, check_push, MAX_INPUT_CHARS
 from .pr_checks import summarize, annotations, append_summary
 from .context_builder import build_review_context, read_diff_identity
 from .analyzers import AnalyzerError, format_analyzer_markdown, parse_analyzer_selection, run_analyzers
+from .github_pr import GitHubPRClient, GitHubPublishError, publish_pr_review
 from .providers import ProviderError, build_provider
 from .ai_reviewer import format_ai_review_markdown, run_ai_review
 
@@ -48,9 +49,9 @@ def markdown(report: dict[str, Any]) -> str:
     lines.extend(["## Limitations", *[f"- {c}" for c in report["caveats"]]])
     return "\n".join(lines)
 
-def _read_review_file(path: Path) -> dict[str, Any]:
+def _read_review_file(path: Path, max_bytes: int = 65_536) -> dict[str, Any]:
     try:
-        if not path.is_file() or path.stat().st_size > 65_536:
+        if not path.is_file() or path.stat().st_size > max_bytes:
             raise ValueError("INVALID_REVIEW_FILE")
         data = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, UnicodeError, ValueError, RecursionError) as exc:
@@ -167,8 +168,36 @@ def main(argv: list[str] | None = None) -> int:
     an.add_argument("--max-diff-bytes", type=int, default=80_000)
     an.add_argument("--format", choices=("markdown", "json"), default="markdown")
     an.add_argument("--fail-on", choices=("none", "high", "medium"), default="none")
+    pub = sub.add_parser("pr-publish", help="publish sticky PR summary + deduplicated inline comments (dry-run by default)")
+    pub.add_argument("--review", type=Path, required=True, help="JSON output from ai-review, analyze, or review")
+    pub.add_argument("--repo", required=True, help="GitHub repository in owner/name format")
+    pub.add_argument("--pr", type=int, required=True, help="pull request number")
+    pub.add_argument("--min-severity", choices=("high", "medium", "low"), default="medium")
+    pub.add_argument("--max-inline", type=int, default=15)
+    pub.add_argument("--token-env", default="GITHUB_TOKEN")
+    pub.add_argument("--api-base", default="https://api.github.com")
+    pub.add_argument("--timeout", type=int, default=30)
+    pub.add_argument("--publish", action="store_true", help="actually post/update comments on GitHub (otherwise dry-run)")
     args = parser.parse_args(argv)
     try:
+        if args.command == "pr-publish":
+            report_in = _read_review_file(args.review, max_bytes=256_000)
+            client = (
+                GitHubPRClient.from_env(args.token_env, api_base=args.api_base, timeout=args.timeout)
+                if args.publish
+                else None
+            )
+            result = publish_pr_review(
+                report_in,
+                args.repo,
+                args.pr,
+                client=client,
+                min_severity=args.min_severity,
+                max_inline=args.max_inline,
+                dry_run=not args.publish,
+            )
+            print(json.dumps(result, indent=2, ensure_ascii=True))
+            return 0
         if args.command == "analyze":
             selected = parse_analyzer_selection(args.analyzers)
             root, base_sha, head_sha, diff_sha256, paths, added_positions = read_diff_identity(
@@ -321,7 +350,7 @@ def main(argv: list[str] | None = None) -> int:
         code = str(exc) if isinstance(exc, (FixCycleError, ValueError)) else "FILE_READ_FAILED"
         print(f"review blocked: {code}", file=sys.stderr)
         return 2
-    except (GitReviewError, PolicyError, ExperimentBlocked, OllamaError, ProviderError, AnalyzerError) as exc:
+    except (GitReviewError, PolicyError, ExperimentBlocked, OllamaError, ProviderError, AnalyzerError, GitHubPublishError) as exc:
         print(f"review error: {exc}", file=sys.stderr)
         return 2
     print(json.dumps(report, indent=2, ensure_ascii=True)

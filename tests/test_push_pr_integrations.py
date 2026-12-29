@@ -45,6 +45,7 @@ class WorkflowManifestTests(unittest.TestCase):
         import re
         for rel, min_count in (
             ("integrations/github/pr-review.yml.example", 3),
+            ("integrations/github/pr-ai-review.yml.example", 3),
             (".github/workflows/validate.yml", 2),
         ):
             with self.subTest(workflow=rel):
@@ -53,6 +54,18 @@ class WorkflowManifestTests(unittest.TestCase):
                 self.assertGreaterEqual(len(uses_lines), min_count)
                 for ref in uses_lines:
                     self.assertRegex(ref, r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+@[0-9a-f]{40}$")
+
+    def test_ai_pr_workflow_blocks_forks_and_uses_safe_trigger(self):
+        s = (ROOT / "integrations/github/pr-ai-review.yml.example").read_text(encoding="utf-8")
+        self.assertIn("  pull_request:", s)
+        self.assertNotIn("pull_request_target:", s)
+        self.assertIn("if: github.event.pull_request.head.repo.full_name == github.repository", s)
+        self.assertEqual(s.count("persist-credentials: false"), 2)
+        self.assertIn("cd trusted && python -m reviewer ai-review", s)
+        self.assertIn("cd trusted && python -m reviewer pr-publish", s)
+        self.assertNotIn("cd candidate &&", s)
+        self.assertNotIn("APPROVE", s.replace("never APPROVE/REQUEST_CHANGES", ""))
+        self.assertNotIn("REQUEST_CHANGES", s.replace("never APPROVE/REQUEST_CHANGES", ""))
 
 
 if __name__ == "__main__":
