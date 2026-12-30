@@ -125,7 +125,8 @@ class HostAgentEvidenceTests(unittest.TestCase):
             cursor["x"] = child
             cursor = child
         record = dict(self.record, findings=[nested])
-        with self.assertRaisesRegex(AgentReviewError, "INVALID_AGENT_REVIEW_RECORD"):
+        # Older CPython raises RecursionError -> INVALID_AGENT_REVIEW_RECORD; 3.14.11+ serializes it -> AGENT_REVIEW_TOO_LARGE.
+        with self.assertRaisesRegex(AgentReviewError, r"^(INVALID_AGENT_REVIEW_RECORD|AGENT_REVIEW_TOO_LARGE)$"):
             self.validate(record)
 
     def test_criterion_omission_needs_real_explicit_reference(self):

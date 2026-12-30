@@ -226,7 +226,7 @@ Append a short, factual checkpoint for every development/handoff session. Do not
 - Ran `claude plugin validate ./integrations/claude/plugin --strict --json` (`2.1.357 (Claude Code)`): `success: true`, `errors: []`, `warnings: []` (directory checks note missing `LICENSE` and `icon`).
 - Re-running the Windows matrix on `main` (`319984c`) passed on Python 3.11.15 and 3.12.10 (`197` run, `4` expected Windows symlink/POSIX-path skips) and exposed `2` Python 3.14.5 failures (`test_deeply_nested_model_json_is_sanitized` and `test_deeply_nested_http_response_is_sanitized`) because Python 3.14 parses deeper JSON without `RecursionError`.
 - Created branch `fix/py314-compat-and-docs-sync` from `319984c`:
-  1. Updated `tests/test_experiment.py` and `tests/test_ollama.py` to verify safe rejection across Python 3.11, 3.12, and 3.14+.
+  1. Updated `tests/test_experiment.py`, `tests/test_ollama.py`, and `tests/test_agent_review.py` (caught by Linux Python 3.14.11 CI run `#52744380655` where `json.dumps` serialized 10k-deep nesting and tripped `AGENT_REVIEW_TOO_LARGE`) to verify safe rejection across Python 3.11, 3.12, and 3.14+.
   2. Expanded `.github/workflows/validate.yml` to run a Python `["3.11", "3.12", "3.14"]` matrix with `-W error::ResourceWarning`.
   3. Synced stale `README.md`, `CLAUDE.md`, `docs/HANDOFF.md`, `docs/HANDOFF_STATE.json`, and `docs/VERIFICATION.md` with the post-PR #14–#16 `main` state.
 - Verified across all 3 Windows runtimes (`-W error::ResourceWarning` + `tools/validate_fixtures.py`):
