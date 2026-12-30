@@ -21,6 +21,15 @@ from .analyzers import AnalyzerError, format_analyzer_markdown, parse_analyzer_s
 from .github_pr import GitHubPRClient, GitHubPublishError, publish_pr_review
 from .providers import ProviderError, build_provider
 from .ai_reviewer import format_ai_review_markdown, run_ai_review
+from .benchmark import (
+    BenchmarkError,
+    evaluate_benchmark,
+    format_scorecard_markdown,
+    init_result_skeletons,
+    load_json_bounded,
+    load_result_records,
+    run_static_controls,
+)
 
 def _utf8_safe(text: str) -> str:
     return "".join("\ufffd" if 0xD800 <= ord(ch) <= 0xDFFF else ch for ch in text)
@@ -178,8 +187,72 @@ def main(argv: list[str] | None = None) -> int:
     pub.add_argument("--api-base", default="https://api.github.com")
     pub.add_argument("--timeout", type=int, default=30)
     pub.add_argument("--publish", action="store_true", help="actually post/update comments on GitHub (otherwise dry-run)")
+    b_init = sub.add_parser("benchmark-init", help="generate NOT_RUN benchmark result templates (offline)")
+    b_init.add_argument("--cases", type=Path, default=Path("benchmarks/cases.json"))
+    b_init.add_argument("--controls", type=Path, default=Path("benchmarks/controls.json"))
+    b_init.add_argument("--include-controls", action="store_true")
+    b_init.add_argument("--reviewer", required=True)
+    b_init.add_argument("--configuration", default="default")
+    b_init.add_argument("--version", default="")
+    b_ctrl = sub.add_parser("benchmark-controls", help="run offline static checks on synthetic clean-change controls")
+    b_ctrl.add_argument("--controls", type=Path, default=Path("benchmarks/controls.json"))
+    b_ctrl.add_argument("--reviewer", default="ai-code-reviewer-static")
+    b_ctrl.add_argument("--analyzers", default="none")
+    b_ctrl.add_argument("--allow-repo-tools", action="store_true")
+    b_ctrl.add_argument("--format", choices=("json", "markdown"), default="json")
+    b_ctrl.add_argument("--fail-on-false-alarm", action="store_true")
+    b_score = sub.add_parser("benchmark-score", help="validate result records and compute offline benchmark scorecard")
+    b_score.add_argument("--results", type=Path, nargs="+", required=True)
+    b_score.add_argument("--cases", type=Path, help="optional cases.json to enforce pinned base/head SHAs")
+    b_score.add_argument("--references", type=Path, help="optional reference/adjudicated findings JSON")
+    b_score.add_argument("--line-tolerance", type=int, default=5)
+    b_score.add_argument("--format", choices=("markdown", "json"), default="markdown")
     args = parser.parse_args(argv)
     try:
+        if args.command == "benchmark-init":
+            cases_doc = load_json_bounded(args.cases)
+            controls_doc = load_json_bounded(args.controls) if args.include_controls else None
+            skeletons = init_result_skeletons(
+                cases_doc,
+                reviewer=args.reviewer,
+                configuration=args.configuration,
+                version=args.version,
+                controls_doc=controls_doc,
+            )
+            print(json.dumps(skeletons, indent=2, ensure_ascii=True))
+            return 0
+        if args.command == "benchmark-controls":
+            controls_doc = load_json_bounded(args.controls)
+            records = run_static_controls(
+                controls_doc,
+                reviewer=args.reviewer,
+                analyzers=args.analyzers,
+                allow_repo_tools=args.allow_repo_tools,
+            )
+            if args.format == "json":
+                print(json.dumps(records, indent=2, ensure_ascii=True))
+            else:
+                scorecard = evaluate_benchmark(records)
+                print(format_scorecard_markdown(scorecard))
+            has_false_alarms = any(bool(rec["findings"]) for rec in records)
+            return 3 if args.fail_on_false_alarm and has_false_alarms else 0
+        if args.command == "benchmark-score":
+            cases_by_id: dict[str, dict[str, Any]] | None = None
+            if args.cases is not None:
+                cases_doc = load_json_bounded(args.cases)
+                raw_cases = cases_doc.get("cases") if isinstance(cases_doc, dict) else None
+                if not isinstance(raw_cases, list):
+                    raise BenchmarkError("INVALID_CASES_DOC")
+                cases_by_id = {c["id"]: c for c in raw_cases if isinstance(c, dict) and isinstance(c.get("id"), str)}
+            records = load_result_records(args.results, cases_by_id=cases_by_id)
+            refs = load_json_bounded(args.references) if args.references is not None else None
+            scorecard = evaluate_benchmark(records, refs, line_tolerance=args.line_tolerance)
+            print(
+                json.dumps(scorecard, indent=2, ensure_ascii=True)
+                if args.format == "json"
+                else format_scorecard_markdown(scorecard)
+            )
+            return 0
         if args.command == "pr-publish":
             report_in = _read_review_file(args.review, max_bytes=256_000)
             client = (
@@ -350,7 +423,7 @@ def main(argv: list[str] | None = None) -> int:
         code = str(exc) if isinstance(exc, (FixCycleError, ValueError)) else "FILE_READ_FAILED"
         print(f"review blocked: {code}", file=sys.stderr)
         return 2
-    except (GitReviewError, PolicyError, ExperimentBlocked, OllamaError, ProviderError, AnalyzerError, GitHubPublishError) as exc:
+    except (GitReviewError, PolicyError, ExperimentBlocked, OllamaError, ProviderError, AnalyzerError, GitHubPublishError, BenchmarkError) as exc:
         print(f"review error: {exc}", file=sys.stderr)
         return 2
     print(json.dumps(report, indent=2, ensure_ascii=True)

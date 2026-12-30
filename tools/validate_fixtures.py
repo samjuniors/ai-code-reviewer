@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Offline validation of metadata-only PR fixtures; never fetches or runs external code."""
+"""Offline validation of metadata-only PR fixtures and clean controls; never fetches or runs external code."""
 from __future__ import annotations
 
 import json
@@ -7,10 +7,13 @@ import re
 from pathlib import Path
 from typing import Any
 
-DEFAULT_FILE = Path(__file__).resolve().parents[1] / "benchmarks" / "cases.json"
+BENCHMARKS_DIR = Path(__file__).resolve().parents[1] / "benchmarks"
+DEFAULT_FILE = BENCHMARKS_DIR / "cases.json"
+DEFAULT_CONTROLS_FILE = BENCHMARKS_DIR / "controls.json"
 SHA_PATTERN = re.compile(r"^[0-9a-f]{40}$")
 REPO_PATTERN = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
 ID_PATTERN = re.compile(r"^V[0-9]{2}$")
+CONTROL_ID_PATTERN = re.compile(r"^C[0-9]{2}$")
 
 
 def validate_cases(document: Any) -> list[str]:
@@ -69,6 +72,54 @@ def validate_cases(document: Any) -> list[str]:
     return errors
 
 
+def validate_controls(document: Any) -> list[str]:
+    """Validate synthetic clean-change negative controls offline."""
+    errors: list[str] = []
+    if not isinstance(document, dict):
+        return ["controls root must be an object"]
+    if document.get("schema_version") != "1.0":
+        errors.append("controls schema_version must equal 1.0")
+    controls = document.get("controls")
+    if not isinstance(controls, list) or not controls:
+        return errors + ["controls must be a non-empty array"]
+    seen_ids: set[str] = set()
+    for i, ctrl in enumerate(controls):
+        p = f"controls[{i}]"
+        if not isinstance(ctrl, dict):
+            errors.append(f"{p} must be an object")
+            continue
+        cid = ctrl.get("id")
+        if not isinstance(cid, str) or not CONTROL_ID_PATTERN.fullmatch(cid):
+            errors.append(f"{p}.id must match C##")
+        elif cid in seen_ids:
+            errors.append(f"{p}.id duplicate: {cid}")
+        else:
+            seen_ids.add(cid)
+        if not isinstance(ctrl.get("language"), str) or not ctrl["language"].strip():
+            errors.append(f"{p}.language is required")
+        if not isinstance(ctrl.get("scenario"), str) or not ctrl["scenario"].strip():
+            errors.append(f"{p}.scenario is required")
+        if ctrl.get("expected_findings") != []:
+            errors.append(f"{p}.expected_findings must be an empty array")
+        files = ctrl.get("files")
+        if not isinstance(files, dict) or not files:
+            errors.append(f"{p}.files must be a non-empty mapping")
+            continue
+        changed = False
+        for rel_path, spec in files.items():
+            if not isinstance(rel_path, str) or not rel_path or rel_path.startswith("/") or ".." in rel_path.split("/"):
+                errors.append(f"{p}.files invalid relative path")
+                continue
+            if not isinstance(spec, dict) or not isinstance(spec.get("base"), str) or not isinstance(spec.get("head"), str):
+                errors.append(f"{p}.files[{rel_path}] must contain string base and head")
+                continue
+            if spec["base"] != spec["head"]:
+                changed = True
+        if not changed:
+            errors.append(f"{p}.files must modify at least one file between base and head")
+    return errors
+
+
 def main() -> int:
     try:
         document = json.loads(DEFAULT_FILE.read_text(encoding="utf-8"))
@@ -76,11 +127,24 @@ def main() -> int:
         print(f"Fixture read failed: {exc}")
         return 1
     errors = validate_cases(document)
+    controls_count = 0
+    if DEFAULT_CONTROLS_FILE.is_file():
+        try:
+            controls_doc = json.loads(DEFAULT_CONTROLS_FILE.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as exc:
+            print(f"Controls read failed: {exc}")
+            return 1
+        errors.extend(validate_controls(controls_doc))
+        if isinstance(controls_doc, dict) and isinstance(controls_doc.get("controls"), list):
+            controls_count = len(controls_doc["controls"])
     if errors:
         for error in errors:
             print(f"ERROR: {error}")
         return 1
-    print(f"OK: {len(document['cases'])} pinned PR fixture records validated (offline).")
+    msg = f"OK: {len(document['cases'])} pinned PR fixture records"
+    if controls_count:
+        msg += f" and {controls_count} clean-change controls"
+    print(f"{msg} validated (offline).")
     return 0
 
 
