@@ -1,23 +1,23 @@
 {
   "schema_version": 1,
-  "recorded_date": "2026-12-29",
+  "recorded_date": "2026-12-30",
   "timezone": "Asia/Kolkata",
   "repository": "samjuniors/-ai-code-reviewer",
   "visibility": "private",
   "project": "AI Code Reviewer",
   "release_status": "PRIVATE_DEVELOPMENT_NOT_PRODUCTION_READY",
   "checkpoint_kind": "development_progress_and_cross_agent_handoff",
-  "handoff_branch": "main",
+  "handoff_branch": "fix/py314-compat-and-docs-sync",
   "source_base_branch": "main",
-  "source_base_head_sha": "08dbf5d71c46b91440e5b54efa5570d91dd63ad5",
-  "code_tested_ancestor_sha": "08dbf5d71c46b91440e5b54efa5570d91dd63ad5",
+  "source_base_head_sha": "319984c32d7f884d77f9fc5e248e8f4b7e852880",
+  "code_tested_ancestor_sha": "319984c32d7f884d77f9fc5e248e8f4b7e852880",
   "branch_heads_observed": {
-    "main": "08dbf5d71c46b91440e5b54efa5570d91dd63ad5",
+    "main": "319984c32d7f884d77f9fc5e248e8f4b7e852880",
     "feat/phase1-ai-review-core": "c60eab929d51e1157329aed2265ff1a938f621da",
     "feat/phase2-static-analyzers": "19dba260b9fac1f004d8f07d8a25e5d7c598c25a",
     "feat/phase3-github-pr-publisher": "1052a653ba8f9a114edf41b4ec892d368e0979c2"
   },
-  "branch_divergence": "PRs #14 (30ed2b3), #15 (e566f2e), and #16 (08dbf5d) all merged cleanly into main; 0 open PRs.",
+  "branch_divergence": "PRs #14 (30ed2b3), #15 (e566f2e), and #16 (08dbf5d) all merged into main; docs checkpoint 319984c on main; fix/py314-compat-and-docs-sync branched from 319984c.",
   "draft_prs": [],
   "verified_historical": [
     {
@@ -131,25 +131,25 @@
   "next_tasks": [
     {
       "priority": "P1",
-      "task": "Test integrations/claude/plugin/ (/ai-code-reviewer:review) in a real Claude Code CLI session on a disposable repo.",
+      "task": "Build Phase 4 offline ReviewBench evaluation harness and clean-change controls.",
+      "owner": "incoming_agent",
+      "state": "OPEN"
+    },
+    {
+      "priority": "P1",
+      "task": "Test integrations/claude/plugin/ (/ai-code-reviewer:review) in an interactive Claude Code CLI session (claude plugin validate --strict passed on 2.1.357; interactive session requires API spend consent).",
       "owner": "owner_then_agent",
       "state": "OPEN"
     },
     {
       "priority": "P1",
-      "task": "With explicit API consent/budget, run live ai-review (--provider anthropic or openai-compat) on the 10 ReviewBench PRs + clean controls and compare against CodeRabbit/Codex.",
+      "task": "With explicit API/write consent, run live ai-review, pr-publish --publish on a disposable repo, and live ReviewBench comparisons against CodeRabbit/Codex.",
       "owner": "owner_and_team",
       "state": "NOT_STARTED"
     },
     {
-      "priority": "P1",
-      "task": "Build Phase 2 (opt-in wrappers for already-installed static analyzers) and Phase 3 (GitHub Action sticky summary + deduplicated inline PR comments).",
-      "owner": "incoming_agent",
-      "state": "NOT_STARTED"
-    },
-    {
-      "priority": "P1",
-      "task": "Re-run Windows Python 3.11/3.12/3.14 matrix and wheel build on feat/phase1-ai-review-core.",
+      "priority": "P2",
+      "task": "Re-verify Windows wheel/sdist build in an isolated venv with setuptools/build installed.",
       "owner": "incoming_agent",
       "state": "OPEN"
     },
@@ -324,31 +324,65 @@
   "tests_run_for_code_commit": [
     {
       "subject": "python_unittest",
-      "branch": "main",
-      "sha": "08dbf5d71c46b91440e5b54efa5570d91dd63ad5",
-      "platform": "Linux / Python 3.12.16 (Git 2.56.1)",
+      "branch": "fix/py314-compat-and-docs-sync",
+      "base_sha": "319984c32d7f884d77f9fc5e248e8f4b7e852880",
+      "platform": "Windows / Python 3.11.15",
       "discovered": 197,
-      "passed": 197,
-      "skipped": 0,
+      "passed": 193,
+      "skipped": 4,
       "failed": 0,
-      "status": "PASS_NO_SKIPS_MAIN_MERGED",
+      "duration_seconds": 55.67,
+      "status": "PASS_WINDOWS_WITH_EXPECTED_SKIPS",
+      "warnings": "ResourceWarning treated as error"
+    },
+    {
+      "subject": "python_unittest",
+      "branch": "fix/py314-compat-and-docs-sync",
+      "base_sha": "319984c32d7f884d77f9fc5e248e8f4b7e852880",
+      "platform": "Windows / Python 3.12.10",
+      "discovered": 197,
+      "passed": 193,
+      "skipped": 4,
+      "failed": 0,
+      "duration_seconds": 57.5,
+      "status": "PASS_WINDOWS_WITH_EXPECTED_SKIPS",
+      "warnings": "ResourceWarning treated as error"
+    },
+    {
+      "subject": "python_unittest",
+      "branch": "fix/py314-compat-and-docs-sync",
+      "base_sha": "319984c32d7f884d77f9fc5e248e8f4b7e852880",
+      "platform": "Windows / Python 3.14.5",
+      "discovered": 197,
+      "passed": 193,
+      "skipped": 4,
+      "failed": 0,
+      "duration_seconds": 53.645,
+      "status": "PASS_WINDOWS_WITH_EXPECTED_SKIPS",
       "warnings": "ResourceWarning treated as error"
     },
     {
       "subject": "fixture_metadata",
-      "branch": "main",
-      "sha": "08dbf5d71c46b91440e5b54efa5570d91dd63ad5",
-      "platform": "Linux / Python 3.12.16",
+      "branch": "fix/py314-compat-and-docs-sync",
+      "base_sha": "319984c32d7f884d77f9fc5e248e8f4b7e852880",
+      "platform": "Windows / Python 3.11.15, 3.12.10, 3.14.5",
       "count": 10,
       "status": "PASS_METADATA_ONLY_NOT_ACCURACY"
+    },
+    {
+      "subject": "claude_plugin_validate_strict",
+      "branch": "fix/py314-compat-and-docs-sync",
+      "base_sha": "319984c32d7f884d77f9fc5e248e8f4b7e852880",
+      "host_version": "2.1.357 (Claude Code)",
+      "status": "PASS_MANIFEST_STRICT_INTERACTIVE_NOT_RUN"
     }
   ],
   "latest_ci_run": {
-    "run_id": 52577328210,
-    "commit": "08dbf5d71c46b91440e5b54efa5570d91dd63ad5",
+    "run_id": 52577588219,
+    "commit": "319984c32d7f884d77f9fc5e248e8f4b7e852880",
     "conclusion": "success",
-    "current_head": "08dbf5d71c46b91440e5b54efa5570d91dd63ad5",
+    "current_head": "319984c32d7f884d77f9fc5e248e8f4b7e852880",
     "current_head_ci_status": "HOSTED_CI_GREEN_MAIN",
-    "url": "https://github.com/samjuniors/ai-code-reviewer/actions/runs/52577328210"
+    "url": "https://github.com/samjuniors/ai-code-reviewer/actions/runs/52577588219"
   }
 }

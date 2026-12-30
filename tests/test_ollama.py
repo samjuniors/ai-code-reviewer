@@ -100,25 +100,44 @@ class LocalAdapterTests(unittest.TestCase):
             LocalOllamaBackend("gemma4", timeout=900)
 
     def test_deeply_nested_http_response_is_sanitized(self):
-        body = b'{"a":' + b"[" * 10_000 + b"0" + b"]" * 10_000 + b"}"
+        for body in (
+            b"[" * 10_000 + b"0" + b"]" * 10_000,
+            b'{"a":' + b"[" * 10_000 + b"0" + b"]" * 10_000 + b"}",
+        ):
+            class FakeResponse:
+                def __init__(self, payload_bytes):
+                    self._payload_bytes = payload_bytes
 
-        class FakeResponse:
-            def __enter__(self):
-                return self
+                def __enter__(self):
+                    return self
 
-            def __exit__(self, *args):
-                return False
+                def __exit__(self, *args):
+                    return False
 
-            def read(self, _limit):
-                return body
+                def read(self, _limit):
+                    return self._payload_bytes
 
-        class FakeOpener:
-            def open(self, request, timeout):
-                return FakeResponse()
+            class FakeOpener:
+                def __init__(self, payload_bytes):
+                    self._payload_bytes = payload_bytes
 
-        with patch("reviewer.ollama.urllib.request.build_opener", return_value=FakeOpener()):
-            with self.assertRaisesRegex(OllamaError, "malformed_provider_response"):
-                _post_local({"model": "gemma4", "prompt": "test"}, timeout=5)
+                def open(self, request, timeout):
+                    return FakeResponse(self._payload_bytes)
+
+            with patch("reviewer.ollama.urllib.request.build_opener", return_value=FakeOpener(body)):
+                if body.startswith(b"["):
+                    # Rejected by RecursionError (3.11/3.12) or non-dict shape check (3.14+).
+                    with self.assertRaisesRegex(OllamaError, "malformed_provider_response"):
+                        _post_local({"model": "gemma4", "prompt": "test"}, timeout=5)
+                else:
+                    # 3.14 parses the nested list inside the dict; complete() still rejects missing done=True.
+                    backend = LocalOllamaBackend("gemma4")
+                    session = backend.new_session("contextual")
+                    with self.assertRaisesRegex(
+                        OllamaError,
+                        r"^(malformed_provider_response|incomplete_provider_response)$",
+                    ):
+                        session.complete(system="Rule", prompt="Diff", max_output_chars=1000)
 
     def test_fresh_requests_have_no_old_messages(self):
         calls=[]

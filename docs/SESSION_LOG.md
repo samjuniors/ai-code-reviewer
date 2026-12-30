@@ -220,6 +220,22 @@ Append a short, factual checkpoint for every development/handoff session. Do not
 - `python3 tools/release_preflight.py` remains `BLOCKED` (exit `3`: `0.1.0.dev0`, no license selected).
 - Next: live smoke testing on a disposable repo (Issues `#3`, `#6`, `#8`), Phase 4 ReviewBench evaluation vs CodeRabbit/Codex, Windows matrix/wheel build, and owner license/version decision before any publish.
 
+## 2026-12-30 — Sync local `main`, fix Python 3.14 deep-JSON test compatibility, Windows 3-runtime matrix, and docs sync
+
+- Synced local `main` (`db36d5e` -> `319984c`) and pruned 9 deleted remote branches. Verified `0` open PRs on GitHub.
+- Ran `claude plugin validate ./integrations/claude/plugin --strict --json` (`2.1.357 (Claude Code)`): `success: true`, `errors: []`, `warnings: []` (directory checks note missing `LICENSE` and `icon`).
+- Re-running the Windows matrix on `main` (`319984c`) passed on Python 3.11.15 and 3.12.10 (`197` run, `4` expected Windows symlink/POSIX-path skips) and exposed `2` Python 3.14.5 failures (`test_deeply_nested_model_json_is_sanitized` and `test_deeply_nested_http_response_is_sanitized`) because Python 3.14 parses deeper JSON without `RecursionError`.
+- Created branch `fix/py314-compat-and-docs-sync` from `319984c`:
+  1. Updated `tests/test_experiment.py` and `tests/test_ollama.py` to verify safe rejection across Python 3.11, 3.12, and 3.14+.
+  2. Expanded `.github/workflows/validate.yml` to run a Python `["3.11", "3.12", "3.14"]` matrix with `-W error::ResourceWarning`.
+  3. Synced stale `README.md`, `CLAUDE.md`, `docs/HANDOFF.md`, `docs/HANDOFF_STATE.json`, and `docs/VERIFICATION.md` with the post-PR #14–#16 `main` state.
+- Verified across all 3 Windows runtimes (`-W error::ResourceWarning` + `tools/validate_fixtures.py`):
+  - Python 3.11.15: `197` run, `193` passed, `4` skipped, `0` failed (`55.670s`); `10/10` fixtures OK.
+  - Python 3.12.10: `197` run, `193` passed, `4` skipped, `0` failed (`57.500s`); `10/10` fixtures OK.
+  - Python 3.14.5: `197` run, `193` passed, `4` skipped, `0` failed (`53.645s`); `10/10` fixtures OK.
+- Not run: wheel/sdist build (`setuptools`/`build`/`wheel` absent), interactive `/ai-code-reviewer:review` session, live BYOK LLM calls, live `pr-publish --publish`.
+- Next: open draft PR for `fix/py314-compat-and-docs-sync`, then create `feat/phase4-reviewbench-harness` for the Phase 4 offline evaluation harness and clean-change controls.
+
 
 
 

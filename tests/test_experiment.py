@@ -217,8 +217,18 @@ class ExperimentTests(unittest.TestCase):
 
     def test_deeply_nested_model_json_is_sanitized(self):
         raw = "[" * 10_000 + "0" + "]" * 10_000
-        with self.assertRaisesRegex(ValueError, "invalid_model_response_json"):
+        # CPython 3.14 parses deeper JSON without RecursionError and rejects the non-dict shape.
+        with self.assertRaisesRegex(ValueError, r"^(invalid_model_response_json|invalid_model_response_shape)$"):
             _parse_response(raw, self.packet(), "contextual")
+
+        nested_finding = '{"findings":[' + "[" * 10_000 + "0" + "]" * 10_000 + "]}"
+        try:
+            kept, rejected = _parse_response(nested_finding, self.packet(), "contextual")
+        except ValueError as exc:
+            self.assertEqual(str(exc), "invalid_model_response_json")
+        else:
+            self.assertEqual(kept, [])
+            self.assertEqual(rejected, 1)
 
 
 if __name__ == "__main__":

@@ -1,6 +1,6 @@
 # Cross-agent development handoff — AI Code Reviewer
 
-**Checkpoint:** 2026-12-29 (UTC / Asia/Kolkata). **Repository:** samjuniors/-ai-code-reviewer (private; remote redirects to `samjuniors/ai-code-reviewer`). **Stage:** active pre-release development; **NOT production-ready**. Git commits and live PR metadata remain authoritative.
+**Checkpoint:** 2026-12-30 (UTC / Asia/Kolkata). **Repository:** samjuniors/-ai-code-reviewer (private; remote redirects to `samjuniors/ai-code-reviewer`). **Stage:** active pre-release development; **NOT production-ready**. Git commits and live PR metadata remain authoritative.
 
 ## Read first
 
@@ -9,10 +9,11 @@
 3. docs/VERIFICATION.md, docs/DECISIONS.md, docs/ROADMAP.md, docs/RELEASE_CHECKLIST.md, docs/PRIVACY.md and SECURITY.md.
 4. AGENT_REVIEW_EVIDENCE.md, REPAIR_AND_CI.md, ACTIONS_RUNNER_RECOVERY.md, ORBIT_HANDOFF.md and integrations/README.md.
 
-## Live branch and PR state (checked 2026-12-29)
+## Live branch and PR state (checked 2026-12-30)
 
-- **`main`**: `08dbf5d71c46b91440e5b54efa5570d91dd63ad5` (PRs `#14`, `#15`, and `#16` all **MERGED** into `main`; hosted CI run `#52577328210` **success**; local `197/197` tests passed in `11.543s`).
-- Open PRs: **none** (`0`). The 3 merged phase branches remain on GitHub/local pending owner cleanup approval.
+- **`main`**: `319984c32d7f884d77f9fc5e248e8f4b7e852880` (PRs `#14`, `#15`, and `#16` all **MERGED** into `main`; hosted CI run `#52577588219` **success**; Linux `197/197` tests passed in `11.543s`).
+- **Active draft branch (`fix/py314-compat-and-docs-sync`, branched from `319984c`):** fixes 2 Python 3.14 deep-JSON test failures (`test_experiment.py`, `test_ollama.py`), expands `.github/workflows/validate.yml` to a `3.11`/`3.12`/`3.14` matrix, syncs `README.md` and `CLAUDE.md`, and records Windows 3-runtime verification + `claude plugin validate --strict` (`2.1.357`).
+- The 3 merged phase branches remain on GitHub pending owner cleanup approval.
 - Repository remains private, unlicensed (`0.1.0.dev0`), and NOT production-ready. No public visibility change, tag, license selection, paid model call, or external source upload is authorized.
 
 ## Product state and boundaries
@@ -36,27 +37,29 @@
 
 | Runtime | Target | Full suite | Fixture validator | Notes |
 | --- | --- | --- | --- | --- |
-| Linux / Python 3.12.16 (Git 2.56.1) | `main` (`08dbf5d`, PRs `#14`–`#16` merged) | 197 run, 197 passed, 0 skipped, 0 failed | 10 pinned fixture metadata records passed | Full suite (`11.543s`, `-W error::ResourceWarning`); hosted CI run `#52577328210` **success** |
+| Windows / Python 3.11.15, 3.12.10, 3.14.5 | `fix/py314-compat-and-docs-sync` (base `319984c`) | 197 run, 193 passed, 4 skipped, 0 failed per runtime | 10 pinned fixture metadata records passed on all 3 | `-W error::ResourceWarning`; skips: 2 symlink permissions + 2 POSIX non-UTF-8 filenames (`55.670s`, `57.500s`, `53.645s`) |
+| Windows / Python 3.14.5 | `main` (`319984c`) | 197 run, 191 passed, 4 skipped, 2 failed | 10 passed | Exposed 2 deep-JSON test assumptions fixed in `fix/py314-compat-and-docs-sync` |
+| Linux / Python 3.12.16 (Git 2.56.1) | `main` (`08dbf5d`, PRs `#14`–`#16` merged) | 197 run, 197 passed, 0 skipped, 0 failed | 10 pinned fixture metadata records passed | Full suite (`11.543s`, `-W error::ResourceWarning`); hosted CI run `#52577328210` **success**; `319984c` CI `#52577588219` **success** |
 | Linux / Python 3.12.16 (Git 2.56.1) | `main` (`e566f2e`, PR `#15` merged) | Hosted CI only | Passed | Hosted CI run `#52577306236` **success** |
 | Linux / Python 3.12.16 (Git 2.56.1) | `main` (`30ed2b3`, PR `#14` merged) | Hosted CI only | Passed | Hosted CI run `#52577283082` **success** |
 | Linux / Python 3.12.16 (Git 2.56.1) | `main` (`7871ce2`, prior consolidation) | 164 run, 164 passed, 0 skipped, 0 failed | 10 pinned fixture metadata records passed | Hosted CI run `#52520947546` green |
 | Windows / Python 3.11/3.12/3.14 | `3d26a08` | 152 run, 151 passed, 1 skipped, 0 failed | 10 pinned fixture metadata records passed | Historical prior-head matrix; symlink skip on Windows |
 
-- Release preflight (`python3 tools/release_preflight.py`) remains intentionally BLOCKED (`exit 3`: `0.1.0.dev0`, no license selected).
+- Release preflight (`python tools/release_preflight.py`) remains intentionally BLOCKED (`exit 3`: `0.1.0.dev0`, no license selected).
+- `claude plugin validate ./integrations/claude/plugin --strict --json` (`2.1.357 (Claude Code)`): `success: true`, `errors: []`, `warnings: []` (directory checks note missing `LICENSE` and `icon`).
+- **Interactive Claude Code `/ai-code-reviewer:review` session:** **NOT RUN** (requires live Claude model/API session consent).
 - **Live GitHub PR comment publishing** (`pr-publish --publish` / `pr-ai-review.yml.example` on a disposable repo): **NOT RUN**.
 - **Live BYOK LLM calls** (`ai-review` against real Anthropic/OpenAI/Ollama APIs): **NOT RUN** (offline tests only).
-- **Native Claude Code CLI** (`claude plugin validate`, `claude --plugin-dir`, `/ai-code-reviewer:review`): **NOT RUN** (`claude` CLI absent on this VM).
+- **Windows wheel/sdist build** on `main`: **NOT RUN** (`setuptools`, `build`, and `wheel` are not installed in the local Windows Python environments).
 - Live `bandit`, `semgrep`, `gitleaks`, `tsc` binaries absent in VM (tested via fake runners).
-- Windows matrix / wheel build have not yet been re-run on `main` `08dbf5d`.
 - No Phase 4 ReviewBench CodeRabbit/Codex benchmark scores yet.
 
 ## Next safe work
 
-1. Test `integrations/claude/plugin/` in a real Claude Code CLI session (`claude plugin validate ./integrations/claude/plugin`, `claude --plugin-dir ./integrations/claude/plugin`, and `/ai-code-reviewer:review` on a disposable repo).
-2. With owner-approved API key/budget on a non-sensitive repo, test `ai-code-reviewer ai-review --plan` then live `ai-review --confirm-upload` (with and without `--analyzers auto`) and `pr-publish --publish` on a disposable PR (Issues `#3` / `#6` / `#8`).
-3. Run Phase 4: the 10 pinned ReviewBench cases + clean controls against CodeRabbit/Codex to measure real detection & false-positive rates.
-4. Re-run Windows Python 3.11/3.12/3.14 matrix + wheel/sdist build on `main`.
-5. Owner selects license and stable version (e.g. `0.1.0` or `0.1.0a1`) before any tag, release, or public visibility change; optionally delete the 3 merged phase branches.
+1. Build Phase 4 offline ReviewBench evaluation harness & clean-change controls (`feat/phase4-reviewbench-harness`).
+2. With explicit owner API/write consent on a disposable repo, run interactive `/ai-code-reviewer:review`, live `ai-review --confirm-upload` (with/without `--analyzers auto`), and `pr-publish --publish` (Issues `#3` / `#6` / `#8`), plus Phase 4 live ReviewBench comparisons against CodeRabbit/Codex.
+3. Install `setuptools`/`build` in an approved isolated venv to re-verify sdist/wheel packaging on Windows.
+4. Owner selects license and stable version (e.g. `0.1.0` or `0.1.0a1`) before any tag, release, or public visibility change; optionally delete the 3 merged phase branches.
 
 ## Session-close rule
 
