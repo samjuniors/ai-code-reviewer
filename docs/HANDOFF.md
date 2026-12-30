@@ -12,7 +12,8 @@
 ## Live branch and PR state (checked 2026-12-30)
 
 - **`main`**: `319984c32d7f884d77f9fc5e248e8f4b7e852880` (PRs `#14`, `#15`, and `#16` all **MERGED** into `main`; hosted CI run `#52577588219` **success**; Linux `197/197` tests passed in `11.543s`).
-- **Active draft branch (`fix/py314-compat-and-docs-sync`, branched from `319984c`):** fixes 2 Python 3.14 deep-JSON test failures (`test_experiment.py`, `test_ollama.py`), expands `.github/workflows/validate.yml` to a `3.11`/`3.12`/`3.14` matrix, syncs `README.md` and `CLAUDE.md`, and records Windows 3-runtime verification + `claude plugin validate --strict` (`2.1.357`).
+- **Open draft PR `#17` (`fix/py314-compat-and-docs-sync` @ `6593491`, targeting `main`):** fixes Python 3.14 deep-JSON test assumptions (`test_experiment.py`, `test_ollama.py`, `test_agent_review.py`), expands `.github/workflows/validate.yml` to `["3.11", "3.12", "3.14"]` (hosted CI run `#52744811156` **success** on all 3), syncs `README.md` and `CLAUDE.md`, and records Windows 3-runtime verification + `claude plugin validate --strict` (`2.1.357`).
+- **Active Phase 4 draft branch (`feat/phase4-reviewbench-harness`, stacked on PR `#17` `6593491`):** adds synthetic clean-change negative controls (`benchmarks/controls.json`), `reviewer/benchmark.py` (schema validation, `NOT_RUN` skeleton generator, disposable Git control runner, blind precision/recall/F1/high-severity-miss/cost scorer), CLI commands `benchmark-init`/`benchmark-controls`/`benchmark-score`, and `tests/test_benchmark.py`.
 - The 3 merged phase branches remain on GitHub pending owner cleanup approval.
 - Repository remains private, unlicensed (`0.1.0.dev0`), and NOT production-ready. No public visibility change, tag, license selection, paid model call, or external source upload is authorized.
 
@@ -37,7 +38,8 @@
 
 | Runtime | Target | Full suite | Fixture validator | Notes |
 | --- | --- | --- | --- | --- |
-| Windows / Python 3.11.15, 3.12.10, 3.14.5 | `fix/py314-compat-and-docs-sync` (base `319984c`) | 197 run, 193 passed, 4 skipped, 0 failed per runtime | 10 pinned fixture metadata records passed on all 3 | `-W error::ResourceWarning`; skips: 2 symlink permissions + 2 POSIX non-UTF-8 filenames (`55.670s`, `57.500s`, `53.645s`) |
+| Windows / Python 3.11.15, 3.12.10, 3.14.5 | `feat/phase4-reviewbench-harness` (stacked on `6593491`) | 206 run, 202 passed, 4 skipped, 0 failed per runtime | 10 cases + 5 clean controls OK on all 3 | `-W error::ResourceWarning`; skips: 2 symlink + 2 POSIX non-UTF-8 (`59.101s`, `58.460s`, `92.402s`); `benchmark-controls` `0` false alarms |
+| Linux / Python 3.11, 3.12, 3.14 + Windows 3.11/3.12/3.14 | `fix/py314-compat-and-docs-sync` (`6593491`, PR `#17`) | Linux CI green (`3/3`); Windows `197` run (`193` passed, `4` skipped) | 10 pinned fixture metadata records passed | Hosted CI run `#52744811156` **success** across `3.11`, `3.12`, `3.14` |
 | Windows / Python 3.14.5 | `main` (`319984c`) | 197 run, 191 passed, 4 skipped, 2 failed | 10 passed | Exposed 2 deep-JSON test assumptions fixed in `fix/py314-compat-and-docs-sync` |
 | Linux / Python 3.12.16 (Git 2.56.1) | `main` (`08dbf5d`, PRs `#14`–`#16` merged) | 197 run, 197 passed, 0 skipped, 0 failed | 10 pinned fixture metadata records passed | Full suite (`11.543s`, `-W error::ResourceWarning`); hosted CI run `#52577328210` **success**; `319984c` CI `#52577588219` **success** |
 | Linux / Python 3.12.16 (Git 2.56.1) | `main` (`e566f2e`, PR `#15` merged) | Hosted CI only | Passed | Hosted CI run `#52577306236` **success** |
@@ -56,8 +58,8 @@
 
 ## Next safe work
 
-1. Build Phase 4 offline ReviewBench evaluation harness & clean-change controls (`feat/phase4-reviewbench-harness`).
-2. With explicit owner API/write consent on a disposable repo, run interactive `/ai-code-reviewer:review`, live `ai-review --confirm-upload` (with/without `--analyzers auto`), and `pr-publish --publish` (Issues `#3` / `#6` / `#8`), plus Phase 4 live ReviewBench comparisons against CodeRabbit/Codex.
+1. Review and (when owner authorizes) merge draft PR `#17` (`fix/py314-compat-and-docs-sync`), then retarget and merge the Phase 4 draft PR (`feat/phase4-reviewbench-harness`) to `main`.
+2. With explicit owner API/write consent on a disposable repo, run interactive `/ai-code-reviewer:review`, live `ai-review --confirm-upload` (with/without `--analyzers auto`), and `pr-publish --publish` (Issues `#3` / `#6` / `#8`), plus live ReviewBench runs against CodeRabbit/Codex using `benchmark-score`.
 3. Install `setuptools`/`build` in an approved isolated venv to re-verify sdist/wheel packaging on Windows.
 4. Owner selects license and stable version (e.g. `0.1.0` or `0.1.0a1`) before any tag, release, or public visibility change; optionally delete the 3 merged phase branches.
 
