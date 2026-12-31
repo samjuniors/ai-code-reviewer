@@ -170,12 +170,13 @@ class InputError(Exception):
 
 
 def _path(root: Path, candidate: str | None) -> Path:
+    root_resolved = root.resolve()
     if candidate is None:
-        return root
+        return root_resolved
     if not isinstance(candidate, str) or not candidate or len(candidate) > 2048:
         raise InputError("INVALID_PATH")
-    resolved = (root / candidate).resolve(strict=False)
-    if not resolved.is_relative_to(root):
+    resolved = (root_resolved / candidate).resolve(strict=False)
+    if not resolved.is_relative_to(root_resolved):
         raise InputError("OUTSIDE_ALLOWED_ROOT")
     return resolved
 

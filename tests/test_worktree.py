@@ -73,12 +73,18 @@ class WorktreeTests(unittest.TestCase):
             review_worktree(self.repo, "remote")
 
     def test_staged_non_utf8_filename_preserves_distinct_paths(self):
+        import errno
         if os.name == "nt":
             self.skipTest("POSIX non-UTF-8 filename bytes are not supported on Windows")
         p1 = (b"wt_\xff.py").decode("utf-8", "surrogateescape")
         p2 = (b"wt_\xfe.py").decode("utf-8", "surrogateescape")
-        (self.repo / p1).write_text("requests.get('u', verify=False)\n")
-        (self.repo / p2).write_text("requests.get('u', verify=False)\n")
+        try:
+            (self.repo / p1).write_text("requests.get('u', verify=False)\n")
+            (self.repo / p2).write_text("requests.get('u', verify=False)\n")
+        except OSError as exc:
+            if exc.errno == errno.EILSEQ:
+                self.skipTest("Filesystem rejects non-UTF-8 filename bytes (e.g. macOS APFS)")
+            raise
         self.git("add", "--", p1, p2)
         report = review_worktree(self.repo, "staged")
         self.assertIn(p1, report["changed_paths"])
