@@ -93,6 +93,10 @@ class BenchmarkHarnessTests(unittest.TestCase):
         with self.assertRaisesRegex(BenchmarkError, "SENSITIVE_CONTENT_IN_RESULT"):
             validate_result_record(leaked, cases_by_id=self.cases_by_id)
 
+        for bad_cost in (float("nan"), float("inf"), float("-inf"), -0.01):
+            with self.assertRaisesRegex(BenchmarkError, "INVALID_COST_USD"):
+                validate_result_record(dict(base_rec, cost_usd=bad_cost), cases_by_id=self.cases_by_id)
+
     def test_deeply_nested_benchmark_json_fails_safely(self) -> None:
         with tempfile.TemporaryDirectory() as td:
             bad = Path(td) / "deep.json"

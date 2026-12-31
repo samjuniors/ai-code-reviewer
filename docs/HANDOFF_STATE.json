@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "recorded_date": "2026-12-30",
+  "recorded_date": "2026-12-31",
   "timezone": "Asia/Kolkata",
   "repository": "samjuniors/-ai-code-reviewer",
   "visibility": "private",
@@ -13,13 +13,31 @@
   "code_tested_ancestor_sha": "6593491",
   "branch_heads_observed": {
     "main": "319984c32d7f884d77f9fc5e248e8f4b7e852880",
-    "fix/py314-compat-and-docs-sync": "6593491",
+    "fix/py314-compat-and-docs-sync": "6593491f0f1f93cc0f9a947819e7689aae503ddb",
+    "feat/phase4-reviewbench-harness": "cc2abadc07399155062e9cabdfb2f3e7229136b1",
     "feat/phase1-ai-review-core": "c60eab929d51e1157329aed2265ff1a938f621da",
     "feat/phase2-static-analyzers": "19dba260b9fac1f004d8f07d8a25e5d7c598c25a",
     "feat/phase3-github-pr-publisher": "1052a653ba8f9a114edf41b4ec892d368e0979c2"
   },
-  "branch_divergence": "PR #17 (fix/py314-compat-and-docs-sync @ 6593491) open draft with green 3-version CI; feat/phase4-reviewbench-harness stacked on 6593491.",
-  "draft_prs": [],
+  "branch_divergence": "PR #17 (fix/py314-compat-and-docs-sync @ 6593491) and stacked PR #18 (feat/phase4-reviewbench-harness @ cc2abad) open drafts with green 3-version CI; follow-up loopback proxy and non-finite cost_usd fixes added locally on PR #18 branch.",
+  "draft_prs": [
+    {
+      "number": 17,
+      "branch": "fix/py314-compat-and-docs-sync",
+      "base": "main",
+      "head_sha": "6593491f0f1f93cc0f9a947819e7689aae503ddb",
+      "ci_run_id": 52744811156,
+      "ci_conclusion": "success"
+    },
+    {
+      "number": 18,
+      "branch": "feat/phase4-reviewbench-harness",
+      "base": "fix/py314-compat-and-docs-sync",
+      "head_sha": "cc2abadc07399155062e9cabdfb2f3e7229136b1",
+      "ci_run_id": 52745509907,
+      "ci_conclusion": "success"
+    }
+  ],
   "verified_historical": [
     {
       "subject": "python_unittest",
@@ -326,6 +344,37 @@
     {
       "subject": "python_unittest",
       "branch": "feat/phase4-reviewbench-harness",
+      "base_sha": "cc2abadc07399155062e9cabdfb2f3e7229136b1",
+      "platform": "Windows / Python 3.13.17 (Git 2.56.1)",
+      "discovered": 207,
+      "passed": 203,
+      "skipped": 4,
+      "failed": 0,
+      "duration_seconds": 122.941,
+      "status": "PASS_WINDOWS_WITH_EXPECTED_SKIPS",
+      "warnings": "ResourceWarning treated as error"
+    },
+    {
+      "subject": "fixture_and_controls_metadata",
+      "branch": "feat/phase4-reviewbench-harness",
+      "base_sha": "cc2abadc07399155062e9cabdfb2f3e7229136b1",
+      "platform": "Windows / Python 3.13.17",
+      "cases_count": 10,
+      "controls_count": 5,
+      "status": "PASS_OFFLINE_NOT_LIVE_ACCURACY"
+    },
+    {
+      "subject": "benchmark_controls_static_cli",
+      "branch": "feat/phase4-reviewbench-harness",
+      "base_sha": "cc2abadc07399155062e9cabdfb2f3e7229136b1",
+      "platform": "Windows / Python 3.13.17",
+      "controls_completed": 5,
+      "false_alarms": 0,
+      "status": "PASS_ZERO_STATIC_FALSE_ALARMS"
+    },
+    {
+      "subject": "python_unittest",
+      "branch": "feat/phase4-reviewbench-harness",
       "base_sha": "6593491",
       "platform": "Windows / Python 3.11.15",
       "discovered": 206,
@@ -382,11 +431,11 @@
     }
   ],
   "latest_ci_run": {
-    "run_id": 52744811156,
-    "commit": "6593491",
+    "run_id": 52745509907,
+    "commit": "cc2abadc07399155062e9cabdfb2f3e7229136b1",
     "conclusion": "success",
-    "current_head": "6593491",
-    "current_head_ci_status": "HOSTED_CI_GREEN_PR17_3_MATRIX",
-    "url": "https://github.com/samjuniors/ai-code-reviewer/actions/runs/52744811156"
+    "current_head": "cc2abadc07399155062e9cabdfb2f3e7229136b1",
+    "current_head_ci_status": "HOSTED_CI_GREEN_PR18_3_MATRIX",
+    "url": "https://github.com/samjuniors/ai-code-reviewer/actions/runs/52745509907"
   }
 }

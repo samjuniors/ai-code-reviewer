@@ -7,6 +7,8 @@ import json
 import tempfile
 import threading
 import unittest
+import urllib.error
+import urllib.request
 from contextlib import redirect_stdout
 from pathlib import Path
 from unittest.mock import patch
@@ -261,6 +263,23 @@ class GitHubPRPublisherTests(unittest.TestCase):
             server.shutdown()
             server.server_close()
             thread.join(timeout=2)
+
+    def test_loopback_bypasses_env_proxy_and_normalizes_http_redirect_error(self) -> None:
+        with (
+            patch.dict("os.environ", {"HTTP_PROXY": "http://198.51.100.1:8080", "HTTPS_PROXY": "http://198.51.100.1:8080"}),
+            patch("reviewer.github_pr.urllib.request.build_opener", wraps=urllib.request.build_opener) as build,
+        ):
+            loopback = GitHubPRClient("ghs_tok", api_base="http://127.0.0.1:9999")
+            proxy_handler, _redirect_handler = build.call_args.args
+            self.assertIsInstance(proxy_handler, urllib.request.ProxyHandler)
+            self.assertEqual(proxy_handler.proxies, {})
+
+        body = io.BytesIO(b"")
+        err = urllib.error.HTTPError("https://api.github.com/x", 302, "Found", {}, body)
+        with patch.object(loopback._opener, "open", side_effect=err):
+            with self.assertRaisesRegex(GitHubPublishError, "GITHUB_REDIRECT_DENIED"):
+                loopback._request("GET", "/x")
+        self.assertTrue(body.closed)
 
     def test_cli_pr_publish_dry_run_and_zero_findings_summary(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

@@ -6,6 +6,7 @@ All result records follow ``benchmarks/evaluation/result.schema.json``.
 from __future__ import annotations
 
 import json
+import math
 import os
 import re
 import subprocess
@@ -96,7 +97,10 @@ def validate_result_record(
 
     cost_usd = record.get("cost_usd")
     if cost_usd is not None and (
-        isinstance(cost_usd, bool) or not isinstance(cost_usd, (int, float)) or cost_usd < 0
+        isinstance(cost_usd, bool)
+        or not isinstance(cost_usd, (int, float))
+        or not math.isfinite(cost_usd)
+        or cost_usd < 0
     ):
         raise BenchmarkError("INVALID_COST_USD")
 
