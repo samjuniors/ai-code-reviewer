@@ -1,13 +1,15 @@
 # Samjuniors AI Code Reviewer
 
-> **Agent continuity (2026-11-21):** Start at [AGENTS.md](AGENTS.md), [Claude Code instructions](CLAUDE.md), and the [cross-agent handoff](docs/HANDOFF.md). The [dated machine-readable checkpoint](docs/HANDOFF_STATE.json) captures actual branch references, tests, blockers and next work. **Do not start from `main` and assume it contains the latest draft implementation.**
+> **Agent continuity (2026-12-30):** Start at [AGENTS.md](AGENTS.md), [Claude Code instructions](CLAUDE.md), and the [cross-agent handoff](docs/HANDOFF.md). The [dated machine-readable checkpoint](docs/HANDOFF_STATE.json) captures actual branch references, tests, blockers and next work.
 
 **Independent, local-first code review for coding agents. Orbit is optional.**
 
-> **Status: private development / release candidate preparation — NOT PUBLIC,
-> NOT PRODUCTION READY.** The existing CLI and MCP tools currently perform
-> narrow static checks; a separate opt-in Ollama experiment is not yet
-> validated against a real model. Do not treat no findings as approval.
+> **Status: private pre-release development (`0.1.0.dev0`) — NOT PUBLIC,
+> NOT PRODUCTION READY.** Static checks, external analyzer wrappers, two-stage
+> BYOK AI review (`ai-review`), and GitHub PR publishing (`pr-publish`, dry-run
+> default) are implemented and tested offline/with fake transports. Live LLM
+> quality benchmarks, interactive Claude Code sessions, and live GitHub PR
+> publishing have **not** been executed yet. Do not treat no findings as approval.
 
 ## Why we're building it
 
@@ -26,14 +28,17 @@ Codex, Claude or other reviewers.
 | Possible credentials, Python `shell=True`, insecure TLS patterns | Limited static detection only |
 | Task-scoped forbidden/expected path policy | Implemented; no semantic acceptance verification |
 | Offline paired AI-review planning | Implemented; no model calls |
-| Local Ollama AI experiment | Explicit-consent, mock/loopback tested; real model unverified |
-| Read-only MCP server, 8 tools | Implemented; native Windows Codex invocation verified |
-| Host-authored semantic findings location validation | Implemented experimentally; verifies added-line grounding, NOT defect correctness |
+| Local Ollama AI experiment (`ai-review-local`) | Explicit-consent, mock/loopback tested; real model unverified |
+| Two-stage BYOK AI review (`ai-review`: Finder → Verifier → Grounder) | Implemented (`anthropic`, `openai-compat`, `ollama`); offline fake-transport tested only |
+| Opt-in external static analyzers (`analyze` / `--analyzers`) | Implemented (`ruff`, `mypy`, `bandit`, `semgrep`, `gitleaks`, `eslint`, `tsc`, `go_vet`); zero installs, explicit trust/config gates |
+| Read-only MCP server, 8 tools | Implemented; native Windows Codex invocation verified (2026-11-18) |
+| Claude Code plugin bundle (`integrations/claude/plugin/`) | Manifest/agents/skills/`/ai-code-reviewer:review`; `claude plugin validate --strict` passed; live session NOT RUN |
+| Host-authored semantic findings location validation | Implemented; verifies added-line grounding, NOT defect correctness |
 | Optional Orbit checkpoint handoff | Synthetic Windows Codex + Orbit Core v0.31.0 verified |
 | Fix-plan, caller-reported recheck, CI diagnosis | Implemented; no autonomous edits or test execution |
 | Opt-in pre-push / PR check examples | Implemented as examples; not installed or enabled |
-| GitHub provider PR comments or autonomous repair | Not implemented |
-| Scored competitor benchmarks and public release | Not completed |
+| Sticky PR summary + deduplicated inline comments (`pr-publish`) | Implemented (dry-run default, `COMMENT`-only); loopback/offline tested, live PR NOT RUN |
+| Scored competitor benchmarks and public release | Not completed (`BLOCKED` on owner license/version and live benchmarks) |
 
 ## Requirements and basic use
 
@@ -48,10 +53,17 @@ python -m reviewer review --repo /path/to/project --base BASE_SHA --head HEAD_SH
 # Read tracked staged edits during coding.
 python -m reviewer review-worktree --repo /path/to/project --scope staged
 
-# Offline experiment plan (no model request).
-python -m reviewer plan-ai --repo /path/to/project --base BASE_SHA --head HEAD_SHA --mode paired
+# Opt-in installed external analyzers (no AI calls; never installs tools).
+python -m reviewer analyze --repo /path/to/project --scope worktree --analyzers ruff,bandit,gitleaks
 
-# Review/CI evidence; no code edits.
+# Metadata-only AI review dry-run (no model call, no source upload).
+python -m reviewer ai-review --repo /path/to/project --scope worktree --provider anthropic --model claude-sonnet-4-5 --plan
+
+# Dry-run GitHub PR sticky summary + deduplicated inline comments (requires --publish + GITHUB_TOKEN to post).
+python -m reviewer pr-publish --review /private/review.json --repo owner/name --pr 123
+
+# Offline experiment plan and fix/CI helpers (no model request or code edits).
+python -m reviewer plan-ai --repo /path/to/project --base BASE_SHA --head HEAD_SHA --mode paired
 python -m reviewer fix-plan --review /private/review.json
 python -m reviewer fix-recheck --repo /path/to/project --review /private/review.json --new-head FIX_SHA
 python -m reviewer ci-triage --input /private/ci-record.json
@@ -98,10 +110,10 @@ defects.
 
 ## Verification and privacy
 
-The current Windows agent-evidence development tests ran **144 tests:
-143 passed and 1 skipped** on Python 3.12. The skipped case required
-Windows symlink creation privileges. GitHub-hosted CI has failed **before
-runner assignment**, so it provides **no hosted test evidence**.
+The offline unit suite covers deterministic static checks, MCP stdio boundaries,
+two-stage BYOK review (fake transports), external analyzer wrappers, and dry-run/loopback
+PR publishing across Python 3.11, 3.12, and 3.14; see [VERIFICATION.md](docs/VERIFICATION.md)
+for exact commit-scoped counts and Windows symlink/POSIX path skips.
 Benchmark metadata validation (10 pinned fixtures) is **not** an accuracy score.
 
 ```sh
