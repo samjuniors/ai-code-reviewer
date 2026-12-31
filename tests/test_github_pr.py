@@ -284,7 +284,7 @@ class GitHubPRPublisherTests(unittest.TestCase):
     def test_cli_pr_publish_dry_run_and_zero_findings_summary(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "report.json"
-            path.write_text(json.dumps(_sample_ai_report()), encoding="utf-8")
+            path.write_text(json.dumps(_sample_ai_report()), encoding="utf-8-sig")
             buf = io.StringIO()
             with redirect_stdout(buf):
                 rc = cli.main(["pr-publish", "--review", str(path), "--repo", "owner/repo", "--pr", "12"])
@@ -292,6 +292,9 @@ class GitHubPRPublisherTests(unittest.TestCase):
             out = json.loads(buf.getvalue())
             self.assertEqual(out["status"], "DRY_RUN")
             self.assertEqual(out["api_calls"], 0)
+            for comment in out["inline_comments_planned"]:
+                self.assertNotIn("`verifier\\_kept\\_untested`", comment["body"])
+                self.assertNotIn("`static\\_evidence`", comment["body"])
 
         clean_md = render_sticky_summary({
             "schema_version": "ai-review-v1",

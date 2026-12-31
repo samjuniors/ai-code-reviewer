@@ -7,37 +7,16 @@
   "project": "AI Code Reviewer",
   "release_status": "PRIVATE_DEVELOPMENT_NOT_PRODUCTION_READY",
   "checkpoint_kind": "development_progress_and_cross_agent_handoff",
-  "handoff_branch": "feat/phase4-reviewbench-harness",
-  "source_base_branch": "fix/py314-compat-and-docs-sync",
-  "source_base_head_sha": "6593491",
-  "code_tested_ancestor_sha": "6593491",
+  "handoff_branch": "fix/live-qa-polish",
+  "source_base_branch": "main",
+  "source_base_head_sha": "7c1634d",
+  "code_tested_ancestor_sha": "7c1634d",
   "branch_heads_observed": {
-    "main": "319984c32d7f884d77f9fc5e248e8f4b7e852880",
-    "fix/py314-compat-and-docs-sync": "6593491f0f1f93cc0f9a947819e7689aae503ddb",
-    "feat/phase4-reviewbench-harness": "cc2abadc07399155062e9cabdfb2f3e7229136b1",
-    "feat/phase1-ai-review-core": "c60eab929d51e1157329aed2265ff1a938f621da",
-    "feat/phase2-static-analyzers": "19dba260b9fac1f004d8f07d8a25e5d7c598c25a",
-    "feat/phase3-github-pr-publisher": "1052a653ba8f9a114edf41b4ec892d368e0979c2"
+    "main": "7c1634d",
+    "fix/live-qa-polish": "pending_commit"
   },
-  "branch_divergence": "PR #17 (fix/py314-compat-and-docs-sync @ 6593491) and stacked PR #18 (feat/phase4-reviewbench-harness @ cc2abad) open drafts with green 3-version CI; follow-up loopback proxy and non-finite cost_usd fixes added locally on PR #18 branch.",
-  "draft_prs": [
-    {
-      "number": 17,
-      "branch": "fix/py314-compat-and-docs-sync",
-      "base": "main",
-      "head_sha": "6593491f0f1f93cc0f9a947819e7689aae503ddb",
-      "ci_run_id": 52744811156,
-      "ci_conclusion": "success"
-    },
-    {
-      "number": 18,
-      "branch": "feat/phase4-reviewbench-harness",
-      "base": "fix/py314-compat-and-docs-sync",
-      "head_sha": "cc2abadc07399155062e9cabdfb2f3e7229136b1",
-      "ci_run_id": 52745509907,
-      "ci_conclusion": "success"
-    }
-  ],
+  "branch_divergence": "PRs #14-#20 all merged on main (7c1634d, 6/6 cross-platform CI green); fix/live-qa-polish holds BOM/backtick polish and updated live QA evidence.",
+  "draft_prs": [],
   "verified_historical": [
     {
       "subject": "python_unittest",
@@ -431,11 +410,11 @@
     }
   ],
   "latest_ci_run": {
-    "run_id": 52745509907,
-    "commit": "cc2abadc07399155062e9cabdfb2f3e7229136b1",
+    "run_id": 52923545312,
+    "commit": "7c1634d",
     "conclusion": "success",
-    "current_head": "cc2abadc07399155062e9cabdfb2f3e7229136b1",
-    "current_head_ci_status": "HOSTED_CI_GREEN_PR18_3_MATRIX",
-    "url": "https://github.com/samjuniors/ai-code-reviewer/actions/runs/52745509907"
+    "current_head": "7c1634d",
+    "current_head_ci_status": "HOSTED_CI_GREEN_6_OF_6_CROSS_PLATFORM",
+    "url": "https://github.com/samjuniors/ai-code-reviewer/actions/runs/52923545312"
   }
 }

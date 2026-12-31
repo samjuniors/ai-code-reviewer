@@ -62,7 +62,7 @@ def _read_review_file(path: Path, max_bytes: int = 65_536) -> dict[str, Any]:
     try:
         if not path.is_file() or path.stat().st_size > max_bytes:
             raise ValueError("INVALID_REVIEW_FILE")
-        data = json.loads(path.read_text(encoding="utf-8"))
+        data = json.loads(path.read_text(encoding="utf-8-sig"))
     except (OSError, UnicodeError, ValueError, RecursionError) as exc:
         raise ValueError("INVALID_REVIEW_FILE") from None
     if not isinstance(data, dict):

@@ -272,6 +272,17 @@ Append a short, factual checkpoint for every development/handoff session. Do not
 - Not run (blocked on owner authorization or missing local tools): merging PRs `#17`/`#18`, deleting the 3 merged remote phase branches, live BYOK LLM calls, interactive `/ai-code-reviewer:review` (`claude`/`codex`/`ollama` absent), live `pr-publish --publish`, live ReviewBench runs against CodeRabbit/Codex, and Windows wheel/sdist build (`setuptools`/`build`/`wheel` absent).
 - Next: await owner authorization to push/merge draft PRs `#17` and `#18`, clean up merged remote branches, and run consented live QA / license & version selection.
 
+## 2026-12-31 — PRs #17–#20 merged, live packaging/analyzer/PR-publish/Gemini QA, and V01–V10 baseline
+
+- Merged PR `#17`, PR `#18` (incl. `0ba53e9`), PR `#19` (Node 24-native `actions/checkout@v7.0.1` + `actions/setup-python@v7.1.0`, zero deprecation annotations), and PR `#20` (6-job matrix: Linux `3.11`/`3.12`/`3.13`/`3.14`, Windows `3.12`, macOS `3.12`) into `main` (`7c1634d`). Fixed `reviewer/mcp_server.py` `_path()` root canonicalization (8 MCP failures on macOS `/var`→`/private/var` and Windows 8.3 paths) and APFS `EILSEQ` skips in `test_push_pr_cli.py`/`test_worktree.py`. `main` CI `#52923545312` passed `6/6`.
+- Windows clean-venv packaging QA (`83b709b`): built sdist (`188,822`B) and wheel (`77,726`B) from `git archive HEAD`; fresh venv install verified `ai-code-reviewer --help`, `review` (`PY002`), `benchmark-controls` (`0/5`), and `ai-code-reviewer-mcp` (`8` tools). Owner confirmed keeping repo private, unlicensed, and `0.1.0.dev0`.
+- Live external analyzers (isolated scratch venv): `ruff 0.17.8`, `mypy 2.5.0`, `bandit 1.9.4` detected `5/5` findings (`in_diff: true`, incl. `bandit:B602` HIGH) on `vuln.py`; clean controls `C02`–`C05` had `0` findings while `C01` had `4` noisy low/medium lint hits (`I001`, `B105`, `B607`, `B603`).
+- Live `pr-publish --publish` on private disposable `samjuniors/ai-code-reviewer-pr-smoke#1`: sticky summary `CREATED` → `UPDATED` (`8247638581`), inline dedup verified (`2` posted → `2` skipped), `COMMENTED`-only review (`6571588938`), clean coexistence with CodeRabbit/Codex bots.
+- Live two-stage `ai-review` with `gemini-3.5-flash-lite` via `openai-compat` (`gemini-2.5-flash` returned `404` deprecated for new users): PR `#1` caught `app.py:8` `shell=True` HIGH (ignored dead `verify = False`) and updated sticky summary + posted `1` AI inline comment (`2` static deduplicated). Clean controls `C01`–`C05` scored `0/5` false alarms (`C04` Verifier dropped `1` Finder FP).
+- Live `V01`–`V10` ReviewBench fetch + baseline (pinned exact SHAs in scratch, zero code execution): static `SEC001` caught `2` HIGH findings on `V10`; live Gemini (`max_context_chars=24000`) completed `5/10` (`V01`–`V04`, `V06`, `0` kept; Verifier dropped `4` + `1` ungrounded) and hit `diff_exceeds_budget` on `5/10` (`V05`, `V07`–`V10`).
+- Created `fix/live-qa-polish` to accept UTF-8 BOM in `_read_review_file()` (PowerShell 5.1) and avoid escaping underscores inside inline-comment status backticks.
+- Next: implement chunked/per-file diff review for >24k diffs, tune Verifier recall with adjudicated `V01`–`V10` references, and re-benchmark against CodeRabbit/Codex.
+
 
 
 
