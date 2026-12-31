@@ -11,11 +11,15 @@
 
 ## Live branch and PR state (checked 2026-12-31)
 
-- **`main`**: `319984c32d7f884d77f9fc5e248e8f4b7e852880` (PRs `#14`, `#15`, and `#16` all **MERGED** into `main`; hosted CI run `#52577588219` **success**; Linux `197/197` tests passed in `11.543s`).
-- **Open draft PR `#17` (`fix/py314-compat-and-docs-sync` @ `6593491`, targeting `main`):** fixes Python 3.14 deep-JSON test assumptions (`test_experiment.py`, `test_ollama.py`, `test_agent_review.py`), expands `.github/workflows/validate.yml` to `["3.11", "3.12", "3.14"]` (hosted CI run `#52744811156` **success** on all 3), syncs `README.md` and `CLAUDE.md`, and records Windows 3-runtime verification + `claude plugin validate --strict` (`2.1.357`).
-- **Open draft PR `#18` (`feat/phase4-reviewbench-harness`, stacked on PR `#17` `6593491`; prior head `cc2abad` passed CI run `#52745509907` on 3.11/3.12/3.14):** adds synthetic clean-change negative controls (`benchmarks/controls.json`), `reviewer/benchmark.py` (schema validation, `NOT_RUN` skeleton generator, disposable Git control runner, blind precision/recall/F1/high-severity-miss/cost scorer), CLI commands `benchmark-init`/`benchmark-controls`/`benchmark-score`, and `tests/test_benchmark.py`. Follow-up fixes on this branch (2026-12-31): `reviewer/github_pr.py` now bypasses env proxies on loopback hosts and normalizes 3xx `HTTPError` to `GITHUB_REDIRECT_DENIED` (matching `providers.py`/`ollama.py`), and `reviewer/benchmark.py` rejects non-finite (`NaN`/`Inf`) `cost_usd`.
-- The 3 merged phase branches remain on GitHub pending owner cleanup approval.
-- Repository remains private, unlicensed (`0.1.0.dev0`), and NOT production-ready. No public visibility change, tag, license selection, paid model call, or external source upload is authorized.
+- **`main`**: `7c1634d` (PRs `#14`–`#20` all **MERGED**; **0 stale branches**; **6/6 cross-platform CI** run `#52923545312` **success** across Linux `3.11`–`3.14`, Windows `3.12`, macOS `3.12` on Node 24-pinned actions with zero deprecation warnings).
+- **Live QA completed (2026-12-31):**
+  - Windows clean-venv sdist/wheel build & CLI/MCP 8-tool smoke (`83b709b`).
+  - Live `ruff 0.17.8`, `mypy 2.5.0`, `bandit 1.9.4` on vulnerable fixture (`5/5` `in_diff: true`) & clean controls (`C02`–`C05` `0`; `C01` `4` noisy lint/low hits).
+  - Live `pr-publish --publish` on private disposable `samjuniors/ai-code-reviewer-pr-smoke#1`: sticky summary `CREATED` → `UPDATED` (`8247638581`), inline dedup verified (`2` posted → `2` skipped), `COMMENT`-only review (`6571588938`), coexists cleanly with CodeRabbit/Codex bots.
+  - Live two-stage `ai-review` (`gemini-3.5-flash-lite` via `openai-compat`): PR `#1` caught `app.py:8` `shell=True` HIGH (skipped dead `verify = False`) and updated PR `#1`; `C01`–`C05` scored `0/5` false alarms (`C04` Verifier dropped `1` Finder FP).
+  - Live `V01`–`V10` ReviewBench (`gemini-3.5-flash-lite` + static): pre-chunking baseline hit `diff_exceeds_budget` on `5/10` and kept `0` findings. After implementing chunked per-file diff review (`build_review_chunks` / `run_chunked_ai_review`, full-diff secret scanning before chunking) and balancing `VERIFIER_SYSTEM`: **`0` `diff_exceeds_budget` blocks** (`9/10` reviewed, `V10` credential PR blocked by `detected_sensitive_material` in `0.4s`), **`6` grounded AI findings kept** (`V07`: 2 low, `V08`: 1 medium, `V09`: 2 high + 1 medium), and **`C01`–`C05` stayed `0/5` false alarms**.
+- **Open PR `#21` (`fix/live-qa-polish`):** UTF-8 BOM support in `_read_review_file()`, unescaped status tokens inside inline-comment backticks, chunked per-file diff review (`--max-chunks`, default `8`), balanced precision/recall `VERIFIER_SYSTEM`, and updated live QA evidence.
+- Repository remains **private, unlicensed (`0.1.0.dev0`), NOT production-ready** (owner confirmed keep private/unlicensed/`0.1.0.dev0` until live benchmarks & gaps are resolved).
 
 ## Product state and boundaries
 
@@ -59,10 +63,10 @@
 
 ## Next safe work
 
-1. Review and (when owner authorizes) merge draft PR `#17` (`fix/py314-compat-and-docs-sync`), then retarget and merge draft PR `#18` (`feat/phase4-reviewbench-harness`) to `main`.
-2. With explicit owner API/write consent on a disposable repo, run interactive `/ai-code-reviewer:review`, live `ai-review --confirm-upload` (with/without `--analyzers auto`), and `pr-publish --publish` (Issues `#3` / `#6` / `#8`), plus live ReviewBench runs against CodeRabbit/Codex using `benchmark-score`.
-3. Install `setuptools`/`build` in an approved isolated venv to re-verify sdist/wheel packaging on Windows.
-4. Owner selects license and stable version (e.g. `0.1.0` or `0.1.0a1`) before any tag, release, or public visibility change; optionally delete the 3 merged phase branches.
+1. Adjudicate reference gold labels for `V01`–`V10` and run blind `benchmark-score` comparisons against CodeRabbit/Codex (Codex hit usage limit on PR `#1`; needs quota/access).
+2. With available tools, verify interactive Claude Code `/ai-code-reviewer:review`, native Antigravity MCP, and the remaining 5 analyzers (`semgrep`, `gitleaks`, `eslint`, `tsc`, `go_vet`).
+3. Consider optional higher `--max-chunks` / file-prioritization (skipping docs/templates when budget is tight) and reducing `bandit` low-noise alerts on `C01`.
+4. Owner selects license and stable version (`0.1.0`+) only after accuracy & security gates pass; optionally delete `samjuniors/ai-code-reviewer-pr-smoke`.
 
 ## Session-close rule
 

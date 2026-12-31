@@ -33,6 +33,7 @@ _FP_RE = re.compile(r"<!--\s*ai-code-reviewer:fp:([0-9a-f]{16})\s*-->")
 _REPO_RE = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
 _SHA_RE = re.compile(r"^[0-9a-f]{40}$")
 _ENV_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
+_CODE_TOKEN_RE = re.compile(r"[^A-Za-z0-9_.:/-]")
 
 DEFAULT_API_BASE = "https://api.github.com"
 MAX_INLINE_COMMENTS_DEFAULT = 15
@@ -305,9 +306,10 @@ def render_inline_comment_body(item: dict[str, Any]) -> str:
     if v_reason:
         conf = _safe_markdown(item.get("verifier_confidence") or "medium")
         lines.extend(["", f"_Verifier ({conf}):_ {v_reason}"])
+    status_token = _CODE_TOKEN_RE.sub("", str(item.get("verification_status", "unverified")))[:48] or "unverified"
     lines.extend([
         "",
-        f"_Status: `{_safe_markdown(item.get('verification_status', 'unverified'))}` (hypothesis; not merge approval)._",
+        f"_Status: `{status_token}` (hypothesis; not merge approval)._",
     ])
     body = "\n".join(lines)
     return body[:MAX_INLINE_BODY_CHARS]

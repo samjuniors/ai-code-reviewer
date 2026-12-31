@@ -16,11 +16,11 @@ from .fix_cycle import FixCycleError, plan_repairs, recheck_fixes
 from .worktree import review_worktree
 from .prepush import PushGuardError, check_push, MAX_INPUT_CHARS
 from .pr_checks import summarize, annotations, append_summary
-from .context_builder import build_review_context, read_diff_identity
+from .context_builder import build_review_chunks, build_review_context, read_diff_identity
 from .analyzers import AnalyzerError, format_analyzer_markdown, parse_analyzer_selection, run_analyzers
 from .github_pr import GitHubPRClient, GitHubPublishError, publish_pr_review
 from .providers import ProviderError, build_provider
-from .ai_reviewer import format_ai_review_markdown, run_ai_review
+from .ai_reviewer import format_ai_review_markdown, run_ai_review, run_chunked_ai_review
 from .benchmark import (
     BenchmarkError,
     evaluate_benchmark,
@@ -62,7 +62,7 @@ def _read_review_file(path: Path, max_bytes: int = 65_536) -> dict[str, Any]:
     try:
         if not path.is_file() or path.stat().st_size > max_bytes:
             raise ValueError("INVALID_REVIEW_FILE")
-        data = json.loads(path.read_text(encoding="utf-8"))
+        data = json.loads(path.read_text(encoding="utf-8-sig"))
     except (OSError, UnicodeError, ValueError, RecursionError) as exc:
         raise ValueError("INVALID_REVIEW_FILE") from None
     if not isinstance(data, dict):
@@ -147,8 +147,9 @@ def main(argv: list[str] | None = None) -> int:
     ai.add_argument("--base-url", help="optional base URL for openai-compat providers")
     ai.add_argument("--api-key-env", help="env var holding provider API key")
     ai.add_argument("--policy", type=Path, help="optional explicit task policy JSON")
-    ai.add_argument("--max-diff-bytes", type=int, default=80_000)
+    ai.add_argument("--max-diff-bytes", type=int, default=500_000)
     ai.add_argument("--max-context-chars", type=int, default=24_000)
+    ai.add_argument("--max-chunks", type=int, default=8, help="maximum per-file diff chunks to send to the model")
     ai.add_argument("--max-output-chars", type=int, default=12_000)
     ai.add_argument("--timeout", type=int, default=60)
     ai.add_argument("--no-verifier", action="store_true", help="skip falsification/verifier pass")
@@ -346,7 +347,7 @@ def main(argv: list[str] | None = None) -> int:
         policy = load_policy(args.policy) if args.policy else None
         if args.command == "ai-review":
             selected = parse_analyzer_selection(args.analyzers)
-            ctx = build_review_context(
+            chunks, total_chunks = build_review_chunks(
                 args.repo,
                 scope=args.scope,
                 base=args.base if args.scope == "commit" else None,
@@ -354,13 +355,18 @@ def main(argv: list[str] | None = None) -> int:
                 policy=policy,
                 max_diff_bytes=args.max_diff_bytes,
                 max_context_chars=args.max_context_chars,
+                max_chunks=args.max_chunks,
                 analyzers=selected,
                 allow_repo_tools=args.allow_repo_tools,
                 semgrep_config=args.semgrep_config,
                 analyzer_timeout=args.analyzer_timeout,
             )
             if args.plan:
-                print(json.dumps(ctx.metadata(), indent=2, ensure_ascii=True))
+                meta = chunks[0].metadata()
+                meta["chunks_planned"] = len(chunks)
+                meta["chunks_total"] = total_chunks
+                meta["chunks_skipped_budget"] = max(0, total_chunks - len(chunks))
+                print(json.dumps(meta, indent=2, ensure_ascii=True))
                 return 0
             if args.provider == "ollama" and not args.confirm_share_with_local_model:
                 raise ExperimentBlocked("local_code_share_not_authorized")
@@ -375,9 +381,10 @@ def main(argv: list[str] | None = None) -> int:
                 args.confirm_share_with_local_model or args.confirm_upload
             ):
                 raise ExperimentBlocked("local_code_share_not_authorized")
-            result = run_ai_review(
-                ctx,
+            result = run_chunked_ai_review(
+                chunks,
                 client,
+                total_chunks=total_chunks,
                 verify_findings=not args.no_verifier,
                 confirm_upload=args.confirm_upload,
                 max_output_chars=args.max_output_chars,

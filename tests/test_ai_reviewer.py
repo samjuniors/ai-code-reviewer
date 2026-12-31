@@ -11,9 +11,9 @@ from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 from unittest.mock import patch
 
-from reviewer.ai_reviewer import format_ai_review_markdown, run_ai_review
+from reviewer.ai_reviewer import format_ai_review_markdown, run_ai_review, run_chunked_ai_review
 from reviewer.cli import main
-from reviewer.context_builder import build_review_context
+from reviewer.context_builder import build_review_chunks, build_review_context, split_diff_by_file
 from reviewer.experiment import ExperimentBlocked
 from reviewer.policy import TaskPolicy
 from reviewer.providers import (
@@ -204,6 +204,65 @@ class ContextAndAIReviewerTests(unittest.TestCase):
                        "--provider", "anthropic", "--model", "fake-model", "--confirm-upload", "--format", "json"])
         self.assertEqual(rc, 0)
         self.assertEqual(json.loads(out2.getvalue())["status"], "COMPLETED")
+
+    def test_split_and_chunk_large_multifile_diff_with_full_secret_check(self):
+        # Create a 3-file commit whose combined diff exceeds max_context_chars=900.
+        for name in ("part_a.py", "part_b.py", "part_c.py"):
+            (self.repo / name).write_text("x = 0\n", encoding="utf-8")
+        self.git("add", ".")
+        self.git("commit", "-qm", "base-multi")
+        base_m = self.git("rev-parse", "HEAD").decode().strip()
+
+        for name in ("part_a.py", "part_b.py", "part_c.py"):
+            body = "".join(f"val_{i} = {i}\n" for i in range(28))
+            (self.repo / name).write_text(body, encoding="utf-8")
+        self.git("add", ".")
+        self.git("commit", "-qm", "head-multi")
+        head_m = self.git("rev-parse", "HEAD").decode().strip()
+
+        chunks, total = build_review_chunks(
+            self.repo, scope="commit", base=base_m, head=head_m, max_context_chars=900, max_chunks=2,
+        )
+        self.assertGreaterEqual(total, 3)
+        self.assertEqual(len(chunks), 2)
+        for ch in chunks:
+            self.assertEqual(ch.base_sha, base_m)
+            self.assertEqual(ch.head_sha, head_m)
+            blocks = split_diff_by_file(ch.diff_text, ch.changed_paths)
+            self.assertTrue(len(blocks) >= 1)
+
+        # Verify chunked review merges findings, reports honest PARTIAL when chunks are skipped.
+        p0 = chunks[0].changed_paths[0]
+        p1 = chunks[1].changed_paths[0]
+        fake = FakeClient([
+            json.dumps({"findings": [{
+                "path": p0, "line": 1, "severity": "high", "category": "correctness",
+                "summary": "Issue in chunk 0", "rationale": "Concrete defect in chunk 0",
+            }]}),
+            json.dumps({"verdicts": [{"index": 0, "verdict": "keep", "confidence": "high", "reason": "real"}]}),
+            json.dumps({"findings": [{
+                "path": p1, "line": 1, "severity": "medium", "category": "correctness",
+                "summary": "Issue in chunk 1", "rationale": "Concrete defect in chunk 1",
+            }]}),
+            json.dumps({"verdicts": [{"index": 0, "verdict": "keep", "confidence": "medium", "reason": "real"}]}),
+        ])
+        res = run_chunked_ai_review(chunks, fake, total_chunks=total, confirm_upload=True)
+        self.assertEqual(res["status"], "PARTIAL")
+        self.assertEqual(res["chunks_reviewed"], 2)
+        self.assertEqual(res["chunks_total"], total)
+        self.assertEqual(res["chunks_skipped_budget"], total - 2)
+        self.assertEqual(len(res["findings"]), 2)
+        self.assertEqual(res["model_calls"], 4)
+
+        # Secret placed in the LAST file must still block BEFORE any chunk is returned.
+        (self.repo / "part_c.py").write_text("KEY = 'ghp_" + "Z" * 36 + "'\n", encoding="utf-8")
+        self.git("add", "part_c.py")
+        self.git("commit", "-qm", "secret-in-last")
+        sec_head = self.git("rev-parse", "HEAD").decode().strip()
+        with self.assertRaisesRegex(ExperimentBlocked, "detected_sensitive_material"):
+            build_review_chunks(
+                self.repo, scope="commit", base=base_m, head=sec_head, max_context_chars=900, max_chunks=1,
+            )
 
 
 class ProviderAdapterTests(unittest.TestCase):
