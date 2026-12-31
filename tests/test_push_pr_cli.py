@@ -73,11 +73,17 @@ class PushPRCLITests(unittest.TestCase):
         self.assertEqual(self.git("status", "--porcelain"), before)
 
     def test_non_utf8_filename_does_not_crash_cli_or_pr_check(self):
+        import errno
         import os
         if os.name == "nt":
             self.skipTest("POSIX non-UTF-8 filename bytes are not supported on Windows")
         bad_path = (b"evil_\xff.py").decode("utf-8", "surrogateescape")
-        (self.repo / bad_path).write_text("requests.get('https://example.invalid', verify=False)\n")
+        try:
+            (self.repo / bad_path).write_text("requests.get('https://example.invalid', verify=False)\n")
+        except OSError as exc:
+            if exc.errno == errno.EILSEQ:
+                self.skipTest("Filesystem rejects non-UTF-8 filename bytes (e.g. macOS APFS)")
+            raise
         self.git("add", "-A")
         self.git("commit", "-qm", "non-utf8 path")
         head = self.git("rev-parse", "HEAD").strip()
