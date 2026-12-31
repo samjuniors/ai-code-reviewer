@@ -236,6 +236,42 @@ Append a short, factual checkpoint for every development/handoff session. Do not
 - Not run: wheel/sdist build (`setuptools`/`build`/`wheel` absent), interactive `/ai-code-reviewer:review` session, live BYOK LLM calls, live `pr-publish --publish`.
 - Next: open draft PR for `fix/py314-compat-and-docs-sync`, then create `feat/phase4-reviewbench-harness` for the Phase 4 offline evaluation harness and clean-change controls.
 
+## 2026-12-30 — Phase 4 offline ReviewBench evaluation harness & clean-change controls
+
+- Verified draft PR `#17` (`fix/py314-compat-and-docs-sync` @ `6593491`) passed all 3 GitHub Actions jobs (`metadata (3.11)`, `metadata (3.12)`, `metadata (3.14)` in run `#52744811156`).
+- Created stacked branch `feat/phase4-reviewbench-harness` from `6593491`.
+- Added:
+  - `benchmarks/controls.json`: 5 synthetic clean-change negative controls (`C01`–`C05`) across Python, TypeScript, and Markdown (`expected_findings: []`).
+  - `benchmarks/evaluation/result.schema.json`: updated `case_id` pattern to `^(?:V|C)[0-9]{2}$` so clean controls share the common result schema.
+  - `tools/validate_fixtures.py`: added `validate_controls()` while preserving `validate_cases()`.
+  - `reviewer/benchmark.py`: strict result-record validator (enforces pinned SHAs, schema, recursion bounds, and `_sensitive()` secret checks), `NOT_RUN` skeleton generator, disposable Git clean-control runner, offline local-snapshot case runner (never fetches or executes repo code), and blind precision/recall/F1/high-severity-miss/clean-false-alarm/token/cost scorer (`benchmark-scorecard-v1`).
+  - `reviewer/cli.py`: added `benchmark-init`, `benchmark-controls`, and `benchmark-score`.
+  - `tests/test_benchmark.py` and extended `tests/test_validate_fixtures.py`.
+- Verified across all 3 Windows runtimes (`-W error::ResourceWarning` + `tools/validate_fixtures.py`):
+  - Python 3.11.15: `206` run, `202` passed, `4` skipped, `0` failed (`59.101s`); `10` cases + `5` controls OK.
+  - Python 3.12.10: `206` run, `202` passed, `4` skipped, `0` failed (`58.460s`); `10` cases + `5` controls OK.
+  - Python 3.14.5: `206` run, `202` passed, `4` skipped, `0` failed (`92.402s`); `10` cases + `5` controls OK.
+  - `py -3.12 -m reviewer benchmark-controls --format markdown --fail-on-false-alarm`: exit `0` (`0 / 5` clean false alarms).
+- Not run: live ReviewBench runs against external LLMs / CodeRabbit / Codex, interactive `/ai-code-reviewer:review`, live `pr-publish --publish`, and Windows wheel/sdist build (`setuptools`/`build` absent).
+- Next: verify Phase 4 draft PR CI green, then await owner review/merge of PR `#17` + Phase 4 PR and explicit consent for live LLM/competitor runs and license/version decisions.
+
+## 2026-12-31 — Sync verification, Python 3.13 run, loopback proxy & finite-cost fixes
+
+- Verified local repository matches `origin` (clean worktree, no stashes, no extra worktrees): `main` @ `319984c`, draft PR `#17` (`fix/py314-compat-and-docs-sync` @ `6593491`, CI `#52744811156` green 3/3), draft PR `#18` (`feat/phase4-reviewbench-harness` @ `cc2abad`, CI `#52745509907` green 3/3). Three merged phase branches remain on remote pending owner cleanup.
+- Baseline Python 3.13.17 (Git 2.56.1) run exposed `1` real bug: `test_loopback_http_client_posts_comment_event_denies_redirect_and_hides_token` failed with `GITHUB_HTTP_400` because `reviewer/github_pr.py` did not bypass environment proxies on loopback hosts (unlike `providers.py`/`ollama.py`). Code audit also found `reviewer/benchmark.py` accepted non-finite (`NaN`/`Inf`) `cost_usd`.
+- Fixes applied on `feat/phase4-reviewbench-harness`:
+  1. `reviewer/github_pr.py`: extracted `_is_loopback_host()`, bypassed env proxies via `urllib.request.ProxyHandler({})` for loopback targets, and normalized 3xx `HTTPError` responses to `GITHUB_REDIRECT_DENIED` (with response body closed).
+  2. `reviewer/benchmark.py`: rejected non-finite `cost_usd` (`math.isfinite`).
+  3. Added regression tests in `tests/test_github_pr.py` and `tests/test_benchmark.py`.
+- Updated `docs/HANDOFF.md`, `docs/HANDOFF_STATE.json` (populated `draft_prs` for `#17`/`#18` and updated `latest_ci_run` to `#52745509907`), and `docs/VERIFICATION.md`.
+- Verification on Windows Python 3.13.17 (Git 2.56.1):
+  - `python tools/validate_fixtures.py`: OK (`10` cases + `5` controls).
+  - `python -m reviewer benchmark-controls --format markdown --fail-on-false-alarm`: exit `0` (`0` false alarms).
+  - `python -W error::ResourceWarning -m unittest discover -s tests`: **`207` run, `203` passed, `4` skipped, `0` failed** (`122.941s`; skips: 2 Windows symlink + 2 POSIX non-UTF-8).
+  - `python tools/release_preflight.py`: exit `3` / `BLOCKED` (`publishable_version`, `license_selected`).
+- Not run (blocked on owner authorization or missing local tools): merging PRs `#17`/`#18`, deleting the 3 merged remote phase branches, live BYOK LLM calls, interactive `/ai-code-reviewer:review` (`claude`/`codex`/`ollama` absent), live `pr-publish --publish`, live ReviewBench runs against CodeRabbit/Codex, and Windows wheel/sdist build (`setuptools`/`build`/`wheel` absent).
+- Next: await owner authorization to push/merge draft PRs `#17` and `#18`, clean up merged remote branches, and run consented live QA / license & version selection.
+
 
 
 

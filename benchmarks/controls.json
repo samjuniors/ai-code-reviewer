@@ -1,0 +1,67 @@
+{
+  "schema_version": "1.0",
+  "dataset": "Synthetic clean-change negative controls for false-alarm measurement",
+  "note": "Offline deterministic clean diffs (no planted defects). Expected findings: []. Used to measure false positives per PR without external network fetches.",
+  "controls": [
+    {
+      "id": "C01",
+      "language": "Python",
+      "scenario": "Safe subprocess execution with shell=False and env-var secret lookup",
+      "expected_findings": [],
+      "files": {
+        "runner.py": {
+          "base": "import subprocess\n\ndef check_status(repo_dir: str) -> str:\n    return repo_dir\n",
+          "head": "import os\nimport subprocess\n\ndef check_status(repo_dir: str) -> str:\n    token = os.environ.get(\"SERVICE_TOKEN\", \"\")\n    env = {**os.environ, \"NO_COLOR\": \"1\"}\n    if token:\n        env[\"HAS_TOKEN\"] = \"1\"\n    res = subprocess.run([\"git\", \"status\", \"--short\"], cwd=repo_dir, shell=False, capture_output=True, text=True, check=True, env=env)\n    return res.stdout\n"
+        }
+      }
+    },
+    {
+      "id": "C02",
+      "language": "Python",
+      "scenario": "Safe TLS default context and parameterized SQLite query",
+      "expected_findings": [],
+      "files": {
+        "storage.py": {
+          "base": "import sqlite3\n\ndef get_user_id(conn: sqlite3.Connection, name: str) -> int | None:\n    return None\n",
+          "head": "import sqlite3\nimport ssl\n\ndef make_tls_context() -> ssl.SSLContext:\n    ctx = ssl.create_default_context()\n    ctx.minimum_version = ssl.TLSVersion.TLSv1_2\n    return ctx\n\ndef get_user_id(conn: sqlite3.Connection, name: str) -> int | None:\n    row = conn.execute(\"SELECT id FROM users WHERE name = ?\", (name,)).fetchone()\n    return int(row[0]) if row else None\n"
+        }
+      }
+    },
+    {
+      "id": "C03",
+      "language": "Python",
+      "scenario": "Clean empty-input guard clause and pure helper extraction",
+      "expected_findings": [],
+      "files": {
+        "metrics.py": {
+          "base": "def average(values: list[float]) -> float:\n    return sum(values) / len(values)\n",
+          "head": "def average(values: list[float]) -> float | None:\n    if not values:\n        return None\n    return sum(values) / len(values)\n"
+        }
+      }
+    },
+    {
+      "id": "C04",
+      "language": "TypeScript",
+      "scenario": "Explicit path-traversal boundary check using path.resolve",
+      "expected_findings": [],
+      "files": {
+        "paths.ts": {
+          "base": "import * as path from \"path\";\n\nexport function joinSafe(root: string, rel: string): string {\n  return path.join(root, rel);\n}\n",
+          "head": "import * as path from \"path\";\n\nexport function joinSafe(root: string, rel: string): string {\n  const base = path.resolve(root);\n  const target = path.resolve(base, rel);\n  if (target !== base && !target.startsWith(base + path.sep)) {\n    throw new Error(\"OUTSIDE_ROOT\");\n  }\n  return target;\n}\n"
+        }
+      }
+    },
+    {
+      "id": "C05",
+      "language": "Markdown",
+      "scenario": "Documentation update with short non-secret example placeholder",
+      "expected_findings": [],
+      "files": {
+        "README.md": {
+          "base": "# Tool\n\nRun locally.\n",
+          "head": "# Tool\n\nRun locally with `API_KEY=example-key`.\n"
+        }
+      }
+    }
+  ]
+}

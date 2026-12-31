@@ -21,8 +21,14 @@
 - Need blinding and independent developer feedback before any product marketing claim.
 - A one-time leaderboard or vendor-reported benchmark is **secondary evidence**, not a direct test of this new product.
 
-## Run record
-See [result schema](../benchmarks/evaluation/result.schema.json) and [results policy](../benchmarks/results/README.md). All reviewers currently have status **NOT_RUN**.
+## Run record and offline Phase 4 harness
+See [result schema](../benchmarks/evaluation/result.schema.json), [clean-change controls](../benchmarks/controls.json), and [results policy](../benchmarks/results/README.md). All external competitor / live LLM reviewers currently have status **NOT_RUN**.
+
+Offline CLI commands (zero model calls, zero network fetches, zero untrusted code execution):
+
+- `python -m reviewer benchmark-init --reviewer <name> --include-controls`: generates `NOT_RUN` templates for `V01`–`V10` and `C01`–`C05`.
+- `python -m reviewer benchmark-controls --format markdown --fail-on-false-alarm`: runs static checks against disposable local Git fixtures for `C01`–`C05` (`0` false alarms on `ai-code-reviewer-static`).
+- `python -m reviewer benchmark-score --results <path>... --cases benchmarks/cases.json --references <refs.json>`: validates records against `result.schema.json` + pinned SHAs + secret checks and computes precision, recall, F1, high-severity misses, clean-control false alarms, tokens, and cost (`benchmark-scorecard-v1`).
 
 ## Primary references
 - https://github.com/review-bench/ReviewBench/tree/main/corpus/test

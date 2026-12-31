@@ -65,19 +65,26 @@ class PRTransport(Protocol):
     ) -> dict[str, Any]: ...
 
 
+def _is_loopback_host(host: str | None) -> bool:
+    if not host:
+        return False
+    lowered = host.lower()
+    if lowered == "localhost":
+        return True
+    try:
+        return ipaddress.ip_address(lowered).is_loopback
+    except ValueError:
+        return False
+
+
 def _validate_api_base(api_base: str) -> str:
     parsed = urllib.parse.urlsplit(api_base.rstrip("/"))
     if parsed.scheme not in ("https", "http") or not parsed.hostname:
         raise GitHubPublishError("INVALID_API_BASE")
     if parsed.query or parsed.fragment or parsed.username or parsed.password:
         raise GitHubPublishError("INVALID_API_BASE")
-    if parsed.scheme == "http":
-        try:
-            is_loopback = ipaddress.ip_address(parsed.hostname).is_loopback
-        except ValueError:
-            is_loopback = parsed.hostname == "localhost"
-        if not is_loopback:
-            raise GitHubPublishError("INSECURE_API_BASE_REQUIRES_HTTPS")
+    if parsed.scheme == "http" and not _is_loopback_host(parsed.hostname):
+        raise GitHubPublishError("INSECURE_API_BASE_REQUIRES_HTTPS")
     return api_base.rstrip("/")
 
 
@@ -323,7 +330,13 @@ class GitHubPRClient:
         self._token = token
         self._api_base = _validate_api_base(api_base)
         self._timeout = timeout
-        self._opener = urllib.request.build_opener(_NoRedirect())
+        host = urllib.parse.urlsplit(self._api_base).hostname
+        proxy_handler = (
+            urllib.request.ProxyHandler({})
+            if _is_loopback_host(host)
+            else urllib.request.ProxyHandler()
+        )
+        self._opener = urllib.request.build_opener(proxy_handler, _NoRedirect())
 
     @classmethod
     def from_env(
@@ -356,11 +369,14 @@ class GitHubPRClient:
             with self._opener.open(req, timeout=self._timeout) as resp:
                 raw = resp.read(MAX_RESPONSE_BYTES + 1)
         except urllib.error.HTTPError as exc:
+            code = exc.code
             try:
                 _ = exc.read(1024)
             finally:
                 exc.close()
-            raise GitHubPublishError(f"GITHUB_HTTP_{exc.code}") from None
+            if isinstance(code, int) and 300 <= code < 400:
+                raise GitHubPublishError("GITHUB_REDIRECT_DENIED") from None
+            raise GitHubPublishError(f"GITHUB_HTTP_{code}") from None
         except GitHubPublishError:
             raise
         except (OSError, urllib.error.URLError):

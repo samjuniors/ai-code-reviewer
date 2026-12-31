@@ -1,6 +1,6 @@
 # Roadmap — bounded v0.1 development and validation gates
 
-> **Current checkpoint (2026-12-27):** PR `#12` (`6edff2c`) passes **159/159** on Linux Python 3.12.16 (`0` skips) and **hosted GitHub Actions is now GREEN** (run `#52114064516`, runner `1000046176`, all steps passed). Windows matrix + wheel build re-run on `6edff2c`, native Claude/Antigravity MCP acceptance, model benchmarks, and release preflight (version/license) remain open.
+> **Current checkpoint (2026-12-30):** Phases 1–3 (PRs `#14`–`#16`) are merged on `main` (`319984c`, hosted CI green). Draft PR `#17` (`fix/py314-compat-and-docs-sync`) adds a `3.11`/`3.12`/`3.14` CI matrix and Python 3.14 deep-JSON test compatibility; `feat/phase4-reviewbench-harness` adds synthetic clean-change controls (`benchmarks/controls.json`) and the offline ReviewBench scorer (`reviewer/benchmark.py`). Live model benchmarks, interactive Claude sessions, and release preflight (version/license) remain open.
 
 This is a proposal, **not** a scheduled delivery plan. No release has been produced.
 
@@ -8,8 +8,8 @@ This is a proposal, **not** a scheduled delivery plan. No release has been produ
 - [x] Source-backed competitor landscape in Notion.
 - [x] Ten curated ReviewBench PR cases with exact base/head commits.
 - [x] Fixture metadata validator and CI specification.
-- [x] Run CI on GitHub and confirm green. (run `#52114064516` on PR `#12` `6edff2c`, 2026-12-27)
-- [ ] Validate a set of clean-change controls to measure false alarms.
+- [x] Run CI on GitHub and confirm green. (run `#52114064516` on PR `#12` `6edff2c`, 2026-12-27; `main` run `#52577588219`)
+- [x] Validate a set of clean-change controls to measure false alarms. (5 synthetic controls `C01`–`C05` in `benchmarks/controls.json`, offline static baseline `0` false alarms; live LLM controls still NOT RUN)
 
 ## R1 — external reviewer baselines
 - [ ] Ensure an isolated, approved development environment and vendor access.

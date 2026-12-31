@@ -1,24 +1,43 @@
 {
   "schema_version": 1,
-  "recorded_date": "2026-12-30",
+  "recorded_date": "2026-12-31",
   "timezone": "Asia/Kolkata",
   "repository": "samjuniors/-ai-code-reviewer",
   "visibility": "private",
   "project": "AI Code Reviewer",
   "release_status": "PRIVATE_DEVELOPMENT_NOT_PRODUCTION_READY",
   "checkpoint_kind": "development_progress_and_cross_agent_handoff",
-  "handoff_branch": "fix/py314-compat-and-docs-sync",
-  "source_base_branch": "main",
-  "source_base_head_sha": "319984c32d7f884d77f9fc5e248e8f4b7e852880",
-  "code_tested_ancestor_sha": "319984c32d7f884d77f9fc5e248e8f4b7e852880",
+  "handoff_branch": "feat/phase4-reviewbench-harness",
+  "source_base_branch": "fix/py314-compat-and-docs-sync",
+  "source_base_head_sha": "6593491",
+  "code_tested_ancestor_sha": "6593491",
   "branch_heads_observed": {
     "main": "319984c32d7f884d77f9fc5e248e8f4b7e852880",
+    "fix/py314-compat-and-docs-sync": "6593491f0f1f93cc0f9a947819e7689aae503ddb",
+    "feat/phase4-reviewbench-harness": "cc2abadc07399155062e9cabdfb2f3e7229136b1",
     "feat/phase1-ai-review-core": "c60eab929d51e1157329aed2265ff1a938f621da",
     "feat/phase2-static-analyzers": "19dba260b9fac1f004d8f07d8a25e5d7c598c25a",
     "feat/phase3-github-pr-publisher": "1052a653ba8f9a114edf41b4ec892d368e0979c2"
   },
-  "branch_divergence": "PRs #14 (30ed2b3), #15 (e566f2e), and #16 (08dbf5d) all merged into main; docs checkpoint 319984c on main; fix/py314-compat-and-docs-sync branched from 319984c.",
-  "draft_prs": [],
+  "branch_divergence": "PR #17 (fix/py314-compat-and-docs-sync @ 6593491) and stacked PR #18 (feat/phase4-reviewbench-harness @ cc2abad) open drafts with green 3-version CI; follow-up loopback proxy and non-finite cost_usd fixes added locally on PR #18 branch.",
+  "draft_prs": [
+    {
+      "number": 17,
+      "branch": "fix/py314-compat-and-docs-sync",
+      "base": "main",
+      "head_sha": "6593491f0f1f93cc0f9a947819e7689aae503ddb",
+      "ci_run_id": 52744811156,
+      "ci_conclusion": "success"
+    },
+    {
+      "number": 18,
+      "branch": "feat/phase4-reviewbench-harness",
+      "base": "fix/py314-compat-and-docs-sync",
+      "head_sha": "cc2abadc07399155062e9cabdfb2f3e7229136b1",
+      "ci_run_id": 52745509907,
+      "ci_conclusion": "success"
+    }
+  ],
   "verified_historical": [
     {
       "subject": "python_unittest",
@@ -131,8 +150,8 @@
   "next_tasks": [
     {
       "priority": "P1",
-      "task": "Build Phase 4 offline ReviewBench evaluation harness and clean-change controls.",
-      "owner": "incoming_agent",
+      "task": "Review and merge draft PR #17 (fix/py314-compat-and-docs-sync) and the stacked Phase 4 draft PR (feat/phase4-reviewbench-harness) once owner authorizes merge.",
+      "owner": "owner_then_agent",
       "state": "OPEN"
     },
     {
@@ -143,7 +162,7 @@
     },
     {
       "priority": "P1",
-      "task": "With explicit API/write consent, run live ai-review, pr-publish --publish on a disposable repo, and live ReviewBench comparisons against CodeRabbit/Codex.",
+      "task": "With explicit API/write consent, run live ai-review, pr-publish --publish on a disposable repo, and live ReviewBench comparisons against CodeRabbit/Codex using benchmark-score.",
       "owner": "owner_and_team",
       "state": "NOT_STARTED"
     },
@@ -324,65 +343,99 @@
   "tests_run_for_code_commit": [
     {
       "subject": "python_unittest",
-      "branch": "fix/py314-compat-and-docs-sync",
-      "base_sha": "319984c32d7f884d77f9fc5e248e8f4b7e852880",
+      "branch": "feat/phase4-reviewbench-harness",
+      "base_sha": "cc2abadc07399155062e9cabdfb2f3e7229136b1",
+      "platform": "Windows / Python 3.13.17 (Git 2.56.1)",
+      "discovered": 207,
+      "passed": 203,
+      "skipped": 4,
+      "failed": 0,
+      "duration_seconds": 122.941,
+      "status": "PASS_WINDOWS_WITH_EXPECTED_SKIPS",
+      "warnings": "ResourceWarning treated as error"
+    },
+    {
+      "subject": "fixture_and_controls_metadata",
+      "branch": "feat/phase4-reviewbench-harness",
+      "base_sha": "cc2abadc07399155062e9cabdfb2f3e7229136b1",
+      "platform": "Windows / Python 3.13.17",
+      "cases_count": 10,
+      "controls_count": 5,
+      "status": "PASS_OFFLINE_NOT_LIVE_ACCURACY"
+    },
+    {
+      "subject": "benchmark_controls_static_cli",
+      "branch": "feat/phase4-reviewbench-harness",
+      "base_sha": "cc2abadc07399155062e9cabdfb2f3e7229136b1",
+      "platform": "Windows / Python 3.13.17",
+      "controls_completed": 5,
+      "false_alarms": 0,
+      "status": "PASS_ZERO_STATIC_FALSE_ALARMS"
+    },
+    {
+      "subject": "python_unittest",
+      "branch": "feat/phase4-reviewbench-harness",
+      "base_sha": "6593491",
       "platform": "Windows / Python 3.11.15",
-      "discovered": 197,
-      "passed": 193,
+      "discovered": 206,
+      "passed": 202,
       "skipped": 4,
       "failed": 0,
-      "duration_seconds": 55.67,
+      "duration_seconds": 59.101,
       "status": "PASS_WINDOWS_WITH_EXPECTED_SKIPS",
       "warnings": "ResourceWarning treated as error"
     },
     {
       "subject": "python_unittest",
-      "branch": "fix/py314-compat-and-docs-sync",
-      "base_sha": "319984c32d7f884d77f9fc5e248e8f4b7e852880",
+      "branch": "feat/phase4-reviewbench-harness",
+      "base_sha": "6593491",
       "platform": "Windows / Python 3.12.10",
-      "discovered": 197,
-      "passed": 193,
+      "discovered": 206,
+      "passed": 202,
       "skipped": 4,
       "failed": 0,
-      "duration_seconds": 57.5,
+      "duration_seconds": 58.46,
       "status": "PASS_WINDOWS_WITH_EXPECTED_SKIPS",
       "warnings": "ResourceWarning treated as error"
     },
     {
       "subject": "python_unittest",
-      "branch": "fix/py314-compat-and-docs-sync",
-      "base_sha": "319984c32d7f884d77f9fc5e248e8f4b7e852880",
+      "branch": "feat/phase4-reviewbench-harness",
+      "base_sha": "6593491",
       "platform": "Windows / Python 3.14.5",
-      "discovered": 197,
-      "passed": 193,
+      "discovered": 206,
+      "passed": 202,
       "skipped": 4,
       "failed": 0,
-      "duration_seconds": 53.645,
+      "duration_seconds": 92.402,
       "status": "PASS_WINDOWS_WITH_EXPECTED_SKIPS",
       "warnings": "ResourceWarning treated as error"
     },
     {
-      "subject": "fixture_metadata",
-      "branch": "fix/py314-compat-and-docs-sync",
-      "base_sha": "319984c32d7f884d77f9fc5e248e8f4b7e852880",
+      "subject": "fixture_and_controls_metadata",
+      "branch": "feat/phase4-reviewbench-harness",
+      "base_sha": "6593491",
       "platform": "Windows / Python 3.11.15, 3.12.10, 3.14.5",
-      "count": 10,
-      "status": "PASS_METADATA_ONLY_NOT_ACCURACY"
+      "cases_count": 10,
+      "controls_count": 5,
+      "status": "PASS_OFFLINE_NOT_LIVE_ACCURACY"
     },
     {
-      "subject": "claude_plugin_validate_strict",
-      "branch": "fix/py314-compat-and-docs-sync",
-      "base_sha": "319984c32d7f884d77f9fc5e248e8f4b7e852880",
-      "host_version": "2.1.357 (Claude Code)",
-      "status": "PASS_MANIFEST_STRICT_INTERACTIVE_NOT_RUN"
+      "subject": "benchmark_controls_static_cli",
+      "branch": "feat/phase4-reviewbench-harness",
+      "base_sha": "6593491",
+      "platform": "Windows / Python 3.12.10",
+      "controls_completed": 5,
+      "false_alarms": 0,
+      "status": "PASS_ZERO_STATIC_FALSE_ALARMS"
     }
   ],
   "latest_ci_run": {
-    "run_id": 52577588219,
-    "commit": "319984c32d7f884d77f9fc5e248e8f4b7e852880",
+    "run_id": 52745509907,
+    "commit": "cc2abadc07399155062e9cabdfb2f3e7229136b1",
     "conclusion": "success",
-    "current_head": "319984c32d7f884d77f9fc5e248e8f4b7e852880",
-    "current_head_ci_status": "HOSTED_CI_GREEN_MAIN",
-    "url": "https://github.com/samjuniors/ai-code-reviewer/actions/runs/52577588219"
+    "current_head": "cc2abadc07399155062e9cabdfb2f3e7229136b1",
+    "current_head_ci_status": "HOSTED_CI_GREEN_PR18_3_MATRIX",
+    "url": "https://github.com/samjuniors/ai-code-reviewer/actions/runs/52745509907"
   }
 }
