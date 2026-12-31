@@ -17,8 +17,8 @@
   - Live `ruff 0.17.8`, `mypy 2.5.0`, `bandit 1.9.4` on vulnerable fixture (`5/5` `in_diff: true`) & clean controls (`C02`–`C05` `0`; `C01` `4` noisy lint/low hits).
   - Live `pr-publish --publish` on private disposable `samjuniors/ai-code-reviewer-pr-smoke#1`: sticky summary `CREATED` → `UPDATED` (`8247638581`), inline dedup verified (`2` posted → `2` skipped), `COMMENT`-only review (`6571588938`), coexists cleanly with CodeRabbit/Codex bots.
   - Live two-stage `ai-review` (`gemini-3.5-flash-lite` via `openai-compat`): PR `#1` caught `app.py:8` `shell=True` HIGH (skipped dead `verify = False`) and updated PR `#1`; `C01`–`C05` scored `0/5` false alarms (`C04` Verifier dropped `1` Finder FP).
-  - Live `V01`–`V10` ReviewBench fetch & baseline run (`gemini-3.5-flash-lite` + static): exposed **2 real gaps** — (1) `5/10` PRs (`V05`, `V07`–`V10`) hit `diff_exceeds_budget` (`max_context_chars=24000`, needs chunked/per-file review); (2) on the `5/10` completed PRs, Verifier dropped all `4` Finder findings + `1` ungrounded (`0` kept). Static `SEC001` caught `2` HIGH findings on `V10`.
-- **Active branch `fix/live-qa-polish`:** accepts UTF-8 BOM in `_read_review_file()` (PowerShell 5.1 DX) and stops Markdown-escaping underscores inside inline-comment status backticks.
+  - Live `V01`–`V10` ReviewBench (`gemini-3.5-flash-lite` + static): pre-chunking baseline hit `diff_exceeds_budget` on `5/10` and kept `0` findings. After implementing chunked per-file diff review (`build_review_chunks` / `run_chunked_ai_review`, full-diff secret scanning before chunking) and balancing `VERIFIER_SYSTEM`: **`0` `diff_exceeds_budget` blocks** (`9/10` reviewed, `V10` credential PR blocked by `detected_sensitive_material` in `0.4s`), **`6` grounded AI findings kept** (`V07`: 2 low, `V08`: 1 medium, `V09`: 2 high + 1 medium), and **`C01`–`C05` stayed `0/5` false alarms**.
+- **Open PR `#21` (`fix/live-qa-polish`):** UTF-8 BOM support in `_read_review_file()`, unescaped status tokens inside inline-comment backticks, chunked per-file diff review (`--max-chunks`, default `8`), balanced precision/recall `VERIFIER_SYSTEM`, and updated live QA evidence.
 - Repository remains **private, unlicensed (`0.1.0.dev0`), NOT production-ready** (owner confirmed keep private/unlicensed/`0.1.0.dev0` until live benchmarks & gaps are resolved).
 
 ## Product state and boundaries
@@ -63,9 +63,9 @@
 
 ## Next safe work
 
-1. **Implement chunked / per-file diff review** in `context_builder.py` + `ai_reviewer.py` to remove the `diff_exceeds_budget` block that stopped `5/10` ReviewBench PRs (`V05`, `V07`–`V10`).
-2. **Tune the Verifier prompt / threshold** (and add adjudicated gold-label references for `V01`–`V10`) so real defects aren't over-dropped while keeping `0/5` clean-control false alarms, then re-benchmark against CodeRabbit/Codex.
-3. With available tools, verify interactive Claude Code `/ai-code-reviewer:review`, native Antigravity MCP, and the remaining 5 analyzers (`semgrep`, `gitleaks`, `eslint`, `tsc`, `go_vet`).
+1. Adjudicate reference gold labels for `V01`–`V10` and run blind `benchmark-score` comparisons against CodeRabbit/Codex (Codex hit usage limit on PR `#1`; needs quota/access).
+2. With available tools, verify interactive Claude Code `/ai-code-reviewer:review`, native Antigravity MCP, and the remaining 5 analyzers (`semgrep`, `gitleaks`, `eslint`, `tsc`, `go_vet`).
+3. Consider optional higher `--max-chunks` / file-prioritization (skipping docs/templates when budget is tight) and reducing `bandit` low-noise alerts on `C01`.
 4. Owner selects license and stable version (`0.1.0`+) only after accuracy & security gates pass; optionally delete `samjuniors/ai-code-reviewer-pr-smoke`.
 
 ## Session-close rule

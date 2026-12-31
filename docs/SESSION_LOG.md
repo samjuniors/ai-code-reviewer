@@ -281,7 +281,10 @@ Append a short, factual checkpoint for every development/handoff session. Do not
 - Live two-stage `ai-review` with `gemini-3.5-flash-lite` via `openai-compat` (`gemini-2.5-flash` returned `404` deprecated for new users): PR `#1` caught `app.py:8` `shell=True` HIGH (ignored dead `verify = False`) and updated sticky summary + posted `1` AI inline comment (`2` static deduplicated). Clean controls `C01`–`C05` scored `0/5` false alarms (`C04` Verifier dropped `1` Finder FP).
 - Live `V01`–`V10` ReviewBench fetch + baseline (pinned exact SHAs in scratch, zero code execution): static `SEC001` caught `2` HIGH findings on `V10`; live Gemini (`max_context_chars=24000`) completed `5/10` (`V01`–`V04`, `V06`, `0` kept; Verifier dropped `4` + `1` ungrounded) and hit `diff_exceeds_budget` on `5/10` (`V05`, `V07`–`V10`).
 - Created `fix/live-qa-polish` to accept UTF-8 BOM in `_read_review_file()` (PowerShell 5.1) and avoid escaping underscores inside inline-comment status backticks.
-- Next: implement chunked/per-file diff review for >24k diffs, tune Verifier recall with adjudicated `V01`–`V10` references, and re-benchmark against CodeRabbit/Codex.
+- Implemented chunked per-file diff review (`split_diff_by_file`, `build_review_chunks`, `run_chunked_ai_review`, `--max-chunks` default `8`, full-diff `_sensitive()` check before any chunk is returned) and balanced `VERIFIER_SYSTEM` (drop only when refuted by visible code / dead / misread / nit; never drop solely by assuming unseen caller invariants).
+- Offline verification: `tests.test_ai_reviewer` (`14/14` passed, incl. `test_split_and_chunk_large_multifile_diff_with_full_secret_check`); `tests.test_github_pr` + `tests.test_push_pr_cli` (`12/12` passed, `1` Windows skip).
+- Live re-benchmark (`gemini-3.5-flash-lite`, `max_chunks=6`): **`0` `diff_exceeds_budget` blocks** (`9/10` reviewed; `V10` rightly blocked by `detected_sensitive_material` in `0.4s`), **`6` grounded AI findings kept** (`V07`: 2 low, `V08`: 1 medium, `V09`: 2 high + 1 medium incl. undefined `emptyWorkspaceData` & async unhandled promise rejection); **`C01`–`C05`: `0/5` false alarms**.
+- Next: verify PR `#21` 6/6 CI, merge to `main`, adjudicate `V01`–`V10` gold labels for blind `benchmark-score` vs CodeRabbit/Codex, and verify remaining analyzers/host plugins when available.
 
 
 
