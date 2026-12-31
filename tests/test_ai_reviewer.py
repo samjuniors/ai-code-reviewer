@@ -277,6 +277,24 @@ class ProviderAdapterTests(unittest.TestCase):
         self.assertEqual(captured["url"], "https://api.anthropic.com/v1/messages")
         self.assertEqual(captured["headers"]["x-api-key"], "sk-ant-test-key")
         self.assertEqual(captured["payload"]["model"], "claude-test")
+        self.assertEqual(captured["payload"]["max_tokens"], 16_000)
+
+        def openai_payload(base_url: str) -> dict:
+            def transport(_url, _headers, payload, _timeout):
+                captured["payload"] = payload
+                return {"choices": [{"message": {"content": '{"findings":[]}'}}]}
+
+            OpenAICompatProvider("m", base_url=base_url, api_key="k", transport=transport).complete(
+                system="s", prompt="p", max_output_chars=1000
+            )
+            return captured["payload"]
+
+        official = openai_payload("https://api.openai.com/v1")
+        self.assertEqual(official["max_completion_tokens"], 16_000)
+        self.assertNotIn("max_tokens", official)
+        self.assertNotIn("temperature", official)
+        self.assertEqual(openai_payload("https://example.com/v1")["max_tokens"], 16_000)
+        self.assertEqual(openai_payload("http://127.0.0.1:8000/v1")["max_tokens"], 2_048)
 
     def test_openai_compat_rejects_insecure_remote_http_and_allows_loopback(self):
         with self.assertRaisesRegex(ProviderError, "insecure_provider_endpoint"):

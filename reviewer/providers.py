@@ -21,6 +21,9 @@ ANTHROPIC_VERSION = "2023-06-01"
 DEFAULT_OPENAI_COMPAT_BASE = "https://api.openai.com/v1"
 MAX_RESPONSE_BYTES = 128_000
 MAX_OUTPUT_CHARS = 24_000
+# Hidden reasoning counts against the output limit; visible text is capped by max_output_chars.
+EXTERNAL_MAX_TOKENS = 16_000
+LOCAL_MAX_TOKENS = 2_048
 
 
 class ProviderError(Exception):
@@ -121,7 +124,7 @@ def _validate_common(model: str, timeout: int, max_tokens: int) -> None:
         raise ProviderError("invalid_model_name")
     if type(timeout) is not int or not 5 <= timeout <= 180:
         raise ProviderError("invalid_timeout")
-    if type(max_tokens) is not int or not 128 <= max_tokens <= 8192:
+    if type(max_tokens) is not int or not 128 <= max_tokens <= 32_000:
         raise ProviderError("invalid_token_budget")
 
 
@@ -141,7 +144,7 @@ class AnthropicProvider:
         api_key: str | None = None,
         api_key_env: str = "ANTHROPIC_API_KEY",
         timeout: int = 60,
-        max_tokens: int = 2048,
+        max_tokens: int = EXTERNAL_MAX_TOKENS,
         transport: TransportFn | None = None,
     ) -> None:
         _validate_common(model, timeout, max_tokens)
@@ -162,7 +165,7 @@ class AnthropicProvider:
         }
         payload = {
             "model": self.model,
-            "max_tokens": min(self.max_tokens, max(128, max_output_chars // 3)),
+            "max_tokens": self.max_tokens,
             "system": system,
             "messages": [{"role": "user", "content": prompt}],
         }
@@ -199,15 +202,18 @@ class OpenAICompatProvider:
         api_key: str | None = None,
         api_key_env: str = "OPENAI_API_KEY",
         timeout: int = 60,
-        max_tokens: int = 2048,
+        max_tokens: int | None = None,
         transport: TransportFn | None = None,
     ) -> None:
-        _validate_common(model, timeout, max_tokens)
         endpoint = base_url.rstrip("/") + "/chat/completions"
         _validate_endpoint(endpoint, allow_http_loopback=True)
         parsed = urllib.parse.urlparse(endpoint)
         is_local = parsed.scheme == "http" and _is_loopback_host(parsed.hostname)
         self.destination: Literal["local", "external"] = "local" if is_local else "external"
+        if max_tokens is None:
+            max_tokens = LOCAL_MAX_TOKENS if is_local else EXTERNAL_MAX_TOKENS
+        _validate_common(model, timeout, max_tokens)
+        self._is_openai = parsed.hostname == "api.openai.com"
         self.model = model.strip()
         self.endpoint = endpoint
         self.timeout = timeout
@@ -231,13 +237,16 @@ class OpenAICompatProvider:
             headers["Authorization"] = f"Bearer {self._api_key}"
         payload = {
             "model": self.model,
-            "max_tokens": min(self.max_tokens, max(128, max_output_chars // 3)),
-            "temperature": 0,
             "messages": [
                 {"role": "system", "content": system},
                 {"role": "user", "content": prompt},
             ],
         }
+        if self._is_openai:
+            # OpenAI reasoning models reject max_tokens and non-default temperature.
+            payload["max_completion_tokens"] = self.max_tokens
+        else:
+            payload.update(max_tokens=self.max_tokens, temperature=0)
         try:
             resp = self._transport(self.endpoint, headers, payload, self.timeout)
         except ProviderError:

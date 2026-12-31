@@ -123,7 +123,7 @@ class AnalyzerTests(unittest.TestCase):
             payload = {
                 "results": [
                     {
-                        "check_id": "custom.eval",
+                        "check_id": "C.Users.someone.rules.avoid-eval",
                         "path": str(self.repo / "app.py"),
                         "start": {"line": 2},
                         "extra": {"severity": "ERROR", "message": "Avoid eval"},
@@ -145,6 +145,7 @@ class AnalyzerTests(unittest.TestCase):
         self.assertIn("--metrics=off", seen_cmds[0])
         self.assertIn("--disable-version-check", seen_cmds[0])
         self.assertEqual(len(findings), 1)
+        self.assertEqual(findings[0]["rule_id"], "avoid-eval")
         self.assertEqual(findings[0]["severity"], "high")
         self.assertTrue(findings[0]["in_diff"])
 

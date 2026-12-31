@@ -286,9 +286,11 @@ Append a short, factual checkpoint for every development/handoff session. Do not
 - Live re-benchmark (`gemini-3.5-flash-lite`, `max_chunks=6`): **`0` `diff_exceeds_budget` blocks** (`9/10` reviewed; `V10` rightly blocked by `detected_sensitive_material` in `0.4s`), **`6` grounded AI findings kept** (`V07`: 2 low, `V08`: 1 medium, `V09`: 2 high + 1 medium incl. undefined `emptyWorkspaceData` & async unhandled promise rejection); **`C01`–`C05`: `0/5` false alarms**.
 - Next: verify PR `#21` 6/6 CI, merge to `main`, adjudicate `V01`–`V10` gold labels for blind `benchmark-score` vs CodeRabbit/Codex, and verify remaining analyzers/host plugins when available.
 
+## 2026-12-31 — Remaining analyzers, provider limits, plugin load, first benchmark scores
 
-
-
-
-
-
+- Branch `fix/semgrep-rule-id-path` from `main` (`3698a30`), uncommitted at time of writing.
+- Ran `semgrep`, `gitleaks`, `eslint`, `tsc`, `go vet` live; fixed `semgrep` rule IDs exposing the local config path.
+- Raised the external output limit to 16,000 tokens and sent OpenAI-compatible parameters to `api.openai.com`; the old limits cut off reasoning models.
+- Scored Codex, `gemini-3.5-flash-lite` and `gemini-4-helium` against ReviewBench gold labels (`docs/EVALUATION.md`). Correction: flash-lite's earlier "undefined `emptyWorkspaceData`" finding on `V09` is false; the function is defined in the same file.
+- Tests: 208 run, 204 passed, 4 skipped, 0 failed (Windows / Python 3.13, run per module). Fixture validator OK.
+- Not run: Claude/GPT/Gemini Pro/CodeRabbit benchmarks, interactive `/ai-code-reviewer:review`, deletion of `samjuniors/ai-code-reviewer-pr-smoke`.

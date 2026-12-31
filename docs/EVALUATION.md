@@ -1,4 +1,4 @@
-# Validation protocol — no live reviews executed
+# Validation protocol and results
 
 **Pilot set:** [benchmarks/cases.json](../benchmarks/cases.json), a purposive subset of 10 from ReviewBench's public 25-PR test selection. These ten are **not random or representative**. The fixture metadata was pinned on 2026-11-07.
 
@@ -22,13 +22,37 @@
 - A one-time leaderboard or vendor-reported benchmark is **secondary evidence**, not a direct test of this new product.
 
 ## Run record and offline Phase 4 harness
-See [result schema](../benchmarks/evaluation/result.schema.json), [clean-change controls](../benchmarks/controls.json), and [results policy](../benchmarks/results/README.md). All external competitor / live LLM reviewers currently have status **NOT_RUN**.
+See [result schema](../benchmarks/evaluation/result.schema.json), [clean-change controls](../benchmarks/controls.json), and [results policy](../benchmarks/results/README.md). See the scored run below for what has and has not been run.
 
 Offline CLI commands (zero model calls, zero network fetches, zero untrusted code execution):
 
 - `python -m reviewer benchmark-init --reviewer <name> --include-controls`: generates `NOT_RUN` templates for `V01`–`V10` and `C01`–`C05`.
 - `python -m reviewer benchmark-controls --format markdown --fail-on-false-alarm`: runs static checks against disposable local Git fixtures for `C01`–`C05` (`0` false alarms on `ai-code-reviewer-static`).
 - `python -m reviewer benchmark-score --results <path>... --cases benchmarks/cases.json --references <refs.json>`: validates records against `result.schema.json` + pinned SHAs + secret checks and computes precision, recall, F1, high-severity misses, clean-control false alarms, tokens, and cost (`benchmark-scorecard-v1`).
+
+## First scored run (2026-12-31)
+
+Gold labels: ReviewBench `golden/` (public, MIT), findings labelled `tp` only (136 across `V01`-`V10`; most were originally surfaced by LLM reviewers). Matching was done by meaning by Claude (Opus 5.6), one gold issue per finding, **not blinded and not human-confirmed**. An unmatched finding counts as a false positive even though it may be valid. Token use and cost were not captured. Raw records stay in git-ignored `benchmarks/results/`.
+
+| Reviewer | Real PRs scored | Matched / reported | Precision | Recall | High-severity misses | Clean-control alarms |
+| --- | --- | --- | --- | --- | --- | --- |
+| Codex CLI `0.174.0` review (`gpt-6-luna`, high) | 10/10 | 12/13 | 0.80 (includes control alarms) | 0.088 | 18 | 2 in 5 |
+| `ai-review` + `gemini-3.5-flash-lite` | 9/10 (`V10` blocked by secret check) | 0/3 | 0.00 | 0.00 | 24 | 0 in 5 |
+| `ai-review` + `gemini-4-helium` | 4/10 (free quota ran out) | 10/12 | 0.83 | 0.303 | 5 | NOT RUN |
+
+Same four PRs (`V01`-`V04`), the only like-for-like comparison of all three:
+
+| Reviewer | Matched / reported | Precision | Recall | F1 |
+| --- | --- | --- | --- | --- |
+| `ai-review` + `gemini-4-helium` | 10/12 | 0.83 | 0.303 | 0.44 |
+| Codex CLI review | 6/6 | 1.00 | 0.182 | 0.31 |
+| `ai-review` + `gemini-3.5-flash-lite` | 0/1 | 0.00 | 0.00 | N/A |
+
+- Four small PRs are too few for any claim of superiority.
+- With `--max-chunks 6`, flash-lite saw 6 of 38 chunks on `V07` and 6 of 9 on `V09`. Codex reviewed whole repositories.
+- Codex ran read-only, web search off, on two synthetic linked commits with the pinned trees and no remote. On Windows, `--ignore-user-config` also needs `-c windows.sandbox="elevated"`; without it every command is rejected and Codex still exits `0` with no findings.
+- Codex's `C04` alarm is technically correct: `joinSafe` rejects every path when the root is a drive or filesystem root. `C04` is therefore not a fully clean control and needs correcting before the next run.
+- NOT RUN: Claude Sonnet/Opus and GPT via API (no keys), Gemini Pro (free-tier quota is 0), CodeRabbit (Free plan gives summaries only, no line-by-line review).
 
 ## Primary references
 - https://github.com/review-bench/ReviewBench/tree/main/corpus/test

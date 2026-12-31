@@ -386,7 +386,8 @@ def _parse_semgrep(
         line = _safe_int_line(start.get("line")) if isinstance(start, dict) else None
         extra = item.get("extra") if isinstance(item.get("extra"), dict) else {}
         sev = _map_severity_word(extra.get("severity"), default="medium")
-        code = item.get("check_id") or "SEMGREP"
+        # Semgrep prefixes local rule IDs with the dotted config path; never expose that path.
+        code = str(item.get("check_id") or "SEMGREP").rsplit(".", 1)[-1]
         out.append(_make_finding("semgrep", code, sev, path, line, extra.get("message"), added))
     return out
 

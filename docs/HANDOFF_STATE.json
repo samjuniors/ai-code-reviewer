@@ -7,15 +7,15 @@
   "project": "AI Code Reviewer",
   "release_status": "PRIVATE_DEVELOPMENT_NOT_PRODUCTION_READY",
   "checkpoint_kind": "development_progress_and_cross_agent_handoff",
-  "handoff_branch": "fix/live-qa-polish",
+  "handoff_branch": "fix/semgrep-rule-id-path",
   "source_base_branch": "main",
-  "source_base_head_sha": "7c1634d",
+  "source_base_head_sha": "3698a30",
   "code_tested_ancestor_sha": "7c1634d",
   "branch_heads_observed": {
-    "main": "7c1634d",
-    "fix/live-qa-polish": "pending_commit"
+    "main": "3698a30",
+    "fix/semgrep-rule-id-path": "pending_commit"
   },
-  "branch_divergence": "PRs #14-#20 all merged on main (7c1634d, 6/6 cross-platform CI green); fix/live-qa-polish holds BOM/backtick polish and updated live QA evidence.",
+  "branch_divergence": "PRs #14-#20 all merged on main (7c1634d, 6/6 cross-platform CI green); PR #21 merged (3698a30); fix/semgrep-rule-id-path holds analyzer/provider fixes and first benchmark scores.",
   "draft_prs": [],
   "verified_historical": [
     {
