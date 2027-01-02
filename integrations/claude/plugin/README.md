@@ -1,6 +1,6 @@
 # AI Code Reviewer — Claude Code plugin bundle (draft)
 
-**Status: private pre-release prototype (`0.1.0.dev0`).** No public license has been selected, and native `claude plugin validate` / interactive Claude Code plugin loading has **not yet been verified** on a host with the `claude` CLI installed.
+**Status: private pre-release prototype (`0.1.0.dev0`).** No public license has been selected. On Claude Code `2.1.358` (Windows), `claude plugin validate --strict` passes and the plugin loads with both skills, both agents and all 8 MCP tools, and full `/ai-code-reviewer:review` runs (Finder, Verifier, Grounder) complete with Sonnet 5.6 and Opus 5.6. Grounding is limited to diffs of 60,000 characters and refuses diffs that contain detected secrets.
 
 ## What this bundles
 
@@ -18,6 +18,8 @@ Install the Python package into the interpreter you will configure (only after r
 ```sh
 python3 -m pip install --no-deps -e .
 ```
+
+On Windows, `python3` is often only a Microsoft Store shortcut and the MCP server then fails to start: set the plugin's `python_executable` option to `python` (or a full interpreter path).
 
 The MCP server exposes **8 read-only MCP tools** (`code_review_static`, `code_review_plan_ai`, `code_review_validate_agent_findings`, `code_review_orbit_gate`, `code_review_worktree`, `code_review_fix_plan`, `code_review_fix_recheck`, `code_review_ci_triage`). It does **not** invoke LLMs, upload source code, edit files, run project tests, write Orbit state, or approve merges.
 

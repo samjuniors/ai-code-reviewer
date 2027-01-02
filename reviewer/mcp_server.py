@@ -17,7 +17,7 @@ from typing import Any, BinaryIO, TextIO
 
 from . import __version__
 from .engine import review
-from .experiment import ExperimentBlocked, prepare_packet
+from .experiment import MAX_ALLOWED_CHARS, ExperimentBlocked, prepare_packet
 from .agent_review import AgentReviewError, validate_agent_findings
 from .gitdiff import GitReviewError
 from .policy import PolicyError, load_policy
@@ -251,7 +251,7 @@ def _tool_call(name: Any, args: Any, root: Path) -> dict[str, Any]:
                              behavior_evidence=args.get("behavior_evidence"))
     repo, base, head, policy = _request_args(args, root, tool=name)
     if name == "code_review_validate_agent_findings":
-        cap = args.get("max_input_chars", 16_000)
+        cap = args.get("max_input_chars", MAX_ALLOWED_CHARS)
         if type(cap) is not int or not 100 <= cap <= 60_000:
             raise InputError("INVALID_PLAN_OPTIONS")
         return validate_agent_findings(
@@ -264,7 +264,7 @@ def _tool_call(name: Any, args: Any, root: Path) -> dict[str, Any]:
         return review(repo, base, head, policy, max_bytes=cap)
     if name == "code_review_plan_ai":
         mode = args.get("mode", "paired")
-        cap = args.get("max_input_chars", 16_000)
+        cap = args.get("max_input_chars", MAX_ALLOWED_CHARS)
         if mode not in ("single", "paired") or type(cap) is not int or not 100 <= cap <= 60_000:
             raise InputError("INVALID_PLAN_OPTIONS")
         return prepare_packet(repo, base, head, policy, max_chars=cap).metadata(mode)
@@ -343,7 +343,7 @@ def dispatch(message: Any, root: Path) -> dict[str, Any] | None:
             result = _text_result(data)
         except (InputError, PolicyError, GitReviewError, ExperimentBlocked, FixCycleError, ValueError) as exc:
             # Do not propagate detailed Git errors, model source, stderr or file contents.
-            kind = exc.args[0] if isinstance(exc, (InputError, AgentReviewError)) and exc.args else type(exc).__name__
+            kind = exc.args[0] if isinstance(exc, (InputError, AgentReviewError, ExperimentBlocked)) and exc.args else type(exc).__name__
             result = _text_result({"status": "BLOCKED", "error_code": kind}, is_error=True)
         except Exception:
             result = _text_result({"status": "BLOCKED", "error_code": "INTERNAL_ERROR"}, is_error=True)

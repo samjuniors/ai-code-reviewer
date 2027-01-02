@@ -17,8 +17,8 @@
   - Live `ruff 0.17.8`, `mypy 2.5.0`, `bandit 1.9.4` on vulnerable fixture (`5/5` `in_diff: true`) & clean controls (`C02`–`C05` `0`; `C01` `4` noisy lint/low hits).
   - Live `pr-publish --publish` on private disposable `samjuniors/ai-code-reviewer-pr-smoke#1`: sticky summary `CREATED` → `UPDATED` (`8247638581`), inline dedup verified (`2` posted → `2` skipped), `COMMENT`-only review (`6571588938`), coexists cleanly with CodeRabbit/Codex bots.
   - Live two-stage `ai-review` (`gemini-3.5-flash-lite` via `openai-compat`): PR `#1` caught `app.py:8` `shell=True` HIGH (skipped dead `verify = False`) and updated PR `#1`; `C01`–`C05` scored `0/5` false alarms (`C04` Verifier dropped `1` Finder FP).
-  - Live `V01`–`V10` ReviewBench (`gemini-3.5-flash-lite` + static): pre-chunking baseline hit `diff_exceeds_budget` on `5/10` and kept `0` findings. After implementing chunked per-file diff review (`build_review_chunks` / `run_chunked_ai_review`, full-diff secret scanning before chunking) and balancing `VERIFIER_SYSTEM`: **`0` `diff_exceeds_budget` blocks** (`9/10` reviewed, `V10` credential PR blocked by `detected_sensitive_material` in `0.4s`), **`6` grounded AI findings kept** (`V07`: 2 low, `V08`: 1 medium, `V09`: 2 high + 1 medium), and **`C01`–`C05` stayed `0/5` false alarms**.
-- **Open PR `#21` (`fix/live-qa-polish`):** UTF-8 BOM support in `_read_review_file()`, unescaped status tokens inside inline-comment backticks, chunked per-file diff review (`--max-chunks`, default `8`), balanced precision/recall `VERIFIER_SYSTEM`, and updated live QA evidence.
+  - Live `V01`–`V10` ReviewBench (`gemini-3.5-flash-lite` + static): pre-chunking baseline hit `diff_exceeds_budget` on `5/10` and kept `0` findings. After implementing chunked per-file diff review (`build_review_chunks` / `run_chunked_ai_review`, full-diff secret scanning before chunking) and balancing `VERIFIER_SYSTEM`: **`0` `diff_exceeds_budget` blocks** (`9/10` reviewed, `V10` credential PR blocked by `detected_sensitive_material` in `0.4s`), **`6` grounded AI findings kept** (`V07`: 2 low, `V08`: 1 medium, `V09`: 2 high + 1 medium; the `emptyWorkspaceData` one was later found to be false), and **`C01`–`C05` stayed `0/5` false alarms**.
+- **Merged PR `#21` (`fix/live-qa-polish`, `3698a30`):** UTF-8 BOM support in `_read_review_file()`, unescaped status tokens inside inline-comment backticks, chunked per-file diff review (`--max-chunks`, default `8`), balanced precision/recall `VERIFIER_SYSTEM`, and updated live QA evidence.
 - Repository remains **private, unlicensed (`0.1.0.dev0`), NOT production-ready** (owner confirmed keep private/unlicensed/`0.1.0.dev0` until live benchmarks & gaps are resolved).
 
 ## Product state and boundaries
@@ -30,7 +30,7 @@
 - GitHub PR publishing (`pr-publish`) is **dry-run by default** (requires `--publish` and `GITHUB_TOKEN`), maintains **one sticky summary comment** (`<!-- ai-code-reviewer:summary:v1 -->`), deduplicates inline comments via fingerprinted markers (`<!-- ai-code-reviewer:fp:<hex16> -->`), only ever submits `event: "COMMENT"`, denies redirects, and scrubs sensitive/secret fields. The example workflow `integrations/github/pr-ai-review.yml.example` is **not** installed in `.github/workflows/` and blocks fork PRs.
 - All AI and analyzer findings remain evidence/hypotheses. Exact SHA/diff/path/line grounding does not establish semantic correctness or a verified fix without tests.
 - Orbit is optional. No production Orbit ledger or task state is mutated by the reviewer.
-- No measured Phase 4 CodeRabbit/Codex benchmark score exists yet.
+- First scored benchmark (Codex, Claude Sonnet/Opus and two Gemini models): see `docs/EVALUATION.md`. Small, not blinded; supports no superiority claim. CodeRabbit is still unscored.
 
 ## Latest merged changes (on `main` @ `08dbf5d`)
 
@@ -54,17 +54,16 @@
 
 - Release preflight (`python tools/release_preflight.py`) remains intentionally BLOCKED (`exit 3`: `0.1.0.dev0`, no license selected).
 - `claude plugin validate ./integrations/claude/plugin --strict --json` (`2.1.357 (Claude Code)`): `success: true`, `errors: []`, `warnings: []` (directory checks note missing `LICENSE` and `icon`).
-- **Interactive Claude Code `/ai-code-reviewer:review` session:** **NOT RUN** (requires live Claude model/API session consent).
+- **Claude Code `/ai-code-reviewer:review`:** **PASS** with Sonnet 5.6 and Opus 5.6 (2027-01-02, `-p` mode).
 - **Live GitHub PR comment publishing** (`pr-publish --publish` / `pr-ai-review.yml.example` on a disposable repo): **NOT RUN**.
 - **Live BYOK LLM calls** (`ai-review` against real Anthropic/OpenAI/Ollama APIs): **NOT RUN** (offline tests only).
 - **Windows wheel/sdist build** on `main`: **NOT RUN** (`setuptools`, `build`, and `wheel` are not installed in the local Windows Python environments).
-- Live `bandit`, `semgrep`, `gitleaks`, `tsc` binaries absent in VM (tested via fake runners).
-- No Phase 4 ReviewBench CodeRabbit/Codex benchmark scores yet.
+- All 8 external analyzers have now run live on Windows (`semgrep 1.190.0`, `gitleaks 8.30.1`, `eslint`, `tsc`, Go `1.27.5` added 2026-12-31).
 
 ## Next safe work
 
-1. Adjudicate reference gold labels for `V01`–`V10` and run blind `benchmark-score` comparisons against CodeRabbit/Codex (Codex hit usage limit on PR `#1`; needs quota/access).
-2. With available tools, verify interactive Claude Code `/ai-code-reviewer:review`, native Antigravity MCP, and the remaining 5 analyzers (`semgrep`, `gitleaks`, `eslint`, `tsc`, `go_vet`).
+1. Benchmark GPT and Gemini Pro (needs API key/billing) and CodeRabbit (needs a paid plan); finish Claude and `gemini-4-helium` on `V05`–`V10`; have a human confirm the finding matches.
+2. Support grounding for diffs over 60,000 characters; verify native Antigravity MCP.
 3. Consider optional higher `--max-chunks` / file-prioritization (skipping docs/templates when budget is tight) and reducing `bandit` low-noise alerts on `C01`.
 4. Owner selects license and stable version (`0.1.0`+) only after accuracy & security gates pass; optionally delete `samjuniors/ai-code-reviewer-pr-smoke`.
 

@@ -179,6 +179,25 @@ class MCPInteropTests(unittest.TestCase):
         self.assertTrue(out["isError"])
         self.assertEqual(out["structuredContent"]["error_code"], "GitReviewError")
 
+    def test_blocked_reason_is_reported(self):
+        out = self.tool("code_review_plan_ai", max_input_chars=100)
+        self.assertTrue(out["isError"])
+        self.assertEqual(out["structuredContent"]["error_code"], "diff_exceeds_budget")
+
+    def test_grounding_accepts_diff_over_16k_chars_by_default(self):
+        (self.project / "big.py").write_text("value = 1\n" * 3000, encoding="utf-8")
+        self.git("add", ".")
+        self.git("commit", "-qm", "big")
+        plan = self.tool("code_review_plan_ai", mode="single")["structuredContent"]
+        record = {
+            "base_sha": plan["base_sha"], "head_sha": plan["head_sha"], "diff_sha256": plan["diff_sha256"],
+            "role": "independent",
+            "findings": [{"path": "big.py", "line": 2, "severity": "low", "category": "correctness",
+                          "summary": "Repeated assignment", "rationale": "Value is reassigned."}],
+        }
+        out = self.tool("code_review_validate_agent_findings", review_report=record)
+        self.assertEqual(out["structuredContent"]["accepted_count"], 1)
+
     def test_disallow_absolute_repo_outside_root(self):
         with tempfile.TemporaryDirectory() as foreign:
             out = self.tool("code_review_static", repo=foreign)

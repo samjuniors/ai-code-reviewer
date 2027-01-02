@@ -108,7 +108,7 @@ def main(argv: list[str] | None = None) -> int:
     host_review.add_argument("--head", required=True)
     host_review.add_argument("--agent-report", type=Path, required=True)
     host_review.add_argument("--policy", type=Path)
-    host_review.add_argument("--max-input-chars", type=int, default=16_000)
+    host_review.add_argument("--max-input-chars", type=int, default=60_000)
     triage = sub.add_parser("ci-triage", help="classify a bounded local CI JSON record (never execute fixes)")
     triage.add_argument("--input", type=Path, required=True)
     fix = sub.add_parser("fix-plan", help="generate bounded, unapproved coding-agent repair tasks")
