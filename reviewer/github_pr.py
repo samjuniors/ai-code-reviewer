@@ -23,6 +23,8 @@ import re
 import urllib.error
 import urllib.parse
 import urllib.request
+
+from . import __version__
 from typing import Any, Protocol
 
 from .experiment import _sensitive
@@ -361,7 +363,7 @@ class GitHubPRClient:
         headers = {
             "Accept": "application/vnd.github+json",
             "Authorization": f"Bearer {self._token}",
-            "User-Agent": "ai-code-reviewer/0.1.0.dev0",
+            "User-Agent": f"ai-code-reviewer/{__version__}",
             "X-GitHub-Api-Version": "2022-11-28",
         }
         if data is not None:

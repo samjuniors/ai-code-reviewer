@@ -1,2 +1,2 @@
-"""Local, read-only code reviewer prototype."""
-__version__ = "0.1.0.dev0"
+"""Local, read-only code reviewer."""
+__version__ = "0.1.0"

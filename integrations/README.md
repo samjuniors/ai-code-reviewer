@@ -169,8 +169,8 @@ not a claim of passed native integration tests in every host.
 Before a release, record the host version, exact server executable, tool
 discovery, denied/successful calls, behavior under permission prompts,
 symlink/path escape tests and actual task-gate readback. See
-[real-host acceptance issue #3](https://github.com/samjuniors/-ai-code-reviewer/issues/3)
-and [GitHub Actions issue #1](https://github.com/samjuniors/-ai-code-reviewer/issues/1).
+[real-host acceptance issue #3](https://github.com/samjuniors/ai-code-reviewer/issues/3)
+and [GitHub Actions issue #1](https://github.com/samjuniors/ai-code-reviewer/issues/1).
 
 ## Optional Git pre-push and GitHub PR review (v0.3 draft)
 

@@ -57,7 +57,8 @@ Same four PRs (`V01`-`V04`), the only like-for-like comparison of all five:
 - Codex ran read-only, web search off, on two synthetic linked commits with the pinned trees and no remote. On Windows, `--ignore-user-config` also needs `-c windows.sandbox="elevated"`; without it every command is rejected and Codex still exits `0` with no findings.
 - Claude ran `/ai-code-reviewer:review` through a signed-in Claude Code `2.1.358`. Averages per PR: Sonnet 69 s, Opus 82 s. Estimated at API prices for the four PRs: $1.52 and $3.62. The adjudicator is also a Claude model, which is a possible bias.
 - Some unmatched findings look valid. For example Sonnet, Opus and helium each reported that non-string `flags` crashes `validatePattern` on `V01`, which the gold labels do not contain.
-- The original `C04` control had a real bug (`joinSafe` rejected every path under a filesystem root), which Codex, Sonnet and Opus all reported. It was corrected on 2027-01-02; those three were rerun on it with 0 findings. The flash-lite result for `C04` is from the old version.
+- The original `C04` control had a real bug (`joinSafe` rejected every path under a filesystem root), which Codex, Sonnet and Opus all reported. It was corrected on 2027-01-02; Codex, Sonnet, Opus, and `gemini-3.5-flash-lite` were all rerun on it with 0 findings.
+- `gemini-4-helium` clean controls attempted on 2027-01-02 returned `ERROR` on `C01`–`C03` (30s probe timed out with `status: FAILED`, `rc=4`); `C04`–`C05` remain `NOT_RUN`.
 - NOT RUN: Claude on `V05`-`V10`, GPT via API (no key), Gemini Pro (free-tier quota is 0), CodeRabbit (Free plan gives summaries only, no line-by-line review).
 
 ## Primary references

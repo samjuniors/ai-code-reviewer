@@ -1,21 +1,21 @@
 {
   "schema_version": 1,
-  "recorded_date": "2026-12-31",
+  "recorded_date": "2027-01-02",
   "timezone": "Asia/Kolkata",
-  "repository": "samjuniors/-ai-code-reviewer",
-  "visibility": "private",
+  "repository": "samjuniors/ai-code-reviewer",
+  "visibility": "public",
   "project": "AI Code Reviewer",
-  "release_status": "PRIVATE_DEVELOPMENT_NOT_PRODUCTION_READY",
-  "checkpoint_kind": "development_progress_and_cross_agent_handoff",
-  "handoff_branch": "fix/semgrep-rule-id-path",
+  "release_status": "RELEASE_CANDIDATE_0_1_0_MIT",
+  "checkpoint_kind": "release_0_1_0_prep_and_cross_agent_handoff",
+  "handoff_branch": "chore/release-housekeeping-0.1.0",
   "source_base_branch": "main",
-  "source_base_head_sha": "3698a30",
-  "code_tested_ancestor_sha": "7c1634d",
+  "source_base_head_sha": "b0b5446",
+  "code_tested_ancestor_sha": "55d5566add910c06449f80829074a536169a86e6",
   "branch_heads_observed": {
-    "main": "3698a30",
-    "fix/semgrep-rule-id-path": "pending_commit"
+    "main": "b0b5446",
+    "chore/release-housekeeping-0.1.0": "pending_commit"
   },
-  "branch_divergence": "PRs #14-#20 all merged on main (7c1634d, 6/6 cross-platform CI green); PR #21 merged (3698a30); fix/semgrep-rule-id-path holds analyzer/provider fixes and first benchmark scores.",
+  "branch_divergence": "PRs #14-#22 all merged on main (b0b5446, 6/6 cross-platform CI green on #22); chore/release-housekeeping-0.1.0 holds pre-release housekeeping and docs sync.",
   "draft_prs": [],
   "verified_historical": [
     {
@@ -102,8 +102,8 @@
     },
     {
       "id": "claude_native",
-      "status": "NOT_VERIFIED",
-      "note": "Claude Code 2.1.307 attempt on 2026-11-19 did not complete a reviewer MCP tool call."
+      "status": "PASS_WINDOWS_2_1_358",
+      "note": "Claude Code 2.1.358 loaded plugin with 8 MCP tools (python_executable=python) and completed /ai-code-reviewer:review with Sonnet 5.6 and Opus 5.6 on 2027-01-02."
     },
     {
       "id": "antigravity_native",
@@ -111,51 +111,39 @@
     },
     {
       "id": "public_license",
-      "status": "BLOCKED_OWNER",
-      "note": "No distribution license/EULA selected; release preflight blocked."
+      "status": "RESOLVED_MIT",
+      "note": "Owner selected MIT License on 2027-01-02; LICENSE added at repo root and plugin root."
     },
     {
       "id": "publishable_version",
-      "status": "BLOCKED_OWNER",
-      "note": "Current project version remains 0.1.0.dev0; release version not selected."
+      "status": "RESOLVED_0_1_0",
+      "note": "Owner approved 0.1.0 across pyproject.toml, reviewer/__init__.py, reviewer/github_pr.py (via __version__), and plugin.json."
     },
     {
       "id": "semantics_benchmarks_security_release",
-      "status": "NOT_VERIFIED",
-      "note": "No scored real-model benchmark, macOS matrix, Windows re-run on fedb08c, independent security/privacy signoff or production PR integration. Linux Python 3.12.16 passed 156/156 (0 skips) on fedb08c."
+      "status": "PARTIAL",
+      "note": "All 8 external analyzers, live pr-publish smoke, and first pilot ReviewBench scores (Codex 10/10, flash-lite 9/10 + fixed C04 0 FP, helium/Sonnet/Opus 4/10) completed. Remaining: helium C01-C05 (C01-C03 returned ERROR/timeout), Sonnet V05-V10, human adjudication, independent security/privacy review, and owner license/version decisions."
     }
   ],
   "tests_run_for_this_handoff_commit": [],
   "next_tasks": [
     {
       "priority": "P1",
-      "task": "Review and merge draft PR #17 (fix/py314-compat-and-docs-sync) and the stacked Phase 4 draft PR (feat/phase4-reviewbench-harness) once owner authorizes merge.",
+      "task": "Wait for 6/6 CI on PR #23 (chore/release-housekeeping-0.1.0), merge to main, tag v0.1.0, and publish GitHub Release artifacts (.whl/.tar.gz + SHA-256).",
       "owner": "owner_then_agent",
       "state": "OPEN"
     },
     {
       "priority": "P1",
-      "task": "Test integrations/claude/plugin/ (/ai-code-reviewer:review) in an interactive Claude Code CLI session (claude plugin validate --strict passed on 2.1.357; interactive session requires API spend consent).",
+      "task": "Triage open GitHub issues #3, #6, and #8; keep samjuniors/ai-code-reviewer-pr-smoke for now.",
       "owner": "owner_then_agent",
       "state": "OPEN"
     },
     {
-      "priority": "P1",
-      "task": "With explicit API/write consent, run live ai-review, pr-publish --publish on a disposable repo, and live ReviewBench comparisons against CodeRabbit/Codex using benchmark-score.",
+      "priority": "P2",
+      "task": "Complete post-0.1.0 benchmark gaps: retry helium C01-C05 when quota/latency allows, finish Claude Sonnet 5.6 on V05-V10, and human-spot-check matches.",
       "owner": "owner_and_team",
-      "state": "NOT_STARTED"
-    },
-    {
-      "priority": "P2",
-      "task": "Re-verify Windows wheel/sdist build in an isolated venv with setuptools/build installed.",
-      "owner": "incoming_agent",
       "state": "OPEN"
-    },
-    {
-      "priority": "P2",
-      "task": "Owner selects distribution/license and stable version before any public release or tag.",
-      "owner": "owner",
-      "state": "BLOCKED_OWNER"
     }
   ],
   "explicit_denials": [
@@ -410,11 +398,11 @@
     }
   ],
   "latest_ci_run": {
-    "run_id": 52923545312,
-    "commit": "7c1634d",
+    "run_id": 53245687196,
+    "commit": "55d5566add910c06449f80829074a536169a86e6",
     "conclusion": "success",
-    "current_head": "7c1634d",
-    "current_head_ci_status": "HOSTED_CI_GREEN_6_OF_6_CROSS_PLATFORM",
-    "url": "https://github.com/samjuniors/ai-code-reviewer/actions/runs/52923545312"
+    "current_head": "b0b5446",
+    "current_head_ci_status": "PR22_MERGED_6_OF_6_GREEN",
+    "url": "https://github.com/samjuniors/ai-code-reviewer/actions/runs/53245687196"
   }
 }

@@ -46,8 +46,8 @@ class ClaudePluginTests(unittest.TestCase):
         for forbidden_prefix in ("claude-", "anthropic-", "anthropics-", "cc-plugin-"):
             self.assertFalse(name.startswith(forbidden_prefix))
         self.assertNotIn(name, {"claude", "anthropic", "anthropics", "claude-code", "claude-mods"})
-        # Keep private/unlicensed until owner selects a license.
-        self.assertNotIn("license", manifest)
+        # License is explicitly selected as MIT.
+        self.assertEqual(manifest.get("license"), "MIT")
         # Keep versions aligned with pyproject.toml and package __version__.
         pyproject = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
         self.assertEqual(manifest["version"], __version__)
@@ -83,7 +83,7 @@ class ClaudePluginTests(unittest.TestCase):
         bundled = (PLUGIN_DIR / "skills" / "ai-code-review" / "SKILL.md").read_text(encoding="utf-8")
         expected = source.replace(
             "(../../docs/PUSH_AND_PR.md)",
-            "(https://github.com/samjuniors/-ai-code-reviewer/blob/main/docs/PUSH_AND_PR.md)",
+            "(https://github.com/samjuniors/ai-code-reviewer/blob/main/docs/PUSH_AND_PR.md)",
         )
         self.assertEqual(bundled, expected)
         self.assertNotIn("../../docs/", bundled)

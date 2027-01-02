@@ -1,15 +1,14 @@
 # Samjuniors AI Code Reviewer
 
-> **Agent continuity (2026-12-30):** Start at [AGENTS.md](AGENTS.md), [Claude Code instructions](CLAUDE.md), and the [cross-agent handoff](docs/HANDOFF.md). The [dated machine-readable checkpoint](docs/HANDOFF_STATE.json) captures actual branch references, tests, blockers and next work.
+> **Agent continuity (2027-01-02):** Start at [AGENTS.md](AGENTS.md), [Claude Code instructions](CLAUDE.md), and the [cross-agent handoff](docs/HANDOFF.md). The [dated machine-readable checkpoint](docs/HANDOFF_STATE.json) captures branch references, tests, blockers, and next work.
 
 **Independent, local-first code review for coding agents. Orbit is optional.**
 
-> **Status: private pre-release development (`0.1.0.dev0`) — NOT PUBLIC,
-> NOT PRODUCTION READY.** Static checks, external analyzer wrappers, two-stage
-> BYOK AI review (`ai-review`), and GitHub PR publishing (`pr-publish`, dry-run
-> default) are implemented and tested offline/with fake transports. Live LLM
-> quality benchmarks, interactive Claude Code sessions, and live GitHub PR
-> publishing have **not** been executed yet. Do not treat no findings as approval.
+> **Status: `v0.1.0` (MIT License, public repository).** Cross-platform CI is
+> 6/6 green, all 8 external analyzers, live `pr-publish`, and live Claude Code
+> plugin runs (`/ai-code-reviewer:review` with Sonnet 5.6 and Opus 5.6) have
+> passed. ReviewBench evaluation is a partial pilot (see
+> [EVALUATION.md](docs/EVALUATION.md)); do not treat zero findings as approval.
 
 ## Why we're building it
 
@@ -23,22 +22,23 @@ Codex, Claude or other reviewers.
 
 | Capability | State |
 | --- | --- |
-| Read-only committed Git diff review | Implemented; small heuristic rule set |
-| Before-commit staged/unstaged tracked changes | Implemented; untracked contents excluded |
+| Read-only committed Git diff review (`review`) | Implemented; small heuristic rule set |
+| Before-commit staged/unstaged tracked changes (`review-worktree`) | Implemented; untracked contents excluded |
 | Possible credentials, Python `shell=True`, insecure TLS patterns | Limited static detection only |
 | Task-scoped forbidden/expected path policy | Implemented; no semantic acceptance verification |
-| Offline paired AI-review planning | Implemented; no model calls |
+| Offline paired AI-review planning (`plan-ai`) | Implemented; no model calls |
 | Local Ollama AI experiment (`ai-review-local`) | Explicit-consent, mock/loopback tested; real model unverified |
-| Two-stage BYOK AI review (`ai-review`: Finder → Verifier → Grounder) | Implemented (`anthropic`, `openai-compat`, `ollama`); offline fake-transport tested only |
-| Opt-in external static analyzers (`analyze` / `--analyzers`) | Implemented (`ruff`, `mypy`, `bandit`, `semgrep`, `gitleaks`, `eslint`, `tsc`, `go_vet`); zero installs, explicit trust/config gates |
-| Read-only MCP server, 8 tools | Implemented; native Windows Codex invocation verified (2026-11-18) |
-| Claude Code plugin bundle (`integrations/claude/plugin/`) | Manifest/agents/skills/`/ai-code-reviewer:review`; `claude plugin validate --strict` passed; live session NOT RUN |
-| Host-authored semantic findings location validation | Implemented; verifies added-line grounding, NOT defect correctness |
+| Two-stage BYOK AI review (`ai-review`: Finder → Verifier → Grounder) | Implemented (`anthropic`, `openai-compat`, `ollama`), chunked diff review, 16k output limit; Gemini tested live, OpenAI/Anthropic offline-tested |
+| Opt-in external static analyzers (`analyze` / `--analyzers`) | All 8 (`ruff`, `mypy`, `bandit`, `semgrep`, `gitleaks`, `eslint`, `tsc`, `go_vet`) tested live on Windows; zero installs, explicit trust/config gates |
+| Read-only MCP server, 8 tools (`ai-code-reviewer-mcp`) | Implemented; native Codex & Claude Code verified, cross-platform root canonicalization |
+| Claude Code plugin bundle (`integrations/claude/plugin/`) | `validate --strict` passes; live `/ai-code-reviewer:review` completed with Sonnet 5.6 and Opus 5.6 (Windows `2.1.358`) |
+| Host-authored semantic findings location validation | Implemented; diffs up to `60,000` chars with explicit block reasons; verifies added-line grounding, NOT defect correctness |
 | Optional Orbit checkpoint handoff | Synthetic Windows Codex + Orbit Core v0.31.0 verified |
 | Fix-plan, caller-reported recheck, CI diagnosis | Implemented; no autonomous edits or test execution |
 | Opt-in pre-push / PR check examples | Implemented as examples; not installed or enabled |
-| Sticky PR summary + deduplicated inline comments (`pr-publish`) | Implemented (dry-run default, `COMMENT`-only); loopback/offline tested, live PR NOT RUN |
-| Scored competitor benchmarks and public release | Not completed (`BLOCKED` on owner license/version and live benchmarks) |
+| Sticky PR summary + deduplicated inline comments (`pr-publish`) | Dry-run default, `COMMENT`-only; live smoke verified on private disposable GitHub PR |
+| ReviewBench pilot (`V01`–`V10`, `C01`–`C05`) | Partial pilot scored (Codex 10/10, flash-lite 9/10, helium/Sonnet/Opus 4/10; CodeRabbit unscored); see [EVALUATION.md](docs/EVALUATION.md) |
+| First release (`0.1.0`) | MIT licensed, version aligned across `pyproject.toml`, `__init__.py`, and `plugin.json`; GitHub Releases artifacts |
 
 ## Requirements and basic use
 
@@ -110,15 +110,17 @@ defects.
 
 ## Verification and privacy
 
-The offline unit suite covers deterministic static checks, MCP stdio boundaries,
-two-stage BYOK review (fake transports), external analyzer wrappers, and dry-run/loopback
-PR publishing across Python 3.11, 3.12, and 3.14; see [VERIFICATION.md](docs/VERIFICATION.md)
-for exact commit-scoped counts and Windows symlink/POSIX path skips.
-Benchmark metadata validation (10 pinned fixtures) is **not** an accuracy score.
+The unit suite covers deterministic static checks, MCP stdio boundaries,
+two-stage BYOK review (fake transports), external analyzer wrappers,
+ReviewBench harness validation, and dry-run/loopback PR publishing across the
+6-job GitHub Actions matrix (**Linux Python 3.11–3.14, Windows 3.12, macOS
+3.12**) with `-W error::ResourceWarning`. See [VERIFICATION.md](docs/VERIFICATION.md)
+for exact commit-scoped counts, live QA evidence, and Windows symlink/POSIX path
+skips.
 
 ```sh
 python tools/validate_fixtures.py
-python -m unittest discover -s tests -v
+python -W error::ResourceWarning -m unittest discover -s tests -v
 python tools/release_preflight.py
 ```
 
@@ -126,21 +128,30 @@ Read [Security](SECURITY.md), [privacy and data flows](docs/PRIVACY.md) and
 [release blockers](docs/RELEASE_CHECKLIST.md) before connecting a model or
 using this with an untrusted project.
 
-The private source has **no selected public license**. No rights to
-redistribute or reuse the source are implied. The owner must choose license,
-contact/support and publication policy before making it public.
+Licensed under the [MIT License](LICENSE).
 
-## Source documentation
+## Documentation
 
-[Architecture](docs/ARCHITECTURE.md) ·
-[Development](docs/DEVELOPMENT.md) ·
-[Research](docs/RESEARCH.md) ·
-[Evaluation](docs/EVALUATION.md) ·
+**User & security docs:**
+[Changelog](CHANGELOG.md) ·
+[Security](SECURITY.md) ·
+[Privacy](docs/PRIVACY.md) ·
+[Integrations](integrations/README.md) ·
+[Opt-in GitHub/PR gate](docs/PUSH_AND_PR.md) ·
 [Repair and CI](docs/REPAIR_AND_CI.md) ·
 [Agent findings evidence](docs/AGENT_REVIEW_EVIDENCE.md) ·
-[Actions runner recovery](docs/ACTIONS_RUNNER_RECOVERY.md) ·
-[Opt-in GitHub/PR gate](docs/PUSH_AND_PR.md) ·
-[Benchmark limitations](docs/MARKET_VALIDATION.md).
+[Evaluation & pilot scores](docs/EVALUATION.md) ·
+[Release checklist](docs/RELEASE_CHECKLIST.md).
 
-**Source repository:** https://github.com/samjuniors/-ai-code-reviewer
-(the leading hyphen is part of the current private repository name).
+**Engineering & continuity history:**
+[Architecture](docs/ARCHITECTURE.md) ·
+[Development](docs/DEVELOPMENT.md) ·
+[Roadmap](docs/ROADMAP.md) ·
+[Verification index](docs/VERIFICATION.md) ·
+[Handoff](docs/HANDOFF.md) ·
+[Session log](docs/SESSION_LOG.md) ·
+[Research](docs/RESEARCH.md) ·
+[Benchmark limitations](docs/MARKET_VALIDATION.md) ·
+[Actions runner recovery](docs/ACTIONS_RUNNER_RECOVERY.md).
+
+**Source repository:** https://github.com/samjuniors/ai-code-reviewer

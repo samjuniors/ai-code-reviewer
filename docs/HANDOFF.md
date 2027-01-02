@@ -1,6 +1,6 @@
 # Cross-agent development handoff — AI Code Reviewer
 
-**Checkpoint:** 2026-12-31 (UTC / Asia/Kolkata). **Repository:** samjuniors/-ai-code-reviewer (private; remote redirects to `samjuniors/ai-code-reviewer`). **Stage:** active pre-release development; **NOT production-ready**. Git commits and live PR metadata remain authoritative.
+**Checkpoint:** 2027-01-02 (UTC / Asia/Kolkata). **Repository:** `samjuniors/ai-code-reviewer` (**PUBLIC**, **MIT License**, **`0.1.0`**). Git commits and live PR metadata remain authoritative.
 
 ## Read first
 
@@ -19,7 +19,7 @@
   - Live two-stage `ai-review` (`gemini-3.5-flash-lite` via `openai-compat`): PR `#1` caught `app.py:8` `shell=True` HIGH (skipped dead `verify = False`) and updated PR `#1`; `C01`–`C05` scored `0/5` false alarms (`C04` Verifier dropped `1` Finder FP).
   - Live `V01`–`V10` ReviewBench (`gemini-3.5-flash-lite` + static): pre-chunking baseline hit `diff_exceeds_budget` on `5/10` and kept `0` findings. After implementing chunked per-file diff review (`build_review_chunks` / `run_chunked_ai_review`, full-diff secret scanning before chunking) and balancing `VERIFIER_SYSTEM`: **`0` `diff_exceeds_budget` blocks** (`9/10` reviewed, `V10` credential PR blocked by `detected_sensitive_material` in `0.4s`), **`6` grounded AI findings kept** (`V07`: 2 low, `V08`: 1 medium, `V09`: 2 high + 1 medium; the `emptyWorkspaceData` one was later found to be false), and **`C01`–`C05` stayed `0/5` false alarms**.
 - **Merged PR `#21` (`fix/live-qa-polish`, `3698a30`):** UTF-8 BOM support in `_read_review_file()`, unescaped status tokens inside inline-comment backticks, chunked per-file diff review (`--max-chunks`, default `8`), balanced precision/recall `VERIFIER_SYSTEM`, and updated live QA evidence.
-- Repository remains **private, unlicensed (`0.1.0.dev0`), NOT production-ready** (owner confirmed keep private/unlicensed/`0.1.0.dev0` until live benchmarks & gaps are resolved).
+- Repository is **PUBLIC, MIT licensed, `0.1.0`** (owner approved on 2027-01-02; GitHub Releases artifacts only, keep `samjuniors/ai-code-reviewer-pr-smoke` for now).
 
 ## Product state and boundaries
 
@@ -52,12 +52,12 @@
 | Linux / Python 3.12.16 (Git 2.56.1) | `main` (`7871ce2`, prior consolidation) | 164 run, 164 passed, 0 skipped, 0 failed | 10 pinned fixture metadata records passed | Hosted CI run `#52520947546` green |
 | Windows / Python 3.11/3.12/3.14 | `3d26a08` | 152 run, 151 passed, 1 skipped, 0 failed | 10 pinned fixture metadata records passed | Historical prior-head matrix; symlink skip on Windows |
 
-- Release preflight (`python tools/release_preflight.py`) remains intentionally BLOCKED (`exit 3`: `0.1.0.dev0`, no license selected).
-- `claude plugin validate ./integrations/claude/plugin --strict --json` (`2.1.357 (Claude Code)`): `success: true`, `errors: []`, `warnings: []` (directory checks note missing `LICENSE` and `icon`).
+- Release preflight (`python tools/release_preflight.py`) returns exit `0` (`METADATA_COMPLETE_EXTERNAL_GATES_PENDING`; all source checks passing).
+- `claude plugin validate ./integrations/claude/plugin --strict --json` (`2.1.357` / `2.1.358`): `success: true`, `errors: []`, `warnings: []` (directory checks note missing `LICENSE` and `icon`).
 - **Claude Code `/ai-code-reviewer:review`:** **PASS** with Sonnet 5.6 and Opus 5.6 (2027-01-02, `-p` mode).
-- **Live GitHub PR comment publishing** (`pr-publish --publish` / `pr-ai-review.yml.example` on a disposable repo): **NOT RUN**.
-- **Live BYOK LLM calls** (`ai-review` against real Anthropic/OpenAI/Ollama APIs): **NOT RUN** (offline tests only).
-- **Windows wheel/sdist build** on `main`: **NOT RUN** (`setuptools`, `build`, and `wheel` are not installed in the local Windows Python environments).
+- **Live GitHub PR comment publishing** (`pr-publish --publish`): **PASS** on private disposable `samjuniors/ai-code-reviewer-pr-smoke#1` (`pr-ai-review.yml.example` remains uninstalled/not run).
+- **Live BYOK LLM calls** (`ai-review`): **Gemini PASS** (`gemini-3.5-flash-lite`, `gemini-4-helium`); OpenAI/Anthropic provider-limit changes remain offline-tested only.
+- **Windows wheel/sdist build:** **PASS** in isolated clean venv (`83b709b`); `MANIFEST.in` updated on `chore/release-housekeeping-0.1.0` to include Claude plugin JSON files and `CHANGELOG.md`.
 - All 8 external analyzers have now run live on Windows (`semgrep 1.190.0`, `gitleaks 8.30.1`, `eslint`, `tsc`, Go `1.27.5` added 2026-12-31).
 
 ## Next safe work

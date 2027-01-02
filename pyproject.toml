@@ -4,17 +4,17 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "samjuniors-ai-code-reviewer"
-version = "0.1.0.dev0"
+version = "0.1.0"
 description = "Local-first static code reviewer and read-only coding-agent MCP with optional Orbit evidence handoff"
 requires-python = ">=3.11"
 readme = "README.md"
-# Internal, private prototype: no public license selected.
+license = "MIT"
 dependencies = []
 
 [project.urls]
-Repository = "https://github.com/samjuniors/-ai-code-reviewer"
-Issues = "https://github.com/samjuniors/-ai-code-reviewer/issues"
-Documentation = "https://github.com/samjuniors/-ai-code-reviewer/blob/main/README.md"
+Repository = "https://github.com/samjuniors/ai-code-reviewer"
+Issues = "https://github.com/samjuniors/ai-code-reviewer/issues"
+Documentation = "https://github.com/samjuniors/ai-code-reviewer/blob/main/README.md"
 
 [project.scripts]
 ai-code-reviewer = "reviewer.cli:main"

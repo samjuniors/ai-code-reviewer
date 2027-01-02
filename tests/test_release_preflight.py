@@ -12,34 +12,57 @@ inspect = runpy.run_path(str(ROOT / "tools" / "release_preflight.py"))["inspect"
 
 
 class ReleasePreflightTests(unittest.TestCase):
-    def test_private_dev_build_is_not_published(self):
+    def test_release_metadata_is_complete_but_cannot_self_authorize(self):
         report = inspect(ROOT)
-        self.assertEqual(report["status"], "BLOCKED")
-        self.assertFalse(report["source_checks"]["publishable_version"])
-        self.assertFalse(report["source_checks"]["license_selected"])
+        self.assertEqual(report["status"], "METADATA_COMPLETE_EXTERNAL_GATES_PENDING")
+        self.assertTrue(all(report["source_checks"].values()))
         self.assertFalse(report["release_authorized"])
         self.assertFalse(report["visibility_change_authorized"])
         self.assertFalse(report["claim_public_ready"])
         self.assertTrue(report["external_gates_not_verified_by_preflight"])
 
-    def test_even_complete_metadata_cannot_certify_external_gates(self):
+    def test_private_dev_build_is_blocked(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             for name in ("pyproject.toml", "README.md", "SECURITY.md",
-                         "reviewer/__init__.py", "docs/PRIVACY.md",
-                         "docs/RELEASE_CHECKLIST.md", "tools/validate_fixtures.py",
+                         "CHANGELOG.md", "reviewer/__init__.py",
+                         "integrations/claude/plugin/.claude-plugin/plugin.json",
+                         "docs/PRIVACY.md", "docs/RELEASE_CHECKLIST.md",
+                         "tools/validate_fixtures.py",
                          "tests/test_public_safety.py"):
                 target = root / name
                 target.parent.mkdir(exist_ok=True, parents=True)
                 shutil.copyfile(ROOT / name, target)
 
             config = (root / "pyproject.toml").read_text(encoding="utf-8")
-            config = config.replace('version = "0.1.0.dev0"', 'version = "0.1.0"')
-            config = config.replace("dependencies = []", 'license = "MIT"\ndependencies = []')
+            config = config.replace('version = "0.1.0"', 'version = "0.1.0.dev0"')
+            config = config.replace('license = "MIT"\n', '')
             (root / "pyproject.toml").write_text(config, encoding="utf-8")
             module = root / "reviewer" / "__init__.py"
             module.write_text(module.read_text(encoding="utf-8").replace(
-                '0.1.0.dev0', '0.1.0'), encoding="utf-8")
+                '0.1.0', '0.1.0.dev0'), encoding="utf-8")
+            plugin = root / "integrations/claude/plugin/.claude-plugin/plugin.json"
+            plugin.write_text(plugin.read_text(encoding="utf-8").replace(
+                '0.1.0', '0.1.0.dev0'), encoding="utf-8")
+            report = inspect(root)
+            self.assertEqual(report["status"], "BLOCKED")
+            self.assertFalse(report["source_checks"]["publishable_version"])
+            self.assertFalse(report["source_checks"]["license_selected"])
+            self.assertFalse(report["release_authorized"])
+
+    def test_even_complete_metadata_cannot_certify_external_gates(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for name in ("pyproject.toml", "README.md", "SECURITY.md",
+                         "CHANGELOG.md", "reviewer/__init__.py",
+                         "integrations/claude/plugin/.claude-plugin/plugin.json",
+                         "docs/PRIVACY.md", "docs/RELEASE_CHECKLIST.md",
+                         "tools/validate_fixtures.py",
+                         "tests/test_public_safety.py"):
+                target = root / name
+                target.parent.mkdir(exist_ok=True, parents=True)
+                shutil.copyfile(ROOT / name, target)
+
             (root / "LICENSE").write_text(
                 "Synthetic test-only placeholder, not a public grant. " * 6,
                 encoding="utf-8")
@@ -49,6 +72,26 @@ class ReleasePreflightTests(unittest.TestCase):
             self.assertFalse(report["release_authorized"])
             self.assertFalse(report["visibility_change_authorized"])
             self.assertTrue(report["external_gates_not_verified_by_preflight"])
+
+    def test_plugin_version_drift_blocks_preflight(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for name in ("pyproject.toml", "README.md", "SECURITY.md",
+                         "CHANGELOG.md", "reviewer/__init__.py",
+                         "integrations/claude/plugin/.claude-plugin/plugin.json",
+                         "docs/PRIVACY.md", "docs/RELEASE_CHECKLIST.md",
+                         "tools/validate_fixtures.py",
+                         "tests/test_public_safety.py"):
+                target = root / name
+                target.parent.mkdir(exist_ok=True, parents=True)
+                shutil.copyfile(ROOT / name, target)
+
+            plugin = root / "integrations/claude/plugin/.claude-plugin/plugin.json"
+            plugin.write_text(plugin.read_text(encoding="utf-8").replace(
+                '"0.1.0"', '"0.1.9"'), encoding="utf-8")
+            report = inspect(root)
+            self.assertEqual(report["status"], "BLOCKED")
+            self.assertFalse(report["source_checks"]["version_consistent"])
 
     def test_missing_root_is_blocked(self):
         with tempfile.TemporaryDirectory() as tmp:
