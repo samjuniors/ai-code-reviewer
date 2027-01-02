@@ -99,7 +99,11 @@ def _post_json(
         if code == 429:
             raise ProviderError("provider_rate_limited") from None
         raise ProviderError("provider_http_error") from None
-    except (OSError, urllib.error.URLError, ValueError):
+    except (TimeoutError,):
+        raise ProviderError("provider_timeout") from None
+    except (OSError, urllib.error.URLError, ValueError) as exc:
+        if isinstance(getattr(exc, "reason", None), TimeoutError):
+            raise ProviderError("provider_timeout") from None
         raise ProviderError("provider_unavailable") from None
     if len(raw) > MAX_RESPONSE_BYTES:
         raise ProviderError("provider_response_too_large")

@@ -48,6 +48,23 @@ SEVERITY_RANK = {"high": 0, "medium": 1, "low": 2}
 _FENCE_RE = re.compile(r"^\s*```(?:json)?\s*\n(.*?)\n```\s*$", re.DOTALL | re.IGNORECASE)
 
 
+_SAFE_ERROR_TOKEN = re.compile(r"^[a-z][a-z0-9_]{2,63}$")
+
+
+def _safe_error_detail(exc: Exception) -> str:
+    """Return a strictly sanitized error token without echoing secrets or payloads."""
+    if isinstance(exc, json.JSONDecodeError):
+        return "invalid_model_response_json"
+    if isinstance(exc, (ProviderError, ValueError)):
+        msg = str(exc)
+        if _SAFE_ERROR_TOKEN.fullmatch(msg):
+            return msg
+        return "provider_error" if isinstance(exc, ProviderError) else "invalid_model_output"
+    if isinstance(exc, TimeoutError):
+        return "provider_timeout"
+    return "unexpected_failure"
+
+
 def _strip_json_fence(raw: str) -> str:
     match = _FENCE_RE.match(raw)
     return match.group(1) if match else raw
@@ -199,7 +216,7 @@ def run_ai_review(
         )
         model_calls += 1
         candidates, rejected_grounding = _parse_response(_strip_json_fence(raw_finder), packet, "independent")
-    except (ProviderError, ValueError, Exception):
+    except (ProviderError, ValueError, Exception) as exc:
         return {
             "schema_version": "ai-review-v1",
             "status": "FAILED",
@@ -229,11 +246,13 @@ def run_ai_review(
             "review_accepted": False,
             "merge_authorized": False,
             "error_code": "finder_provider_or_parse_failure",
+            "error_detail": _safe_error_detail(exc),
         }
 
     dropped: list[dict[str, Any]] = []
     kept: list[dict[str, Any]] = []
     verifier_status = "SKIPPED"
+    verifier_error_detail: str | None = None
 
     if not candidates:
         verifier_status = "NOT_NEEDED"
@@ -264,8 +283,9 @@ def run_ai_review(
                         "summary": item["summary"],
                         "drop_reason": v["reason"],
                     })
-        except (ProviderError, ValueError, Exception):
+        except (ProviderError, ValueError, Exception) as exc:
             verifier_status = "FAILED_UNVERIFIED"
+            verifier_error_detail = _safe_error_detail(exc)
             kept = [{**item, "verification_status": "unverified"} for item in candidates]
     else:
         kept = [{**item, "verification_status": "unverified"} for item in candidates]
@@ -273,7 +293,7 @@ def run_ai_review(
     kept.sort(key=lambda f: (SEVERITY_RANK.get(f["severity"], 3), f["path"] or "", f["line"] or 0))
     overall_status = "PARTIAL" if verifier_status == "FAILED_UNVERIFIED" else "COMPLETED"
 
-    return {
+    result = {
         "schema_version": "ai-review-v1",
         "status": overall_status,
         "provider": getattr(client, "provider_name", "unknown"),
@@ -307,6 +327,9 @@ def run_ai_review(
             "Zero findings is not a guarantee that the change is defect-free.",
         ],
     }
+    if verifier_error_detail:
+        result["verifier_error_detail"] = verifier_error_detail
+    return result
 
 
 def run_chunked_ai_review(
@@ -358,6 +381,9 @@ def run_chunked_ai_review(
     partial_chunks = 0
     failed_chunks = 0
     verifier_statuses: list[str] = []
+    chunk_error_code: str | None = None
+    chunk_error_detail: str | None = None
+    verifier_error_detail: str | None = None
 
     for chunk in chunks:
         for p in chunk.changed_paths:
@@ -392,8 +418,14 @@ def run_chunked_ai_review(
             completed_chunks += 1
         elif res["status"] == "PARTIAL":
             partial_chunks += 1
+            if verifier_error_detail is None and res.get("verifier_error_detail"):
+                verifier_error_detail = str(res["verifier_error_detail"])
         else:
             failed_chunks += 1
+            if chunk_error_code is None and res.get("error_code"):
+                chunk_error_code = str(res["error_code"])
+            if chunk_error_detail is None and res.get("error_detail"):
+                chunk_error_detail = str(res["error_detail"])
 
         for f in res.get("findings", []):
             fkey = (f.get("path"), f.get("line"), str(f.get("summary") or "").strip().lower())
@@ -434,7 +466,7 @@ def run_chunked_ai_review(
     if skipped > 0:
         caveats.append(f"{skipped} of {planned_total} diff chunks exceeded --max-chunks and were not reviewed by AI.")
 
-    return {
+    result = {
         "schema_version": "ai-review-v1",
         "status": overall_status,
         "provider": getattr(client, "provider_name", "unknown"),
@@ -467,6 +499,13 @@ def run_chunked_ai_review(
         "merge_authorized": False,
         "caveats": caveats,
     }
+    if chunk_error_code:
+        result["error_code"] = chunk_error_code
+    if chunk_error_detail:
+        result["error_detail"] = chunk_error_detail
+    if verifier_error_detail:
+        result["verifier_error_detail"] = verifier_error_detail
+    return result
 
 
 def _safe_line(text: Any) -> str:
