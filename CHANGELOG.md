@@ -75,9 +75,9 @@ stable release has been tagged yet.
 - Diffs larger than `60,000` characters are refused by grounding
   (`diff_exceeds_budget`).
 - `openai.com` and Anthropic provider-limit tweaks are offline-tested only.
-- Claude `V05`–`V10`, `gemini-4-helium` clean controls / `V05`–`V10`,
-  `gemini-3.5-flash-lite` re-run on fixed `C04`, GPT API, Gemini Pro, and
-  CodeRabbit remain unscored.
+- Claude `V05`–`V10`, `gemini-4-helium` clean controls / `V05`–`V10`
+  (`C01`–`C03` returned `ERROR`/timeout on 2027-01-02), GPT API, Gemini Pro,
+  and CodeRabbit remain unscored.
 - On Windows, set Claude plugin `userConfig.python_executable` to `python` (or
   a venv path) if `python3` resolves to the Microsoft Store stub.
 - Static/grounded findings are evidence only and never authorize merging.

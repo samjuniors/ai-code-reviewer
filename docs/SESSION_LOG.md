@@ -317,3 +317,12 @@ Append a short, factual checkpoint for every development/handoff session. Do not
   - `python tools/release_preflight.py`: exit `3` (`BLOCKED` only on `publishable_version` and `license_selected`; `version_consistent: true`, `changelog_present: true`).
   - Packaging build (`setuptools`/`build`/`wheel`) and `claude plugin validate` not re-run in this session (absent from default PATH).
 - Next: verify PR `#22` macOS CI, push/open PR for `chore/release-housekeeping-0.1.0`, complete Phase 4 benchmark minimum bar, and collect owner decisions (license, `0.1.0`, canonical repo slug, disclosure contact, publishing channel).
+
+## 2027-01-02 — Merge PR #22 and rerun Gemini `C04` control
+
+- PR `#22` (`fix/semgrep-rule-id-path` @ `55d5566`) completed 6/6 CI green (run `#53245687196`, `macos-latest` succeeded); merged into `main` as `b0b5446` and deleted remote `fix/semgrep-rule-id-path`.
+- Live Gemini clean-control rerun (`GEMINI_API_KEY`, `openai-compat`):
+  - `gemini-3.5-flash-lite` on corrected `C04`: **`COMPLETED`, `0` findings** (updated git-ignored `benchmarks/results/fl.json`).
+  - `gemini-4-helium` on `C01`–`C03`: returned `ERROR` (30s probe on `C01` timed out with `status: FAILED`, `rc=4`); `C04`–`C05` remain `NOT_RUN`.
+- Claude CLI was not on default `PATH` in this environment, so Sonnet `V05`–`V10` was not run here.
+- Updated `docs/EVALUATION.md`, `docs/HANDOFF_STATE.json`, and `CHANGELOG.md`; pushed `chore/release-housekeeping-0.1.0` and opened PR against `main`.
