@@ -11,7 +11,7 @@
       "files": {
         "runner.py": {
           "base": "import subprocess\n\ndef check_status(repo_dir: str) -> str:\n    return repo_dir\n",
-          "head": "import os\nimport subprocess\n\ndef check_status(repo_dir: str) -> str:\n    token = os.environ.get(\"SERVICE_TOKEN\", \"\")\n    env = {**os.environ, \"NO_COLOR\": \"1\"}\n    if token:\n        env[\"HAS_TOKEN\"] = \"1\"\n    res = subprocess.run([\"git\", \"status\", \"--short\"], cwd=repo_dir, shell=False, capture_output=True, text=True, check=True, env=env)\n    return res.stdout\n"
+          "head": "import os\nimport subprocess\n\ndef check_status(repo_dir: str) -> str:\n    token = os.environ.get(\"SERVICE_TOKEN\", \"\")\n    env = {\"PATH\": os.environ.get(\"PATH\", \"\"), \"NO_COLOR\": \"1\"}\n    if token:\n        env[\"HAS_TOKEN\"] = \"1\"\n    res = subprocess.run([\"git\", \"status\", \"--short\"], cwd=repo_dir, shell=False, capture_output=True, text=True, check=True, env=env)\n    return res.stdout\n"
         }
       }
     },

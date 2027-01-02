@@ -161,7 +161,54 @@ class ContextAndAIReviewerTests(unittest.TestCase):
         report = run_ai_review(ctx, client, confirm_upload=True)
         self.assertEqual(report["status"], "PARTIAL")
         self.assertEqual(report["verifier_status"], "FAILED_UNVERIFIED")
+        self.assertEqual(report["verifier_error_detail"], "provider_timeout")
         self.assertEqual(report["findings"][0]["verification_status"], "unverified")
+
+    def test_finder_failure_exposes_sanitized_error_detail_without_leaking_secrets(self):
+        ctx = build_review_context(self.repo, scope="commit", base=self.base, head=self.head)
+        for err, expected in (
+            (ProviderError("provider_rate_limited"), "provider_rate_limited"),
+            (ProviderError("secret sk-proj-SUPERSECRET123456"), "provider_error"),
+            (json.JSONDecodeError("bad", "secret_body", 0), "invalid_model_response_json"),
+            (RuntimeError("sk-proj-DO_NOT_LEAK"), "unexpected_failure"),
+        ):
+            with self.subTest(expected=expected):
+                class FailingClient:
+                    destination = "external"
+                    provider_name = "fake"
+                    model = "fake-model"
+                    def complete(self, *, system, prompt, max_output_chars):
+                        raise err
+
+                report = run_ai_review(ctx, FailingClient(), confirm_upload=True)
+                self.assertEqual(report["status"], "FAILED")
+                self.assertEqual(report["error_code"], "finder_provider_or_parse_failure")
+                self.assertEqual(report["error_detail"], expected)
+                dumped = json.dumps(report)
+                self.assertNotIn("SUPERSECRET", dumped)
+                self.assertNotIn("DO_NOT_LEAK", dumped)
+                self.assertNotIn("secret_body", dumped)
+
+    def test_chunked_review_preserves_error_detail(self):
+        from reviewer.ai_reviewer import run_chunked_ai_review
+
+        ctx = build_review_context(self.repo, scope="commit", base=self.base, head=self.head)
+
+        class TimeoutClient:
+            destination = "external"
+            provider_name = "fake"
+            model = "fake-model"
+            def complete(self, *, system, prompt, max_output_chars):
+                raise ProviderError("provider_timeout")
+
+        report = run_chunked_ai_review(
+            [ctx, ctx],
+            TimeoutClient(),
+            confirm_upload=True,
+        )
+        self.assertEqual(report["status"], "FAILED")
+        self.assertEqual(report["error_code"], "finder_provider_or_parse_failure")
+        self.assertEqual(report["error_detail"], "provider_timeout")
 
     def test_no_verifier_flag_makes_single_model_call(self):
         ctx = build_review_context(self.repo, scope="commit", base=self.base, head=self.head)
