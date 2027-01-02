@@ -4,9 +4,9 @@ Start with [AGENTS.md](AGENTS.md), then this file and [docs/HANDOFF.md](docs/HAN
 
 ## Current baseline (see docs/HANDOFF.md for exact latest SHA)
 
-- Repository: `samjuniors/-ai-code-reviewer` (redirects to `samjuniors/ai-code-reviewer`; private, `0.1.0.dev0`, unlicensed, unreleased).
+- Repository: `samjuniors/ai-code-reviewer` (PUBLIC, `0.1.0`, MIT License).
 - Phases 1–4 (`ai-review` two-stage BYOK core with chunked review, `analyze` 8 external static analyzer wrappers, `pr-publish` sticky/deduplicated GitHub PR publisher, ReviewBench harness, and `integrations/claude/plugin/`) are merged on `main`.
-- Hosted GitHub Actions CI runs a 6-job cross-platform matrix (Linux `3.11`–`3.14`, Windows `3.12`, macOS `3.12`); release preflight remains `BLOCKED` on owner-selected stable version and license.
+- Hosted GitHub Actions CI runs a 6-job cross-platform matrix (Linux `3.11`–`3.14`, Windows `3.12`, macOS `3.12`); release preflight passes metadata checks (`METADATA_COMPLETE_EXTERNAL_GATES_PENDING`, exit `0`).
 - All 8 external analyzers, live `pr-publish --publish` on a private disposable PR, Gemini live `ai-review`, and live Claude Code `2.1.358` `/ai-code-reviewer:review` (Sonnet 5.6 and Opus 5.6) have passed. Remaining unscored benchmarks are tracked in `docs/EVALUATION.md`.
 
 ## Resume procedure
@@ -23,7 +23,7 @@ Start with [AGENTS.md](AGENTS.md), then this file and [docs/HANDOFF.md](docs/HAN
 - `python tools/release_preflight.py`
 - `claude plugin validate ./integrations/claude/plugin --strict`
 
-Release preflight is expected to exit `3` (`BLOCKED`) until the owner selects a publishable version and license. Local test success does not imply live model accuracy or hosted CI pass.
+Release preflight returns exit `0` (`METADATA_COMPLETE_EXTERNAL_GATES_PENDING`) when version and license metadata are complete; external gates still require human evidence. Local test success does not imply live model accuracy or hosted CI pass.
 
 ## Close the session
 

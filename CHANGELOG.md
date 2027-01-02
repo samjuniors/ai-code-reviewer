@@ -3,10 +3,9 @@
 All notable changes to `samjuniors-ai-code-reviewer` are documented here.
 The project follows Semantic Versioning once `0.1.0` is tagged.
 
-## Unreleased (`0.1.0.dev0`)
+## `0.1.0` — 2027-01-02
 
-Pre-release development checkpoint. No public license has been selected and no
-stable release has been tagged yet.
+First stable release under the MIT License (`samjuniors/ai-code-reviewer`).
 
 ### Added
 - **Local static review CLI (`review`, `review-worktree`)**: deterministic
@@ -70,8 +69,6 @@ stable release has been tagged yet.
   blinded, not human-confirmed).
 
 ### Known Limitations
-- No public license or stable `0.1.0` version selected yet (`release_preflight`
-  intentionally exits `3`).
 - Diffs larger than `60,000` characters are refused by grounding
   (`diff_exceeds_budget`).
 - `openai.com` and Anthropic provider-limit tweaks are offline-tested only.

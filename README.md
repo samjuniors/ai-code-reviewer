@@ -4,15 +4,11 @@
 
 **Independent, local-first code review for coding agents. Orbit is optional.**
 
-> **Status: private pre-release (`0.1.0.dev0`) — NOT PUBLIC,
-> NOT PRODUCTION READY.** Cross-platform CI is 6/6 green, all 8 external
-> analyzers, live `pr-publish`, and live Claude Code plugin runs
-> (`/ai-code-reviewer:review` with Sonnet 5.6 and Opus 5.6) have passed.
-> Public launch remains blocked on owner license/version decisions and
-> completing the remaining benchmark matrix; see
-> [EVALUATION.md](docs/EVALUATION.md) and
-> [RELEASE_CHECKLIST.md](docs/RELEASE_CHECKLIST.md). Do not treat zero
-> findings as approval.
+> **Status: `v0.1.0` (MIT License, public repository).** Cross-platform CI is
+> 6/6 green, all 8 external analyzers, live `pr-publish`, and live Claude Code
+> plugin runs (`/ai-code-reviewer:review` with Sonnet 5.6 and Opus 5.6) have
+> passed. ReviewBench evaluation is a partial pilot (see
+> [EVALUATION.md](docs/EVALUATION.md)); do not treat zero findings as approval.
 
 ## Why we're building it
 
@@ -42,7 +38,7 @@ Codex, Claude or other reviewers.
 | Opt-in pre-push / PR check examples | Implemented as examples; not installed or enabled |
 | Sticky PR summary + deduplicated inline comments (`pr-publish`) | Dry-run default, `COMMENT`-only; live smoke verified on private disposable GitHub PR |
 | ReviewBench pilot (`V01`–`V10`, `C01`–`C05`) | Partial pilot scored (Codex 10/10, flash-lite 9/10, helium/Sonnet/Opus 4/10; CodeRabbit unscored); see [EVALUATION.md](docs/EVALUATION.md) |
-| Public release (`0.1.0`) | Blocked on owner license/version selection, security/privacy review, and remaining benchmark gaps |
+| First release (`0.1.0`) | MIT licensed, version aligned across `pyproject.toml`, `__init__.py`, and `plugin.json`; GitHub Releases artifacts |
 
 ## Requirements and basic use
 
@@ -132,9 +128,7 @@ Read [Security](SECURITY.md), [privacy and data flows](docs/PRIVACY.md) and
 [release blockers](docs/RELEASE_CHECKLIST.md) before connecting a model or
 using this with an untrusted project.
 
-The private source has **no selected public license**. No rights to
-redistribute or reuse the source are implied. The owner must choose license,
-contact/support and publication policy before making it public.
+Licensed under the [MIT License](LICENSE).
 
 ## Documentation
 
@@ -160,6 +154,4 @@ contact/support and publication policy before making it public.
 [Benchmark limitations](docs/MARKET_VALIDATION.md) ·
 [Actions runner recovery](docs/ACTIONS_RUNNER_RECOVERY.md).
 
-**Source repository:** https://github.com/samjuniors/-ai-code-reviewer
-(currently redirects to `samjuniors/ai-code-reviewer`; confirm canonical slug
-before public release).
+**Source repository:** https://github.com/samjuniors/ai-code-reviewer

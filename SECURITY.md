@@ -1,18 +1,15 @@
-# Security policy — pre-release reviewer
+# Security policy
 
-**Current support status:** Development-only private pre-release (`0.1.0.dev0`).
-No published release, security maintenance SLA, or supported production
-version exists yet. Do not use reviewer output as an authorization to deploy or
-merge code.
+**Current support status:** `0.1.0` (MIT License). No formal SLA is implied;
+issues are triaged on a best-effort basis. Do not use reviewer output as an
+authorization to deploy or merge code.
 
 ## Reporting a vulnerability
 
 Please **do not** open a public issue containing exploit details, tokens,
-confidential code, private repository information, or credentials. Use
-[GitHub's private vulnerability reporting](https://docs.github.com/en/code-security/security-advisories/working-with-repository-security-advisories/configuring-private-vulnerability-reporting-for-a-repository)
-if the repository owner has enabled it. Otherwise contact the repository
-maintainer through a private channel before sending sensitive details.
-A public disclosure contact must be confirmed before any public launch.
+confidential code, private repository information, or credentials. Report
+vulnerabilities exclusively through
+[GitHub Private Vulnerability Reporting](https://github.com/samjuniors/ai-code-reviewer/security/advisories/new).
 
 When reporting, provide a minimal synthetic reproduction, exact version/commit,
 impact, and affected trust boundary. Never include real secrets.

@@ -2,11 +2,11 @@
   "schema_version": 1,
   "recorded_date": "2027-01-02",
   "timezone": "Asia/Kolkata",
-  "repository": "samjuniors/-ai-code-reviewer",
-  "visibility": "private",
+  "repository": "samjuniors/ai-code-reviewer",
+  "visibility": "public",
   "project": "AI Code Reviewer",
-  "release_status": "PRIVATE_DEVELOPMENT_NOT_PRODUCTION_READY",
-  "checkpoint_kind": "release_housekeeping_and_cross_agent_handoff",
+  "release_status": "RELEASE_CANDIDATE_0_1_0_MIT",
+  "checkpoint_kind": "release_0_1_0_prep_and_cross_agent_handoff",
   "handoff_branch": "chore/release-housekeeping-0.1.0",
   "source_base_branch": "main",
   "source_base_head_sha": "b0b5446",
@@ -111,13 +111,13 @@
     },
     {
       "id": "public_license",
-      "status": "BLOCKED_OWNER",
-      "note": "No distribution license/EULA selected; release preflight blocked."
+      "status": "RESOLVED_MIT",
+      "note": "Owner selected MIT License on 2027-01-02; LICENSE added at repo root and plugin root."
     },
     {
       "id": "publishable_version",
-      "status": "BLOCKED_OWNER",
-      "note": "Current project version remains 0.1.0.dev0; release version not selected."
+      "status": "RESOLVED_0_1_0",
+      "note": "Owner approved 0.1.0 across pyproject.toml, reviewer/__init__.py, reviewer/github_pr.py (via __version__), and plugin.json."
     },
     {
       "id": "semantics_benchmarks_security_release",
@@ -129,27 +129,21 @@
   "next_tasks": [
     {
       "priority": "P1",
-      "task": "Review and merge PR #23 (chore/release-housekeeping-0.1.0) once 6/6 CI completes.",
+      "task": "Wait for 6/6 CI on PR #23 (chore/release-housekeeping-0.1.0), merge to main, tag v0.1.0, and publish GitHub Release artifacts (.whl/.tar.gz + SHA-256).",
       "owner": "owner_then_agent",
       "state": "OPEN"
     },
     {
       "priority": "P1",
-      "task": "Triage open GitHub issues #3, #6, and #8; confirm canonical repo slug (samjuniors/-ai-code-reviewer vs samjuniors/ai-code-reviewer); optionally delete samjuniors/ai-code-reviewer-pr-smoke.",
+      "task": "Triage open GitHub issues #3, #6, and #8; keep samjuniors/ai-code-reviewer-pr-smoke for now.",
       "owner": "owner_then_agent",
-      "state": "OPEN"
-    },
-    {
-      "priority": "P1",
-      "task": "Complete remaining 0.1.0 benchmark minimum bar: retry helium C01-C05 when quota/latency allows, finish Claude Sonnet 5.6 on V05-V10, and human-spot-check matches.",
-      "owner": "owner_and_team",
       "state": "OPEN"
     },
     {
       "priority": "P2",
-      "task": "Owner selects distribution license/EULA, disclosure contact, publishing channel, visibility, and approves 0.1.0 version bump across pyproject.toml, reviewer/__init__.py, and plugin.json.",
-      "owner": "owner",
-      "state": "BLOCKED_OWNER"
+      "task": "Complete post-0.1.0 benchmark gaps: retry helium C01-C05 when quota/latency allows, finish Claude Sonnet 5.6 on V05-V10, and human-spot-check matches.",
+      "owner": "owner_and_team",
+      "state": "OPEN"
     }
   ],
   "explicit_denials": [

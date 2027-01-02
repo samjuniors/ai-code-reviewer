@@ -326,3 +326,12 @@ Append a short, factual checkpoint for every development/handoff session. Do not
   - `gemini-4-helium` on `C01`–`C03`: returned `ERROR` (30s probe on `C01` timed out with `status: FAILED`, `rc=4`); `C04`–`C05` remain `NOT_RUN`.
 - Claude CLI was not on default `PATH` in this environment, so Sonnet `V05`–`V10` was not run here.
 - Updated `docs/EVALUATION.md`, `docs/HANDOFF_STATE.json`, and `CHANGELOG.md`; pushed `chore/release-housekeeping-0.1.0` and opened PR against `main`.
+
+## 2027-01-02 — Prepare `v0.1.0` release (MIT License, `PUBLIC` slug sync)
+
+- Live `gh repo view` confirmed GitHub canonical slug is `samjuniors/ai-code-reviewer` (`PUBLIC`, `isSecurityPolicyEnabled: true`).
+- Per owner selection:
+  - Added MIT `LICENSE` at repo root and `integrations/claude/plugin/LICENSE`; updated `MANIFEST.in`.
+  - Bumped version from `0.1.0.dev0` to `0.1.0` across `pyproject.toml`, `reviewer/__init__.py`, `integrations/claude/plugin/.claude-plugin/plugin.json`, and switched `reviewer/github_pr.py` `User-Agent` to `f"ai-code-reviewer/{__version__}"`.
+  - Updated active docs/URLs to `samjuniors/ai-code-reviewer` (`PUBLIC`) and `SECURITY.md` to GitHub Private Vulnerability Reporting; keeping `samjuniors/ai-code-reviewer-pr-smoke` for now.
+  - Updated `tests/test_claude_plugin.py` and `tests/test_release_preflight.py` (`release_preflight.py` now returns exit `0` / `METADATA_COMPLETE_EXTERNAL_GATES_PENDING`).

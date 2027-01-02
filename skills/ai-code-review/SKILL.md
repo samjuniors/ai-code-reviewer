@@ -79,7 +79,7 @@ For an explicitly approved semantic review, pass documented project rules
 and accepted criteria in the task policy. Use the reported source IDs when
 presenting findings and retain the unverified status and any missing source.
 
-Source: https://github.com/samjuniors/-ai-code-reviewer
+Source: https://github.com/samjuniors/ai-code-reviewer
 
 ## Optional before-push and PR checks
 

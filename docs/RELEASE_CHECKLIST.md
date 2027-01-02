@@ -1,6 +1,6 @@
 # Public release gate — AI Code Reviewer
 
-> **2027-01-02 checkpoint:** Still PRIVATE / NOT READY (`0.1.0.dev0`, unlicensed). PRs `#14`–`#21` are merged on `main` (`3698a30`), PR `#22` (`fix/semgrep-rule-id-path` @ `55d5566`) has 5/6 CI jobs green (`macos-latest` queued), all 8 external analyzers ran live on Windows, live `pr-publish --publish` passed on a private disposable PR, and live Claude Code `2.1.358` `/ai-code-reviewer:review` passed with Sonnet 5.6 and Opus 5.6. Release preflight remains `BLOCKED` on owner-selected stable version and license. See [HANDOFF.md](HANDOFF.md), [VERIFICATION.md](VERIFICATION.md), and [EVALUATION.md](EVALUATION.md).
+> **2027-01-02 `v0.1.0` checkpoint:** `samjuniors/ai-code-reviewer` (**PUBLIC**, **MIT License**, **`0.1.0`**). PRs `#14`–`#22` are merged on `main` (`b0b5446`, 6/6 CI green on `#22`), all 8 external analyzers ran live on Windows, live `pr-publish --publish` passed on a disposable PR, and live Claude Code `2.1.358` `/ai-code-reviewer:review` passed with Sonnet 5.6 and Opus 5.6. `release_preflight.py` exits `0` (`METADATA_COMPLETE_EXTERNAL_GATES_PENDING`). See [HANDOFF.md](HANDOFF.md), [VERIFICATION.md](VERIFICATION.md), and [EVALUATION.md](EVALUATION.md).
 
 **Decision: BLOCKED.** This file records launch criteria, not consent to
 change visibility or publish. The repository's primary product is currently
@@ -35,9 +35,9 @@ The offline release preflight remains BLOCKED (exit 3): publishable_version=fals
 
 | Gate | Current evidence | Decision |
 |---|---|---|
-| Package build/install and publishable version | Clean-venv sdist/wheel build & smoke passed on Windows (`83b709b`); `MANIFEST.in` fixed to include plugin JSON files; version consistency checked across `pyproject.toml`, `__init__.py`, and `plugin.json`; stable `0.1.0` not yet assigned | PARTIAL PASS |
-| Owner-selected public distribution license or commercial EULA | No distribution terms chosen in `pyproject.toml` | BLOCKED — OWNER DECISION |
-| Security disclosure channel, review, dependency/SBOM audit | `SECURITY.md` updated for all shipped surfaces (`ai-review`, `analyze`, `pr-publish`); public contact & independent security review pending | BLOCKED |
+| Package build/install and publishable version | `0.1.0` aligned across `pyproject.toml`, `reviewer/__init__.py`, and `plugin.json` (`release_preflight.py` exit `0`); `MANIFEST.in` includes `LICENSE`, `CHANGELOG.md`, and plugin JSONs | PASS |
+| Owner-selected public distribution license or commercial EULA | MIT License selected by owner; `LICENSE` added at repo root & plugin root, `license = "MIT"` in `pyproject.toml` and `plugin.json` | PASS |
+| Security disclosure channel, review, dependency/SBOM audit | `SECURITY.md` directs reports to GitHub Private Vulnerability Reporting; independent security review still recommended | PARTIAL PASS |
 | Privacy/contact terms and actual provider data-flow audit | `docs/PRIVACY.md` updated for zero-network vs opt-in upload/publish paths; legal privacy review pending | BLOCKED |
 | Hosted CI (real runner, logs, required tests) | 6/6 cross-platform matrix green on `main` (`7c1634d`) and PR `#22` (`fff6049`); PR `#22` (`55d5566`) 5/6 green (`macos-latest` queued) | PASS (verify on tag) |
 | Local Windows regression suite | 210 run, 206 passed, 4 skipped on Python 3.13 at `55d5566` (skips: 2 symlink + 2 POSIX non-UTF-8) | PASS |
@@ -49,7 +49,7 @@ The offline release preflight remains BLOCKED (exit 3): publishable_version=fals
 | Owner-authorized repair with independent behavioral tests | Synthetic host-managed scenario only | PARTIAL PASS |
 | Opt-in GitHub PR comments/review (`pr-publish`) | Dry-run default, `COMMENT`-only; live smoke verified on private disposable `samjuniors/ai-code-reviewer-pr-smoke#1`; example workflow not enabled | PARTIAL PASS |
 | External user pilot, support, rollback, docs, branding | Not completed | BLOCKED |
-| Release notes, license, artifact integrity checks and approval | Draft `CHANGELOG.md` created; no `LICENSE`, tag, checksums, or published artifact | BLOCKED |
+| Release notes, license, artifact integrity checks and approval | `CHANGELOG.md`, `LICENSE`, and `0.1.0` ready; tag `v0.1.0` + GitHub Release artifacts pending PR `#23` merge | PARTIAL PASS |
 
 ## Release sequence after gates are satisfied
 
