@@ -14,7 +14,7 @@ This is a proposal, **not** a scheduled delivery plan. No release has been produ
 ## R1 — external reviewer baselines
 - [ ] Ensure an isolated, approved development environment and vendor access.
 - [ ] Confirm tool versions, per-review billing and a spending cap.
-- [ ] Run CodeRabbit, Codex and Claude against identical pinned snapshots. (Codex done 2026-12-31, see `EVALUATION.md`)
+- [ ] Run CodeRabbit, Codex and Claude against identical pinned snapshots. (Codex done; Claude on 4 of 10; CodeRabbit not run. See `EVALUATION.md`)
 - [ ] Store raw logs outside git when sensitive; track redacted result records and scorecard.
 - [ ] Blind-judge outputs against reference findings; manually review disputed labels.
 - [ ] Evaluate precision, recall, high-severity miss rate, false positives/PR, triage time, wall time and cost.

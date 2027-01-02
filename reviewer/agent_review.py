@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import Any
 
 from .experiment import (
-    MAX_RESPONSE_CHARS, ExperimentBlocked, _parse_response, prepare_packet,
+    MAX_ALLOWED_CHARS, MAX_RESPONSE_CHARS, ExperimentBlocked, _parse_response, prepare_packet,
 )
 from .policy import TaskPolicy
 
@@ -35,7 +35,7 @@ def validate_agent_findings(
     record: Any,
     policy: TaskPolicy | None = None,
     *,
-    max_input_chars: int = 16_000,
+    max_input_chars: int = MAX_ALLOWED_CHARS,
 ) -> dict[str, Any]:
     """Validate a host-reported review without executing or approving anything.
 

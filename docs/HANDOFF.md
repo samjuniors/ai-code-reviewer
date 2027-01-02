@@ -30,7 +30,7 @@
 - GitHub PR publishing (`pr-publish`) is **dry-run by default** (requires `--publish` and `GITHUB_TOKEN`), maintains **one sticky summary comment** (`<!-- ai-code-reviewer:summary:v1 -->`), deduplicates inline comments via fingerprinted markers (`<!-- ai-code-reviewer:fp:<hex16> -->`), only ever submits `event: "COMMENT"`, denies redirects, and scrubs sensitive/secret fields. The example workflow `integrations/github/pr-ai-review.yml.example` is **not** installed in `.github/workflows/` and blocks fork PRs.
 - All AI and analyzer findings remain evidence/hypotheses. Exact SHA/diff/path/line grounding does not establish semantic correctness or a verified fix without tests.
 - Orbit is optional. No production Orbit ledger or task state is mutated by the reviewer.
-- First scored benchmark (Codex and two Gemini models): see `docs/EVALUATION.md`. Small, not blinded; supports no superiority claim. CodeRabbit is still unscored.
+- First scored benchmark (Codex, Claude Sonnet/Opus and two Gemini models): see `docs/EVALUATION.md`. Small, not blinded; supports no superiority claim. CodeRabbit is still unscored.
 
 ## Latest merged changes (on `main` @ `08dbf5d`)
 
@@ -54,7 +54,7 @@
 
 - Release preflight (`python tools/release_preflight.py`) remains intentionally BLOCKED (`exit 3`: `0.1.0.dev0`, no license selected).
 - `claude plugin validate ./integrations/claude/plugin --strict --json` (`2.1.357 (Claude Code)`): `success: true`, `errors: []`, `warnings: []` (directory checks note missing `LICENSE` and `icon`).
-- **Interactive Claude Code `/ai-code-reviewer:review` session:** **NOT RUN** (requires live Claude model/API session consent).
+- **Claude Code `/ai-code-reviewer:review`:** **PASS** with Sonnet 5.6 and Opus 5.6 (2027-01-02, `-p` mode).
 - **Live GitHub PR comment publishing** (`pr-publish --publish` / `pr-ai-review.yml.example` on a disposable repo): **NOT RUN**.
 - **Live BYOK LLM calls** (`ai-review` against real Anthropic/OpenAI/Ollama APIs): **NOT RUN** (offline tests only).
 - **Windows wheel/sdist build** on `main`: **NOT RUN** (`setuptools`, `build`, and `wheel` are not installed in the local Windows Python environments).
@@ -62,8 +62,8 @@
 
 ## Next safe work
 
-1. Benchmark Claude, GPT and Gemini Pro (needs API keys/billing) and CodeRabbit (needs a paid plan); finish `gemini-4-helium` on `V05`–`V10` and the controls; correct control `C04`; have a human confirm the finding matches.
-2. Run interactive Claude Code `/ai-code-reviewer:review` (needs a signed-in `claude` CLI) and native Antigravity MCP.
+1. Benchmark GPT and Gemini Pro (needs API key/billing) and CodeRabbit (needs a paid plan); finish Claude and `gemini-4-helium` on `V05`–`V10`; have a human confirm the finding matches.
+2. Support grounding for diffs over 60,000 characters; verify native Antigravity MCP.
 3. Consider optional higher `--max-chunks` / file-prioritization (skipping docs/templates when budget is tight) and reducing `bandit` low-noise alerts on `C01`.
 4. Owner selects license and stable version (`0.1.0`+) only after accuracy & security gates pass; optionally delete `samjuniors/ai-code-reviewer-pr-smoke`.
 

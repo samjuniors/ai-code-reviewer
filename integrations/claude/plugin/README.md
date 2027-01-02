@@ -1,6 +1,6 @@
 # AI Code Reviewer — Claude Code plugin bundle (draft)
 
-**Status: private pre-release prototype (`0.1.0.dev0`).** No public license has been selected. On Claude Code `2.1.358` (Windows), `claude plugin validate --strict` passes and the plugin loads with both skills, both agents and all 8 MCP tools; a full `/ai-code-reviewer:review` run has **not yet been verified** (needs a signed-in CLI).
+**Status: private pre-release prototype (`0.1.0.dev0`).** No public license has been selected. On Claude Code `2.1.358` (Windows), `claude plugin validate --strict` passes and the plugin loads with both skills, both agents and all 8 MCP tools, and full `/ai-code-reviewer:review` runs (Finder, Verifier, Grounder) complete with Sonnet 5.6 and Opus 5.6. Grounding is limited to diffs of 60,000 characters and refuses diffs that contain detected secrets.
 
 ## What this bundles
 

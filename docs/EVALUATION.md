@@ -30,29 +30,35 @@ Offline CLI commands (zero model calls, zero network fetches, zero untrusted cod
 - `python -m reviewer benchmark-controls --format markdown --fail-on-false-alarm`: runs static checks against disposable local Git fixtures for `C01`–`C05` (`0` false alarms on `ai-code-reviewer-static`).
 - `python -m reviewer benchmark-score --results <path>... --cases benchmarks/cases.json --references <refs.json>`: validates records against `result.schema.json` + pinned SHAs + secret checks and computes precision, recall, F1, high-severity misses, clean-control false alarms, tokens, and cost (`benchmark-scorecard-v1`).
 
-## First scored run (2026-12-31)
+## First scored runs (2026-12-31, Claude added 2027-01-02)
 
 Gold labels: ReviewBench `golden/` (public, MIT), findings labelled `tp` only (136 across `V01`-`V10`; most were originally surfaced by LLM reviewers). Matching was done by meaning by Claude (Opus 5.6), one gold issue per finding, **not blinded and not human-confirmed**. An unmatched finding counts as a false positive even though it may be valid. Token use and cost were not captured. Raw records stay in git-ignored `benchmarks/results/`.
 
 | Reviewer | Real PRs scored | Matched / reported | Precision | Recall | High-severity misses | Clean-control alarms |
 | --- | --- | --- | --- | --- | --- | --- |
-| Codex CLI `0.174.0` review (`gpt-6-luna`, high) | 10/10 | 12/13 | 0.80 (includes control alarms) | 0.088 | 18 | 2 in 5 |
+| Codex CLI `0.174.0` review (`gpt-6-luna`, high) | 10/10 | 12/13 | 0.86 (includes the control alarm) | 0.088 | 18 | 1 in 5 (`C05`) |
+| Claude Code plugin + `claude-sonnet-5-6` | 4/10 | 9/13 | 0.69 | 0.273 | 4 | 0 in 5 |
+| Claude Code plugin + `claude-opus-5-6` | 4/10 | 9/14 | 0.64 | 0.273 | 4 | 0 in 5 |
 | `ai-review` + `gemini-3.5-flash-lite` | 9/10 (`V10` blocked by secret check) | 0/3 | 0.00 | 0.00 | 24 | 0 in 5 |
 | `ai-review` + `gemini-4-helium` | 4/10 (free quota ran out) | 10/12 | 0.83 | 0.303 | 5 | NOT RUN |
 
-Same four PRs (`V01`-`V04`), the only like-for-like comparison of all three:
+Same four PRs (`V01`-`V04`), the only like-for-like comparison of all five:
 
 | Reviewer | Matched / reported | Precision | Recall | F1 |
 | --- | --- | --- | --- | --- |
 | `ai-review` + `gemini-4-helium` | 10/12 | 0.83 | 0.303 | 0.44 |
+| Claude Code plugin + `claude-sonnet-5-6` | 9/13 | 0.69 | 0.273 | 0.39 |
+| Claude Code plugin + `claude-opus-5-6` | 9/14 | 0.64 | 0.273 | 0.38 |
 | Codex CLI review | 6/6 | 1.00 | 0.182 | 0.31 |
 | `ai-review` + `gemini-3.5-flash-lite` | 0/1 | 0.00 | 0.00 | N/A |
 
 - Four small PRs are too few for any claim of superiority.
 - With `--max-chunks 6`, flash-lite saw 6 of 38 chunks on `V07` and 6 of 9 on `V09`. Codex reviewed whole repositories.
 - Codex ran read-only, web search off, on two synthetic linked commits with the pinned trees and no remote. On Windows, `--ignore-user-config` also needs `-c windows.sandbox="elevated"`; without it every command is rejected and Codex still exits `0` with no findings.
-- Codex's `C04` alarm is technically correct: `joinSafe` rejects every path when the root is a drive or filesystem root. `C04` is therefore not a fully clean control and needs correcting before the next run.
-- NOT RUN: Claude Sonnet/Opus and GPT via API (no keys), Gemini Pro (free-tier quota is 0), CodeRabbit (Free plan gives summaries only, no line-by-line review).
+- Claude ran `/ai-code-reviewer:review` through a signed-in Claude Code `2.1.358`. Averages per PR: Sonnet 69 s, Opus 82 s. Estimated at API prices for the four PRs: $1.52 and $3.62. The adjudicator is also a Claude model, which is a possible bias.
+- Some unmatched findings look valid. For example Sonnet, Opus and helium each reported that non-string `flags` crashes `validatePattern` on `V01`, which the gold labels do not contain.
+- The original `C04` control had a real bug (`joinSafe` rejected every path under a filesystem root), which Codex, Sonnet and Opus all reported. It was corrected on 2027-01-02; those three were rerun on it with 0 findings. The flash-lite result for `C04` is from the old version.
+- NOT RUN: Claude on `V05`-`V10`, GPT via API (no key), Gemini Pro (free-tier quota is 0), CodeRabbit (Free plan gives summaries only, no line-by-line review).
 
 ## Primary references
 - https://github.com/review-bench/ReviewBench/tree/main/corpus/test

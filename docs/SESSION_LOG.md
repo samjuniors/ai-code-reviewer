@@ -294,3 +294,10 @@ Append a short, factual checkpoint for every development/handoff session. Do not
 - Scored Codex, `gemini-3.5-flash-lite` and `gemini-4-helium` against ReviewBench gold labels (`docs/EVALUATION.md`). Correction: flash-lite's earlier "undefined `emptyWorkspaceData`" finding on `V09` is false; the function is defined in the same file.
 - Tests: 208 run, 204 passed, 4 skipped, 0 failed (Windows / Python 3.13, run per module). Fixture validator OK.
 - Not run: Claude/GPT/Gemini Pro/CodeRabbit benchmarks, interactive `/ai-code-reviewer:review`, deletion of `samjuniors/ai-code-reviewer-pr-smoke`.
+
+## 2027-01-02 — Live Claude Code plugin review and Claude benchmark
+
+- PR `#22` CI passed 6/6 on `fff6049`. Owner signed in to the Claude CLI.
+- `/ai-code-reviewer:review` ran end to end with Sonnet 5.6 and Opus 5.6; scores are in `docs/EVALUATION.md`.
+- Fixed: MCP grounding refused diffs over 16,000 characters by default and hid the reason. Corrected the `C04` control, which had a real bug.
+- Tests: 210 run, 206 passed, 4 skipped (Windows / Python 3.13, run per module).
