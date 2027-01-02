@@ -37,8 +37,15 @@ def inspect(root: Path) -> dict[str, object]:
         version = project["version"]
         package = (root / "reviewer" / "__init__.py").read_text(encoding="utf-8")
         match = VERSION_DECLARATION.search(package)
+        plugin_manifest = json.loads(
+            (root / "integrations" / "claude" / "plugin" / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8")
+        )
         checks["version_consistent"] = (
-            isinstance(version, str) and match is not None and match.group(1) == version
+            isinstance(version, str)
+            and match is not None
+            and match.group(1) == version
+            and isinstance(plugin_manifest, dict)
+            and plugin_manifest.get("version") == version
         )
         checks["publishable_version"] = isinstance(version, str) and bool(STABLE_VERSION.fullmatch(version))
         checks["license_selected"] = (
@@ -60,6 +67,7 @@ def inspect(root: Path) -> dict[str, object]:
     for name, relative in (
         ("readme_present", "README.md"),
         ("security_policy_present", "SECURITY.md"),
+        ("changelog_present", "CHANGELOG.md"),
         ("privacy_notice_present", "docs/PRIVACY.md"),
         ("release_checklist_present", "docs/RELEASE_CHECKLIST.md"),
         ("fixture_validator_present", "tools/validate_fixtures.py"),

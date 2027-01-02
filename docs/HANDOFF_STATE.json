@@ -1,22 +1,31 @@
 {
   "schema_version": 1,
-  "recorded_date": "2026-12-31",
+  "recorded_date": "2027-01-02",
   "timezone": "Asia/Kolkata",
   "repository": "samjuniors/-ai-code-reviewer",
   "visibility": "private",
   "project": "AI Code Reviewer",
   "release_status": "PRIVATE_DEVELOPMENT_NOT_PRODUCTION_READY",
-  "checkpoint_kind": "development_progress_and_cross_agent_handoff",
-  "handoff_branch": "fix/semgrep-rule-id-path",
-  "source_base_branch": "main",
-  "source_base_head_sha": "3698a30",
-  "code_tested_ancestor_sha": "7c1634d",
+  "checkpoint_kind": "release_housekeeping_and_cross_agent_handoff",
+  "handoff_branch": "chore/release-housekeeping-0.1.0",
+  "source_base_branch": "fix/semgrep-rule-id-path",
+  "source_base_head_sha": "55d5566add910c06449f80829074a536169a86e6",
+  "code_tested_ancestor_sha": "55d5566add910c06449f80829074a536169a86e6",
   "branch_heads_observed": {
     "main": "3698a30",
-    "fix/semgrep-rule-id-path": "pending_commit"
+    "fix/semgrep-rule-id-path": "55d5566add910c06449f80829074a536169a86e6",
+    "chore/release-housekeeping-0.1.0": "pending_commit"
   },
-  "branch_divergence": "PRs #14-#20 all merged on main (7c1634d, 6/6 cross-platform CI green); PR #21 merged (3698a30); fix/semgrep-rule-id-path holds analyzer/provider fixes and first benchmark scores.",
-  "draft_prs": [],
+  "branch_divergence": "PRs #14-#21 merged on main (3698a30); PR #22 (fix/semgrep-rule-id-path @ 55d5566) has 5/6 CI jobs green (macos-latest queued); chore/release-housekeeping-0.1.0 branches from 55d5566 for pre-release housekeeping.",
+  "draft_prs": [
+    {
+      "number": 22,
+      "branch": "fix/semgrep-rule-id-path",
+      "head_sha": "55d5566add910c06449f80829074a536169a86e6",
+      "ci_run_id": 53245687196,
+      "ci_status": "5_OF_6_SUCCESS_MACOS_QUEUED"
+    }
+  ],
   "verified_historical": [
     {
       "subject": "python_unittest",
@@ -102,8 +111,8 @@
     },
     {
       "id": "claude_native",
-      "status": "NOT_VERIFIED",
-      "note": "Claude Code 2.1.307 attempt on 2026-11-19 did not complete a reviewer MCP tool call."
+      "status": "PASS_WINDOWS_2_1_358",
+      "note": "Claude Code 2.1.358 loaded plugin with 8 MCP tools (python_executable=python) and completed /ai-code-reviewer:review with Sonnet 5.6 and Opus 5.6 on 2027-01-02."
     },
     {
       "id": "antigravity_native",
@@ -121,39 +130,33 @@
     },
     {
       "id": "semantics_benchmarks_security_release",
-      "status": "NOT_VERIFIED",
-      "note": "No scored real-model benchmark, macOS matrix, Windows re-run on fedb08c, independent security/privacy signoff or production PR integration. Linux Python 3.12.16 passed 156/156 (0 skips) on fedb08c."
+      "status": "PARTIAL",
+      "note": "All 8 external analyzers, live pr-publish smoke, and first pilot ReviewBench scores (Codex 10/10, flash-lite 9/10, helium/Sonnet/Opus 4/10) completed. Remaining: flash-lite C04 rerun, helium C01-C05, Sonnet V05-V10, human adjudication, independent security/privacy review, and owner license/version decisions."
     }
   ],
   "tests_run_for_this_handoff_commit": [],
   "next_tasks": [
     {
       "priority": "P1",
-      "task": "Review and merge draft PR #17 (fix/py314-compat-and-docs-sync) and the stacked Phase 4 draft PR (feat/phase4-reviewbench-harness) once owner authorizes merge.",
+      "task": "Verify macOS CI job completes on PR #22 (run #53245687196), review/merge PR #22 and chore/release-housekeeping-0.1.0 once owner authorizes.",
       "owner": "owner_then_agent",
       "state": "OPEN"
     },
     {
       "priority": "P1",
-      "task": "Test integrations/claude/plugin/ (/ai-code-reviewer:review) in an interactive Claude Code CLI session (claude plugin validate --strict passed on 2.1.357; interactive session requires API spend consent).",
+      "task": "Triage open GitHub issues #3, #6, and #8; confirm canonical repo slug (samjuniors/-ai-code-reviewer vs samjuniors/ai-code-reviewer); optionally delete samjuniors/ai-code-reviewer-pr-smoke.",
       "owner": "owner_then_agent",
       "state": "OPEN"
     },
     {
       "priority": "P1",
-      "task": "With explicit API/write consent, run live ai-review, pr-publish --publish on a disposable repo, and live ReviewBench comparisons against CodeRabbit/Codex using benchmark-score.",
+      "task": "Complete 0.1.0 benchmark minimum bar: re-run flash-lite on fixed C04, run helium on C01-C05, finish Claude Sonnet 5.6 on V05-V10, and human-spot-check matches.",
       "owner": "owner_and_team",
-      "state": "NOT_STARTED"
-    },
-    {
-      "priority": "P2",
-      "task": "Re-verify Windows wheel/sdist build in an isolated venv with setuptools/build installed.",
-      "owner": "incoming_agent",
       "state": "OPEN"
     },
     {
       "priority": "P2",
-      "task": "Owner selects distribution/license and stable version before any public release or tag.",
+      "task": "Owner selects distribution license/EULA, disclosure contact, publishing channel, visibility, and approves 0.1.0 version bump across pyproject.toml, reviewer/__init__.py, and plugin.json.",
       "owner": "owner",
       "state": "BLOCKED_OWNER"
     }
@@ -410,11 +413,11 @@
     }
   ],
   "latest_ci_run": {
-    "run_id": 52923545312,
-    "commit": "7c1634d",
-    "conclusion": "success",
-    "current_head": "7c1634d",
-    "current_head_ci_status": "HOSTED_CI_GREEN_6_OF_6_CROSS_PLATFORM",
-    "url": "https://github.com/samjuniors/ai-code-reviewer/actions/runs/52923545312"
+    "run_id": 53245687196,
+    "commit": "55d5566add910c06449f80829074a536169a86e6",
+    "conclusion": "in_progress_5_of_6_success",
+    "current_head": "55d5566add910c06449f80829074a536169a86e6",
+    "current_head_ci_status": "PR22_5_OF_6_GREEN_MACOS_QUEUED",
+    "url": "https://github.com/samjuniors/ai-code-reviewer/actions/runs/53245687196"
   }
 }

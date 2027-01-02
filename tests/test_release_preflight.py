@@ -26,8 +26,10 @@ class ReleasePreflightTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             for name in ("pyproject.toml", "README.md", "SECURITY.md",
-                         "reviewer/__init__.py", "docs/PRIVACY.md",
-                         "docs/RELEASE_CHECKLIST.md", "tools/validate_fixtures.py",
+                         "CHANGELOG.md", "reviewer/__init__.py",
+                         "integrations/claude/plugin/.claude-plugin/plugin.json",
+                         "docs/PRIVACY.md", "docs/RELEASE_CHECKLIST.md",
+                         "tools/validate_fixtures.py",
                          "tests/test_public_safety.py"):
                 target = root / name
                 target.parent.mkdir(exist_ok=True, parents=True)
@@ -40,6 +42,9 @@ class ReleasePreflightTests(unittest.TestCase):
             module = root / "reviewer" / "__init__.py"
             module.write_text(module.read_text(encoding="utf-8").replace(
                 '0.1.0.dev0', '0.1.0'), encoding="utf-8")
+            plugin = root / "integrations/claude/plugin/.claude-plugin/plugin.json"
+            plugin.write_text(plugin.read_text(encoding="utf-8").replace(
+                '0.1.0.dev0', '0.1.0'), encoding="utf-8")
             (root / "LICENSE").write_text(
                 "Synthetic test-only placeholder, not a public grant. " * 6,
                 encoding="utf-8")
@@ -49,6 +54,26 @@ class ReleasePreflightTests(unittest.TestCase):
             self.assertFalse(report["release_authorized"])
             self.assertFalse(report["visibility_change_authorized"])
             self.assertTrue(report["external_gates_not_verified_by_preflight"])
+
+    def test_plugin_version_drift_blocks_preflight(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for name in ("pyproject.toml", "README.md", "SECURITY.md",
+                         "CHANGELOG.md", "reviewer/__init__.py",
+                         "integrations/claude/plugin/.claude-plugin/plugin.json",
+                         "docs/PRIVACY.md", "docs/RELEASE_CHECKLIST.md",
+                         "tools/validate_fixtures.py",
+                         "tests/test_public_safety.py"):
+                target = root / name
+                target.parent.mkdir(exist_ok=True, parents=True)
+                shutil.copyfile(ROOT / name, target)
+
+            plugin = root / "integrations/claude/plugin/.claude-plugin/plugin.json"
+            plugin.write_text(plugin.read_text(encoding="utf-8").replace(
+                '0.1.0.dev0', '0.1.9'), encoding="utf-8")
+            report = inspect(root)
+            self.assertEqual(report["status"], "BLOCKED")
+            self.assertFalse(report["source_checks"]["version_consistent"])
 
     def test_missing_root_is_blocked(self):
         with tempfile.TemporaryDirectory() as tmp:

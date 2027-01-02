@@ -1,6 +1,6 @@
 # Public release gate — AI Code Reviewer
 
-> **2026-11-25 checkpoint:** Still PRIVATE / NOT READY. PR #12 now includes the PR #10 Unicode parser fix and the Ollama HTTPError cleanup. Windows Python 3.11/3.12/3.14 suites pass (149 run, 148 pass, 1 skip). Hosted Actions still has no runner/steps; release preflight is BLOCKED on version and license. See HANDOFF.md and VERIFICATION.md.
+> **2027-01-02 checkpoint:** Still PRIVATE / NOT READY (`0.1.0.dev0`, unlicensed). PRs `#14`–`#21` are merged on `main` (`3698a30`), PR `#22` (`fix/semgrep-rule-id-path` @ `55d5566`) has 5/6 CI jobs green (`macos-latest` queued), all 8 external analyzers ran live on Windows, live `pr-publish --publish` passed on a private disposable PR, and live Claude Code `2.1.358` `/ai-code-reviewer:review` passed with Sonnet 5.6 and Opus 5.6. Release preflight remains `BLOCKED` on owner-selected stable version and license. See [HANDOFF.md](HANDOFF.md), [VERIFICATION.md](VERIFICATION.md), and [EVALUATION.md](EVALUATION.md).
 
 **Decision: BLOCKED.** This file records launch criteria, not consent to
 change visibility or publish. The repository's primary product is currently
@@ -35,21 +35,21 @@ The offline release preflight remains BLOCKED (exit 3): publishable_version=fals
 
 | Gate | Current evidence | Decision |
 |---|---|---|
-| Package build/install and publishable version | Dev wheel and sdist built on Windows; clean-venv CLI smoke passed, but final release version not assigned | PARTIAL PASS |
+| Package build/install and publishable version | Clean-venv sdist/wheel build & smoke passed on Windows (`83b709b`); `MANIFEST.in` fixed to include plugin JSON files; version consistency checked across `pyproject.toml`, `__init__.py`, and `plugin.json`; stable `0.1.0` not yet assigned | PARTIAL PASS |
 | Owner-selected public distribution license or commercial EULA | No distribution terms chosen in `pyproject.toml` | BLOCKED — OWNER DECISION |
-| Security disclosure channel, review, dependency/SBOM audit | Draft policy and local hardening only | BLOCKED |
-| Privacy/contact terms and actual provider data-flow audit | Developer data-flow notes only | BLOCKED |
-| Hosted CI (real runner, logs, required tests) | No runner; zero steps | BLOCKED — OWNER/GITHUB |
-| Local Windows regression suite | 148 pass, 1 skipped on Python 3.11.15, 3.12.10 and 3.14.5 at PR #12 head f4de8ed | PARTIAL PASS |
-| Linux/macOS path and symlink boundary tests | Not completed | NOT VERIFIED |
-| Native Codex and optional Orbit integration | Synthetic read-only handoff passed | PARTIAL PASS |
-| Native Claude Code and Antigravity integration | Not completed | NOT VERIFIED |
-| Live trusted local model review + accuracy scorecard | Fake transport tests only | NOT VERIFIED |
-| Same-snapshot CodeRabbit/Codex/Claude benchmark and clean controls | 10 pinned metadata records, no real scored runs | NOT VERIFIED |
+| Security disclosure channel, review, dependency/SBOM audit | `SECURITY.md` updated for all shipped surfaces (`ai-review`, `analyze`, `pr-publish`); public contact & independent security review pending | BLOCKED |
+| Privacy/contact terms and actual provider data-flow audit | `docs/PRIVACY.md` updated for zero-network vs opt-in upload/publish paths; legal privacy review pending | BLOCKED |
+| Hosted CI (real runner, logs, required tests) | 6/6 cross-platform matrix green on `main` (`7c1634d`) and PR `#22` (`fff6049`); PR `#22` (`55d5566`) 5/6 green (`macos-latest` queued) | PASS (verify on tag) |
+| Local Windows regression suite | 210 run, 206 passed, 4 skipped on Python 3.13 at `55d5566` (skips: 2 symlink + 2 POSIX non-UTF-8) | PASS |
+| Linux/macOS path and symlink boundary tests | Verified in 6-job GitHub Actions matrix (`ubuntu-latest` `3.11`–`3.14`, `windows-latest` `3.12`, `macos-latest` `3.12`) | PASS |
+| Native Codex and optional Orbit integration | Synthetic read-only handoff passed; Codex CLI `0.174.0` scored on `V01`–`V10` + `C01`–`C05` | PARTIAL PASS |
+| Native Claude Code and Antigravity integration | Claude Code `2.1.358` `/ai-code-reviewer:review` passed (Sonnet 5.6 & Opus 5.6, 8 MCP tools); Antigravity native `NOT_RUN` | PARTIAL PASS |
+| Live model review (`ai-review` / `ai-review-local`) | Gemini live (`flash-lite`, `helium`); `openai.com` and Anthropic provider-limit fixes offline-tested only; Ollama real model `NOT_RUN` | PARTIAL PASS |
+| Same-snapshot CodeRabbit/Codex/Claude benchmark and clean controls | Partial pilot scored in `EVALUATION.md` (Codex 10/10, flash-lite 9/10, helium/Sonnet/Opus 4/10); CodeRabbit/GPT API/Gemini Pro unscored; not blinded or human-confirmed | PARTIAL PASS |
 | Owner-authorized repair with independent behavioral tests | Synthetic host-managed scenario only | PARTIAL PASS |
-| Authenticated least-privilege GitHub PR comments/review | Example workflow only | NOT IMPLEMENTED |
+| Opt-in GitHub PR comments/review (`pr-publish`) | Dry-run default, `COMMENT`-only; live smoke verified on private disposable `samjuniors/ai-code-reviewer-pr-smoke#1`; example workflow not enabled | PARTIAL PASS |
 | External user pilot, support, rollback, docs, branding | Not completed | BLOCKED |
-| Release notes, license, artifact integrity checks and approval | No published artifact | BLOCKED |
+| Release notes, license, artifact integrity checks and approval | Draft `CHANGELOG.md` created; no `LICENSE`, tag, checksums, or published artifact | BLOCKED |
 
 ## Release sequence after gates are satisfied
 

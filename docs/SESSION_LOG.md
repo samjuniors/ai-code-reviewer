@@ -301,3 +301,19 @@ Append a short, factual checkpoint for every development/handoff session. Do not
 - `/ai-code-reviewer:review` ran end to end with Sonnet 5.6 and Opus 5.6; scores are in `docs/EVALUATION.md`.
 - Fixed: MCP grounding refused diffs over 16,000 characters by default and hid the reason. Corrected the `C04` control, which had a real bug.
 - Tests: 210 run, 206 passed, 4 skipped (Windows / Python 3.13, run per module).
+
+## 2027-01-02 — Pre-release housekeeping (`chore/release-housekeeping-0.1.0`)
+
+- Checked live GitHub state: PR `#22` (`fix/semgrep-rule-id-path` @ `55d5566`) had 5/6 CI jobs green (`macos-latest` queued, run `#53245687196`); open issues `#3`, `#6`, and `#8`. No merges, tags, license selection, version bump, or deletions executed.
+- Branched `chore/release-housekeeping-0.1.0` from `55d5566`:
+  - `MANIFEST.in`: included `CHANGELOG.md`, `integrations/claude/plugin/.claude-plugin/plugin.json`, and `integrations/claude/plugin/.mcp.json`.
+  - `tools/release_preflight.py` & `tests/test_release_preflight.py`: enforced Claude `plugin.json` version parity with `pyproject.toml`/`__version__` and checked `CHANGELOG.md` presence; added `test_plugin_version_drift_blocks_preflight`.
+  - `.github/workflows/validate.yml`: renamed workflow to `CI`, added `tags: ["v*"]`, and added tag-only `release_preflight.py` gate (kept `metadata` job id and SHA-pinned actions).
+  - Created draft `CHANGELOG.md` (`0.1.0.dev0` unreleased).
+  - Aligned `SECURITY.md`, `docs/PRIVACY.md`, `README.md`, `AGENTS.md`, `CLAUDE.md`, `docs/RELEASE_CHECKLIST.md`, `docs/HANDOFF.md`, and `docs/HANDOFF_STATE.json` with current shipped surfaces and live QA status.
+- Verification (Windows / Python 3.13):
+  - `python tools/validate_fixtures.py`: OK (`10` cases + `5` controls).
+  - `python -W error::ResourceWarning -m unittest discover -s tests -v`: **`211` run, `207` passed, `4` skipped, `0` failed** (`126.650s`).
+  - `python tools/release_preflight.py`: exit `3` (`BLOCKED` only on `publishable_version` and `license_selected`; `version_consistent: true`, `changelog_present: true`).
+  - Packaging build (`setuptools`/`build`/`wheel`) and `claude plugin validate` not re-run in this session (absent from default PATH).
+- Next: verify PR `#22` macOS CI, push/open PR for `chore/release-housekeeping-0.1.0`, complete Phase 4 benchmark minimum bar, and collect owner decisions (license, `0.1.0`, canonical repo slug, disclosure contact, publishing channel).
